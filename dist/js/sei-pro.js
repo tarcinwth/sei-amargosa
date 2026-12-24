@@ -2969,7 +2969,11 @@ function cleanUploadFilesInProcess() {
     $('#uploadListPro').html('');
     $(containerUpload).data('index',0);
     if (typeof arvoreDropzone.files !== 'undefined' && arvoreDropzone.files.length) {
-        $.each(arvoreDropzone.files, function(i, v){
+        // addFile() acrescenta o arquivo em arvoreDropzone.files. Sem esvaziar a lista antes,
+        // ela dobra a cada processo do lote (1, 2, 4, 8...) e trava a página.
+        var files = arvoreDropzone.files.filter(function(file, i, list){ return list.indexOf(file) === i; });
+        arvoreDropzone.files = [];
+        $.each(files, function(i, v){
             arvoreDropzone.addFile(v);
         });
     }
