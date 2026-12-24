@@ -471,11 +471,20 @@ function orderbyTableGroup(this_) {
         infraTooltipOcultar();
         updateGroupTable($('#selectGroupTablePro'));
 }
+// Indice por processo, refeito apenas quando o historico salvo muda.
+var cacheRecebimentoPro = {raw: undefined, index: new Map()};
 function getArrayProcessoRecebido(href) {
-    var storeRecebimento = (typeof localStorageRestorePro !== 'undefined' && typeof localStorageRestorePro('configDataRecebimentoPro') !== 'undefined' && !$.isEmptyObject(localStorageRestorePro('configDataRecebimentoPro')) ) ? localStorageRestorePro('configDataRecebimentoPro') : [];
-    var id_procedimento = (typeof getParamsUrlPro !== 'undefined') ? String(getParamsUrlPro(href).id_procedimento) : false;
-    var dadosRecebido = (typeof jmespath !== 'undefined' && jmespath.search(storeRecebimento, "[?id_procedimento=='"+id_procedimento+"'] | length(@)") > 0) ? jmespath.search(storeRecebimento, "[?id_procedimento=='"+id_procedimento+"'] | [0]") : '';
-    return dadosRecebido;
+    if (typeof localStorageRestorePro === 'undefined' || typeof getParamsUrlPro === 'undefined') return '';
+    var raw = localStorage.getItem('configDataRecebimentoPro');
+    if (cacheRecebimentoPro.raw !== raw) {
+        var index = new Map();
+        var store = localStorageRestorePro('configDataRecebimentoPro');
+        $.each($.isArray(store) ? store : [], function(i, v){
+            if (v && !index.has(v.id_procedimento)) index.set(v.id_procedimento, v);
+        });
+        cacheRecebimentoPro = {raw: raw, index: index};
+    }
+    return cacheRecebimentoPro.index.get(String(getParamsUrlPro(href).id_procedimento)) || '';
 }
 function updateGroupTablePro(valueSelect, mode) {
     //var unidade = $('#selInfraUnidades').find('option:selected').text().trim();
@@ -853,10 +862,12 @@ function getProcessosPaginacao(this_, index, tipo) {
         let $html = $(html);
         var tr = $html.find('#tblProcessos'+tipo+' tbody').find('tr.infraTrClara');
             if(tr.length > 0) {
-                tr.each(function(index){
+                var linhas = '';
+                tr.each(function(){
                     $(this).find('input.infraCheckbox').attr('disabled', true).closest('td').attr('onmouseout','return infraTooltipOcultar()').attr('onmouseover','return infraTooltipMostrar(\'Desative a op\u00E7\u00E3o "Remover pagina\u00E7\u00E3o de processos" nas configura\u00E7\u00F0es do '+NAMESPACE_SPRO+' para utilizar esta sele\u00E7\u00E3o\')');
-                    $('#tblProcessos'+tipo).append($(this)[0].outerHTML);
+                    linhas += $(this)[0].outerHTML;
                 });
+                $('#tblProcessos'+tipo).append(linhas);
                 var NroItens = $html.find('#hdn'+tipo+'NroItens').val();
                 var NroItens_ = $('#hdn'+tipo+'NroItens');
                 var totalItens = parseInt(NroItens_.val())+parseInt(NroItens);
@@ -869,16 +880,20 @@ function getProcessosPaginacao(this_, index, tipo) {
                 var ItensHash_ = $('#hdn'+tipo+'ItensHash');
                     //ItensHash_.val(ItensHash);
                 getProcessosPaginacao(this_, index+1, tipo);
-                if (checkConfigValue('gerenciarfavoritos')) appendStarOnProcess();
-                initControlePrazo(true);
-                initViewEspecifacaoProcesso();
-                addAcompanhamentoEspIcon();
             } else {
+                completarLinhasPaginacao();
                 param['hdn'+tipo+'PaginaAtual'] = 0;
                 $.ajax({  method: 'POST', data: param, url: href });
                 initUpdateGroupTable(this_);
             }
-    });
+    }).fail(completarLinhasPaginacao);
+}
+// Refaz a tabela inteira, por isso roda uma vez, no fim, e nao a cada pagina recebida.
+function completarLinhasPaginacao() {
+    if (checkConfigValue('gerenciarfavoritos')) appendStarOnProcess();
+    initControlePrazo(true);
+    initViewEspecifacaoProcesso();
+    addAcompanhamentoEspIcon();
 }
 function checkProcessoPaginacao(this_, tipo) {
     var pgnAtual = $('#hdn'+tipo+'PaginaAtual');
@@ -967,12 +982,15 @@ function initNewTabProcesso(TimeOut = 9000) {
         }, 500);
     }
 }
+// Um unico observador da selecao; antes, cada atualizacao da lista somava mais um.
+var observerTableControlePro = null;
 function getNewTabProcesso() { 
     if (verifyConfigValue('reaberturaprogramada')) initNewBtnHome();
 
     var iconLabel = localStorage.getItem('iconLabel');
     var iconBoxSlim = localStorage.getItem('seiSlim');
-    var observerTableControle = new MutationObserver(function(mutations) {
+    if (observerTableControlePro) observerTableControlePro.disconnect();
+    var observerTableControle = observerTableControlePro = new MutationObserver(function(mutations) {
         var _this = $(mutations[0].target);
         var _parent = _this.closest('table');
         if (_parent.find('tr.infraTrMarcada').length > 0) {
@@ -1566,8 +1584,10 @@ function forceTableHomeDestroy(Timeout = 3000) {
 }
 function forceOnLoadBody() {
     var onload = new Function($('body').attr('onload'));
-    if (isNewSEI && typeof $.modalLink === 'undefined' && !$('.sparkling-modal-frame').length) {
-        $.get($('script[src*="jquery.modalLink"]').attr('src'), function(){
+    var urlModalLink = $('script[src*="jquery.modalLink"]').attr('src');
+    // Sem endereco, o $.get baixaria a propria pagina inicial de novo.
+    if (isNewSEI && urlModalLink && typeof $.modalLink === 'undefined' && !$('.sparkling-modal-frame').length) {
+        $.get(urlModalLink, function(){
             onload();
         });
     } else {
@@ -2143,8 +2163,6 @@ function updateCountKanbanBoardProc() {
     });
 }
 function addAcompanhamentoEspIcon() {
-    var storeRecebimento = (typeof localStorageRestorePro !== 'undefined' &&  typeof localStorageRestorePro('configDataRecebimentoPro') !== 'undefined' && !$.isEmptyObject(localStorageRestorePro('configDataRecebimentoPro')) ) ? localStorageRestorePro('configDataRecebimentoPro') : [];
-    var array_procedimentos = [];
     $('.acompanhamentoesp_icon').remove();
     $('#tblProcessosRecebidos, #tblProcessosGerados, #tblProcessosDetalhado').find('a.processoVisualizado').each(function(i) {
       var acompanhamentoesp = getArrayProcessoRecebido($(this).attr('href')).acompanhamentoesp;

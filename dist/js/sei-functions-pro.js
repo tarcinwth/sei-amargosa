@@ -1,3 +1,6 @@
+// Caches de configuracao: ficam no topo porque o proprio carregamento deste arquivo ja le opcoes.
+var cacheConfigBasePro = {raw: undefined, base: [], values: {}};
+var cacheOptionsPro = {raw: undefined, value: null};
 const loadFunctionsPro = true;
 var dadosProcessoPro = {};
 var dadosProjetosObj = [];
@@ -3893,15 +3896,22 @@ function execArvorePro(func) {
     func();
     Obj.find("#divArvore > div > div:hidden").each(function () {
       var idPasta = Obj.find(this).attr("id").substr(3);
-    //   console.log(idPasta + " -> evento click adicionado.");
-      Obj.find("#ancjoin" + idPasta).on('click', function () {
-        waitLoadPro(Obj, "#div" + idPasta, `a[target="${ifrVisualizacao_}"]`, func);
-        // console.log(idPasta + " -> evento click adicionado2."); 
+      var ancora = Obj.find("#ancjoin" + idPasta);
+      // execArvorePro roda mais de uma vez na mesma arvore: um unico aviso por pasta.
+      if (ancora.attr('data-pasta-pro')) return;
+      ancora.attr('data-pasta-pro', 'true').on('click.pastaPro', function () {
+        waitLoadPro(Obj, "#div" + idPasta, `a[target="${ifrVisualizacao_}"]`, function () { agendarArvorePro(func); });
         $('#ifrArvore')[0].contentWindow.getLinksArvorePasta(idPasta);
-        $(this).off("click");
+        $(this).off("click.pastaPro");
       });
     });
   });
+}
+// Varias pastas abertas juntas geram uma unica atualizacao da arvore.
+var timerArvorePro = null;
+function agendarArvorePro(func) {
+    clearTimeout(timerArvorePro);
+    timerArvorePro = setTimeout(func, 150);
 }
 function setClickUrlAmigavel() {
     $("#ifrArvore").contents().find('a[target="ifrVisualizacao"]').unbind().on('click',function(){
@@ -5543,25 +5553,27 @@ const appendAutocompleteProc = (this_, elem) => {
         elem.focus();
     }, 100);
 };
+// A configuracao e consultada dezenas de vezes por tela. O JSON so e relido quando o texto salvo muda.
+function lerConfigBasePro(name) {
+    var raw = localStorage.getItem('configBasePro');
+    // Sem jmespath a consulta nao e possivel: devolve o padrao e nao guarda nada.
+    if (typeof jmespath === 'undefined') return {base: localStorageRestorePro('configBasePro') || [], value: false};
+    if (cacheConfigBasePro.raw !== raw) {
+        cacheConfigBasePro = {raw: raw, base: localStorageRestorePro('configBasePro') || [], values: {}};
+    }
+    var values = cacheConfigBasePro.values;
+    if (!Object.prototype.hasOwnProperty.call(values, name)) {
+        var configGeral = jmespath.search(cacheConfigBasePro.base, "[*].configGeral | [0]");
+        values[name] = jmespath.search(configGeral, "[?name=='"+name+"'].value | [0]");
+    }
+    return {base: cacheConfigBasePro.base, value: values[name]};
+}
 function getConfigValue(name) {
-    var configBasePro = ( typeof localStorage.getItem('configBasePro') !== 'undefined' && localStorage.getItem('configBasePro') != '' ) ? (localStorageRestorePro('configBasePro') || []) : [];
-    var dataValuesConfig = (typeof jmespath !== 'undefined') ? jmespath.search(configBasePro, "[*].configGeral | [0]") : false;
-        dataValuesConfig = (typeof jmespath !== 'undefined') ? jmespath.search(dataValuesConfig, "[?name=='"+name+"'].value | [0]") : false;
-        dataValuesConfig = (dataValuesConfig !== null) ? dataValuesConfig : false;
-
-    return (dataValuesConfig !== null) ? dataValuesConfig : false;
+    var value = lerConfigBasePro(name).value;
+    return (value !== null) ? value : false;
 }
 function verifyConfigValue(name) {
-    var configBasePro = ( typeof localStorage.getItem('configBasePro') !== 'undefined' && localStorage.getItem('configBasePro') != '' ) ? (localStorageRestorePro('configBasePro') || []) : [];
-    var dataValuesConfig = (typeof jmespath !== 'undefined') ? jmespath.search(configBasePro, "[*].configGeral | [0]") : false;
-        dataValuesConfig = (typeof jmespath !== 'undefined') ? jmespath.search(dataValuesConfig, "[?name=='"+name+"'].value | [0]") : false;
-        dataValuesConfig = (dataValuesConfig !== null) ? dataValuesConfig : false;
-    
-    if (dataValuesConfig == true ) {
-        return true;
-    } else {
-        return false;
-    }
+    return lerConfigBasePro(name).value == true;
 }
 function limitConfigValue(name) {
     return !checkHostLimit() ? checkConfigValue(name) : false;
@@ -5707,15 +5719,9 @@ function setNameConst() {
     setOptionsPro('nomeVariaveisPro', __);
 }
 function checkConfigValue(name) {
-    var configBasePro = ( typeof localStorage.getItem('configBasePro') !== 'undefined' && localStorage.getItem('configBasePro') != '' ) ? (localStorageRestorePro('configBasePro') || []) : [];
-    var dataValuesConfig = (typeof jmespath !== 'undefined') ? jmespath.search(configBasePro, "[*].configGeral | [0]") : false;
-        dataValuesConfig = (typeof jmespath !== 'undefined') ? jmespath.search(dataValuesConfig, "[?name=='"+name+"'].value | [0]") : false;
-        // dataValuesConfig = (dataValuesConfig !== null) ? dataValuesConfig : false;
-    if (dataValuesConfig == false && typeof configBasePro !== 'undefined' && configBasePro !== null && configBasePro.length > 0 ) {
-        return false;
-    } else {
-        return true;
-    }
+    var config = lerConfigBasePro(name);
+    // Opcao nunca salva (null) vale como ligada; so um valor falso explicito desliga.
+    return !(config.value == false && config.base.length > 0);
 }
 function copyTextThis(this_) {
     copyToClipboard($(this_).text().trim());
@@ -6562,7 +6568,11 @@ function getStyleTable(color, width = 80) {
 	return styleTable;
 }
 function localStorageRestorePro(item) {
-    return isJson(localStorage.getItem(item)) ? JSON.parse(localStorage.getItem(item)) : false;
+    try {
+        return JSON.parse(localStorage.getItem(item));
+    } catch (e) {
+        return false;
+    }
 }
 function localStorageStorePro(item, result) {
     localStorage.setItem(item, JSON.stringify(result));
@@ -6621,11 +6631,16 @@ function verifyOptionsPro(item) {
         return false;
     }
 }
+// optionsPro guarda listas grandes; cada leitura devolve uma copia so do item pedido.
 function getOptionsPro(item) {
     updateOptionsPro(item);
-    var option = localStorageRestorePro('optionsPro');
-    if (typeof option !== 'undefined' && !$.isEmptyObject(option) && typeof option[item] !== 'undefined' && option[item] !== null) {
-        return option[item];
+    var raw = localStorage.getItem('optionsPro');
+    if (cacheOptionsPro.raw !== raw) {
+        cacheOptionsPro = {raw: raw, value: localStorageRestorePro('optionsPro')};
+    }
+    var option = cacheOptionsPro.value;
+    if (!$.isEmptyObject(option) && typeof option[item] !== 'undefined' && option[item] !== null) {
+        return (typeof option[item] === 'object') ? JSON.parse(JSON.stringify(option[item])) : option[item];
     } else {
         return false;
     }
@@ -6834,18 +6849,40 @@ function getCheckerProcessoPro() {
         scrolling: 'no'
     }).appendTo('body');
 }
+// A partir do SEI 4.1 a arvore ja aberta traz todos os links do processo.
+// Nesse caso nao e preciso carregar o processo inteiro outra vez em um iframe oculto.
+function getArvoreAbertaPro(idProcedimento, mode) {
+    if (mode != 'processo' || !isNewSEI || !getSeiVersionPro() || !(compareVersionNumbers(getSeiVersionPro(),'4.1.0') >= 0)) return false;
+    var ifrArvore = $('#ifrArvore');
+    if (!ifrArvore.length || typeof ifrArvore[0].contentWindow.initSeiProArvore !== 'function') return false;
+    if (String(getParamsUrlPro(ifrArvore[0].contentWindow.location.href).id_procedimento) !== String(idProcedimento)) return false;
+    var arvore = ifrArvore.contents();
+    var links = getLinksArvoreAjax(arvore.find('html').html());
+    var completo = links.some(function(v){ return /acao=procedimento_(alterar|consultar)&/.test(v.url) });
+    return completo && arvore.find('#divConsultarAndamento a').length ? ifrArvore : false;
+}
 function getDadosIframeProcessoPro(idProcedimento, mode) {
     if (typeof idProcedimento !== 'undefined' && idProcedimento != '' && !checkProcessoSigiloso() ) {
+        var arvoreAberta = getArvoreAbertaPro(idProcedimento, mode);
+        if (arvoreAberta) {
+            var _ifrArvore = arvoreAberta.contents();
+            getDadosProcessoPro($(), _ifrArvore, mode);
+            getLinksArvorePro(_ifrArvore);
+            getDadosPesquisaPro($(document), mode);
+            getListaAtribuicaoProcesso(arvoreAberta, mode);
+            unidade = $('#lnkInfraUnidade').text();
+            getLinksProcessoPro($(), _ifrArvore); // por ultimo: redesenha a arvore
+            return;
+        }
         if ( $('#frmCheckerProcessoPro').length == 0 ) { getCheckerProcessoPro(); }
         var url = url_host.replace('controlador.php','')+'controlador.php?acao=procedimento_trabalhar&id_procedimento='+idProcedimento;
-        if (!checkProcessoSigiloso()) {
-            $('#frmCheckerProcessoPro').attr('src', url).unbind().on('load', function(){
-                checkDadosIframeProcessoPro(mode);
-            });
-        }
+        $('#frmCheckerProcessoPro').attr('src', url).unbind().on('load', function(){
+            checkDadosIframeProcessoPro(mode);
+        });
     }
 }
-function checkDadosIframeProcessoPro(mode) {
+function checkDadosIframeProcessoPro(mode, tentativas = 120) {
+    if (tentativas <= 0) return;
     var iframe = $('#frmCheckerProcessoPro').contents();  
     var _ifrVisualizacao = iframe.find($ifrVisualizacao).contents();
     var _ifrArvore = iframe.find('#ifrArvore').contents();  
@@ -6861,7 +6898,7 @@ function checkDadosIframeProcessoPro(mode) {
                 getListaAtribuicaoProcesso(ifrArvoreElem, mode);
                 unidade = isNewSEI ? $('#lnkInfraUnidade').text() : $('#selInfraUnidades').find('option:selected').text().trim();
             } else {
-                checkDadosIframeProcessoPro(mode);
+                checkDadosIframeProcessoPro(mode, tentativas - 1);
             }
         }, 500);
     } else {
@@ -7277,10 +7314,13 @@ function getHipoteseLegal(urlHipoteseLegal = dadosProcessoPro.propProcesso.urlHi
 function checkDadosIframeDocumentosPro(mode) {
     var i = 0;
     var ifrArvore = $('#frmCheckerProcessoPro').contents().find('#ifrArvore').contents();
+        // Sem o iframe oculto (getArvoreAbertaPro), vale a arvore que o usuario esta vendo.
+        if (!ifrArvore.length && mode == 'processo') ifrArvore = $('#ifrArvore').contents();
         ifrArvore.find('#topmenu a').each(function(index){
             var href = $(this).attr('href');
             if (typeof href !== 'undefined' && href.indexOf('&abrir_pastas=1') !== -1) {
                 i = 1;
+                if ( $('#frmCheckerProcessoPro').length == 0 ) { getCheckerProcessoPro(); }
                 $('#frmCheckerProcessoPro').attr('src', href).unbind().on('load', function(){
                     var ifrArvoreOpen = $('#frmCheckerProcessoPro').contents();
                         $(this).contents().find('head').append("<script data-config='config-seipro-checker'>function atualizarVisualizacao(){ return; }</script>");
