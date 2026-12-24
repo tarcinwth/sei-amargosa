@@ -358,5 +358,55 @@
         doc.defaultView.addEventListener('pagehide', () => { observer.disconnect(); headerObserver.disconnect(); clearTimeout(timer); }, { once: true });
         render();
     }
-    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
+    // Number and title of the process, always in view while the tree scrolls.
+    const processNumber = /\d+\.\d+\/\d{4}-\d{2}/;
+    async function writeClipboard(doc, text) {
+        try { await doc.defaultView.navigator.clipboard.writeText(text); return true; }
+        catch (_) {
+            const field = element(doc, 'textarea', text, { 'aria-hidden': 'true' });
+            doc.body.append(field); field.select();
+            const copied = doc.execCommand('copy');
+            field.remove();
+            return copied;
+        }
+    }
+    function copyButton(doc, label, id) {
+        const button = element(doc, 'button', null, { type: 'button', id });
+        const caption = element(doc, 'span', label, { class: 'amg-copy-label' });
+        const value = element(doc, 'span', '', { class: 'amg-copy-value' });
+        const status = element(doc, 'span', '', { class: 'amg-copy-status', role: 'status' });
+        button.append(caption, value, status);
+        let timer;
+        button.addEventListener('click', async () => {
+            const copied = await writeClipboard(doc, value.textContent);
+            status.textContent = copied ? 'Copiado' : 'N\u00e3o copiou';
+            clearTimeout(timer); timer = setTimeout(() => { status.textContent = ''; }, 2000);
+        });
+        return button;
+    }
+    function setCopyValue(doc, id, text) {
+        const button = doc.getElementById(id);
+        if (!button) return;
+        button.querySelector('.amg-copy-value').textContent = text;
+        button.title = text ? 'Clique para copiar: ' + text : '';
+        button.hidden = !text;
+    }
+    function initCopyBar(doc = document) {
+        if (doc.getElementById('amgCopyBar')) return;
+        const header = doc.getElementById('topmenu') || doc.querySelector('#divArvore, #container');
+        if (!header) return;
+        const number = header.textContent.match(processNumber);
+        if (!number) return;
+        const bar = element(doc, 'div', null, { id: 'amgCopyBar', role: 'group', 'aria-label': 'Copiar dados do processo' });
+        bar.append(copyButton(doc, 'N\u00famero', 'amgCopyNumber'), copyButton(doc, 'T\u00edtulo', 'amgCopyTitle'));
+        header.before(bar);
+        setCopyValue(doc, 'amgCopyNumber', number[0]);
+        setCopyValue(doc, 'amgCopyTitle', '');
+    }
+    // The title arrives later, with the process data. The urgency mark is not part of it.
+    function setProcessTitle(doc, description) {
+        initCopyBar(doc);
+        setCopyValue(doc, 'amgCopyTitle', String(description || '').replace(/\(urgente\)/ig, '').replace(/\s+/g, ' ').trim());
+    }
+    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyBar, setProcessTitle, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
 })();

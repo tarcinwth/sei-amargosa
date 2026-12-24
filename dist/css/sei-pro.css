@@ -4510,6 +4510,23 @@ div#dialogBoxDocLote p {
     color: var(--seipro-texto-suave);
 }
 
+/* --- Copiar numero e titulo, fixos no topo da arvore --- */
+#amgCopyBar {
+    position: sticky; top: 0; z-index: 20; margin: 0 0 6px; padding: 4px;
+    background: var(--seipro-fundo); border-bottom: 1px solid var(--seipro-borda);
+}
+#amgCopyBar button {
+    display: flex; align-items: baseline; gap: 6px; width: 100%; margin: 0; padding: 4px 6px;
+    border: 0; border-radius: 0.2rem; background: transparent; color: var(--seipro-texto);
+    font-family: inherit; font-size: 0.8125rem; line-height: 1.4; text-align: left; cursor: pointer;
+}
+#amgCopyBar button[hidden] { display: none; }
+#amgCopyBar button:hover { background: var(--seipro-fundo-suave); }
+#amgCopyBar button:focus-visible { outline: 2px solid var(--seipro-azul); }
+#amgCopyBar .amg-copy-label { flex: none; width: 48px; color: var(--seipro-texto-suave); }
+#amgCopyBar .amg-copy-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#amgCopyBar .amg-copy-status { flex: none; color: var(--seipro-azul); font-weight: bold; }
+
 /* --- Busca de documentos e duplicacao em lote --- */
 .amg-productivity-box {
     box-sizing: border-box; margin: 8px 4px; padding: 10px;
