@@ -2504,10 +2504,14 @@ function stylePanelArvore() {
 
         $('#frmArvore').append(htmlAtividades+htmlResponsaveis+disableQuery);
         if (typeof AmgProductivity !== "undefined") {
+            var linkArvore = function(name) { return (arrayLinksArvore.find(function(link) { return link && link.name == name && link.url; }) || {}).url; };
             AmgProductivity.initClaim(document, {
-                url: (arrayLinksArvore.find(function(link) { return link && link.name == 'Atribuir Processo'; }) || {}).url,
+                url: linkArvore('Atribuir Processo'),
+                noteUrl: linkArvore('Anota\u00E7\u00F5es'),
                 userPrefix: $(parent.document).find('#hdnInfraPrefixoCookie').val(),
-                readOnOpen: !(typeof checkHostLimit !== 'undefined' && checkHostLimit())
+                readOnOpen: !(typeof checkHostLimit !== 'undefined' && checkHostLimit()),
+                // Atualiza o painel Anotacoes, sem descartar um texto que esteja sendo escrito.
+                onNote: function() { if ($('.stickDadosArvore').length && $('.stickNotePro').attr('contenteditable') != 'true') getDadosAnotacao(); }
             });
         }
         // Assinatura SEI PRO | Amargosa

@@ -47,18 +47,19 @@
             const charset = /charset\s*=\s*["']?([^"',;\s]+)/i.exec(contentType);
             const bytes = await response.arrayBuffer();
             let html;
+            let encoding = charset ? charset[1].toLowerCase() : 'utf-8';
             try {
                 html = new TextDecoder(charset ? charset[1] : 'utf-8', { fatal: !charset }).decode(bytes);
             } catch (_) {
                 // Invalid/absent charset must not discard a successful creation response.
                 try { html = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
-                catch (_) { html = new TextDecoder('windows-1252').decode(bytes); }
+                catch (_) { html = new TextDecoder('windows-1252').decode(bytes); encoding = 'windows-1252'; }
             }
             const doc = parse(html);
             if (/login\.php/.test(response.url) || doc.querySelector('input[type="password"], #frmLogin')) {
                 throw new Error('Sess\u00e3o expirada ou autentica\u00e7\u00e3o solicitada. Entre novamente no SEI.');
             }
-            return { doc, html, url: response.url || url };
+            return { doc, html, url: response.url || url, encoding };
         } finally { clearTimeout(timer); }
     }
     // Parse navigation as data. Never append the server HTML or execute its scripts.
@@ -426,65 +427,130 @@
         const me = people.filter(person => prefix.endsWith('_' + person.login.toLowerCase()))
             .sort((a, b) => b.login.length - a.login.length)[0] || null;
         const owner = people.find(person => person.id === select.value) || null;
-        return { form, select, action, me, owner };
+        return { form, select, action, encoding: page.encoding, me, owner };
     }
-    async function assignToMe(assignment) {
-        const { form, select, action, me } = assignment;
+    // The SEI reads forms as ISO-8859-1. Sending UTF-8 would corrupt accents in existing notes.
+    const latinBytes = new Map([...new TextDecoder('windows-1252').decode(Uint8Array.from({ length: 256 }, (_, i) => i))].map((char, byte) => [char, byte]));
+    function encodeForm(data, encoding) {
+        if (/^utf-?8$/i.test(encoding)) return data.toString();
+        const encode = text => [...text].flatMap(char => latinBytes.has(char) ? [latinBytes.get(char)] : [...`&#${char.codePointAt(0)};`].map(c => c.charCodeAt(0)))
+            .map(byte => /[A-Za-z0-9*._-]/.test(String.fromCharCode(byte)) ? String.fromCharCode(byte) : '%' + byte.toString(16).toUpperCase().padStart(2, '0')).join('');
+        return [...data].map(([key, value]) => encode(key) + '=' + encode(value)).join('&');
+    }
+    async function submitForm({ form, action, encoding }, field, value) {
         const data = new URLSearchParams();
-        for (const [key, value] of new FormData(form)) if (typeof value === 'string') data.append(key, value);
-        data.set(select.name || 'selAtribuicao', me.id);
+        for (const [key, current] of new FormData(form)) if (typeof current === 'string') data.append(key, current);
+        data.set(field, value);
         const submit = form.querySelector('button[type="submit"][name], input[type="submit"][name]')
             || form.ownerDocument.querySelector('button[type="submit"][name], input[type="submit"][name]');
         if (submit) data.set(submit.name, submit.value);
-        await request(action.href, { method: 'POST', body: data });
+        await request(action.href, {
+            method: 'POST', body: encodeForm(data, encoding),
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+        });
     }
-    function initClaim(doc, { url, userPrefix, readOnOpen = true }) {
+    // One line of the unit's note says who is paying and since when; the other lines are never touched.
+    // The year has two digits because the note panel treats dd/mm/yyyy as a deadline.
+    const payingLine = /^Pagando: (.+) \(([^()\s]+)\), (\d{2}\/\d{2}\/\d{2} \d{2}:\d{2})$/;
+    const noteLimit = 499;
+    async function readNote(url) {
+        const page = await request(url);
+        const area = page.doc.querySelector('textarea#txaDescricao');
+        const form = area && area.closest('form');
+        const action = form && safeURL(form.getAttribute('action') || page.url, page.url);
+        if (!action) throw new Error('O SEI n\u00e3o devolveu a tela de anota\u00e7\u00f5es.');
+        const lines = area.value.replace(/\r\n?/g, '\n').trim().split('\n');
+        const match = lines.map(line => payingLine.exec(line.trim())).find(Boolean);
+        return {
+            form, action, encoding: page.encoding, field: area.name || 'txaDescricao',
+            others: lines.filter(line => !payingLine.test(line.trim())).join('\n').trim(),
+            payer: match ? { name: match[1], login: match[2].toLowerCase(), since: match[3] } : null
+        };
+    }
+    async function writePayer(url, person) {
+        const note = await readNote(url);
+        const now = new Date();
+        const two = number => String(number).padStart(2, '0');
+        const line = person && `Pagando: ${person.name.replace(/[()\n]/g, ' ').trim()} (${person.login}), ${two(now.getDate())}/${two(now.getMonth() + 1)}/${two(now.getFullYear() % 100)} ${two(now.getHours())}:${two(now.getMinutes())}`;
+        const text = [line, note.others].filter(Boolean).join('\n');
+        if (person && text.length > noteLimit) throw new Error('A anota\u00e7\u00e3o do processo est\u00e1 cheia. O hor\u00e1rio n\u00e3o foi gravado.');
+        await submitForm(note, note.field, text.replace(/\n/g, '\r\n'));
+        const saved = await readNote(url);
+        const confirmed = person ? saved.payer && saved.payer.login === person.login.toLowerCase() : !saved.payer;
+        if (!confirmed || saved.others !== note.others) throw new Error('O SEI n\u00e3o confirmou a anota\u00e7\u00e3o. Confira o texto dela.');
+        return saved;
+    }
+    function initClaim(doc, { url, noteUrl, userPrefix, readOnOpen = true, onNote = () => {} }) {
         // Lives in the existing "Atribuicao" panel of the tree.
         const panel = doc.querySelector('.panelDadosArvore[data-type="responsaveis"] .infoDadosArvore');
         const link = url && safeURL(url, doc.location.href);
+        const noteLink = noteUrl && safeURL(noteUrl, doc.location.href);
         if (!panel || !link || doc.getElementById('amgClaim')) return;
         const row = element(doc, 'div', null, { id: 'amgClaim' });
         const text = element(doc, 'span', '', { class: 'amg-claim-text', role: 'status' });
-        const claim = element(doc, 'button', 'Estou pagando', { type: 'button', title: 'Coloca o seu nome neste processo' });
+        const claim = element(doc, 'button', 'Estou pagando', { type: 'button', title: 'Coloca o seu nome e o hor\u00e1rio neste processo' });
+        const finish = element(doc, 'button', 'Terminei', { type: 'button', title: 'Tira o aviso de pagamento. O processo continua no seu nome' });
         const cancel = element(doc, 'button', 'Cancelar', { type: 'button' });
-        row.append(text, claim, cancel); panel.append(row);
-        let askedAbout = null; // person whose name the user was warned about
+        row.append(text, claim, finish, cancel); panel.append(row);
+        const buttons = [claim, finish, cancel];
+        let askedAbout = null; // person the user was warned about
         let busy = false;
-        function show(message, { button = 'Estou pagando', asking = false } = {}) {
-            text.textContent = message; claim.textContent = button; claim.hidden = !button;
-            cancel.hidden = !asking; text.hidden = !message;
+        function show(message, { button = 'Estou pagando', asking = false, paying = false } = {}) {
+            text.textContent = message; text.hidden = !message;
+            claim.textContent = button; claim.hidden = !button;
+            finish.hidden = !paying; cancel.hidden = !asking;
         }
-        function showOwner({ owner, me }) {
+        async function read() {
+            const [assignment, note] = await Promise.all([readAssignment(link.href, userPrefix), noteLink ? readNote(noteLink.href) : null]);
+            const { me, owner } = assignment;
+            const payer = note && note.payer;
+            return { assignment, me, owner, payer, mine: Boolean(me && owner && owner.id === me.id), paying: Boolean(me && payer && payer.login === me.login.toLowerCase()) };
+        }
+        function showState({ owner, payer, mine, paying }) {
             askedAbout = null;
-            if (owner && me && owner.id === me.id) show('Com voc\u00ea', { button: '' });
+            if (payer && paying && mine) show('Pagando: voc\u00ea, desde ' + payer.since, { button: '', paying: true });
+            else if (payer) show('Pagando: ' + payer.name + ', desde ' + payer.since + (owner && normalize(owner.name) !== normalize(payer.name) ? '. No nome de ' + (mine ? 'voc\u00ea' : owner.name) : ''));
+            else if (mine) show('Com voc\u00ea', { button: noteLink ? 'Estou pagando' : '' });
             else show(owner ? 'Com ' + owner.name : '');
         }
         async function run(work) {
             if (busy) return;
-            busy = true; claim.disabled = cancel.disabled = true;
+            busy = true; buttons.forEach(button => { button.disabled = true; });
             try { await work(); }
             catch (error) {
                 diagnostic('CLAIM'); askedAbout = null;
                 show(error.name === 'AbortError' ? 'O SEI demorou a responder.' : error.message, { button: 'Tentar de novo' });
-            } finally { busy = false; claim.disabled = cancel.disabled = false; }
+            } finally { busy = false; buttons.forEach(button => { button.disabled = false; }); }
         }
+        const refresh = () => run(async () => showState(await read()));
         claim.addEventListener('click', () => run(async () => {
             // Read again: someone may have taken it since the page was opened.
-            const current = await readAssignment(link.href, userPrefix);
-            if (!current.me) throw new Error('N\u00e3o encontrei seu usu\u00e1rio na lista de atribui\u00e7\u00e3o desta unidade.');
-            if (current.owner && current.owner.id === current.me.id) return showOwner(current);
-            if (current.owner && askedAbout !== current.owner.id) {
-                askedAbout = current.owner.id;
-                return show('Est\u00e1 com ' + current.owner.name + '. Trocar para voc\u00ea?', { button: 'Trocar', asking: true });
+            const current = await read();
+            const { me, owner, payer, mine, paying } = current;
+            if (!me) throw new Error('N\u00e3o encontrei seu usu\u00e1rio na lista de atribui\u00e7\u00e3o desta unidade.');
+            if (mine && (paying || !noteLink)) return showState(current);
+            const warning = payer && !paying ? { id: 'pagando:' + payer.login + payer.since, text: payer.name + ' est\u00e1 pagando desde ' + payer.since }
+                : owner && !mine ? { id: owner.id, text: 'Est\u00e1 com ' + owner.name } : null;
+            if (warning && askedAbout !== warning.id) {
+                askedAbout = warning.id;
+                return show(warning.text + '. Trocar para voc\u00ea?', { button: 'Trocar', asking: true });
             }
-            await assignToMe(current);
-            const saved = await readAssignment(link.href, userPrefix);
-            if (!saved.owner || saved.owner.id !== current.me.id) throw new Error('O SEI n\u00e3o confirmou a troca. Confira a atribui\u00e7\u00e3o.');
-            showOwner(saved);
+            if (!mine) {
+                await submitForm(current.assignment, current.assignment.select.name || 'selAtribuicao', me.id);
+                const saved = await readAssignment(link.href, userPrefix);
+                if (!saved.owner || saved.owner.id !== me.id) throw new Error('O SEI n\u00e3o confirmou a troca. Confira a atribui\u00e7\u00e3o.');
+            }
+            if (noteLink) { await writePayer(noteLink.href, me); onNote(); }
+            showState(await read());
         }));
-        const refresh = () => run(async () => showOwner(await readAssignment(link.href, userPrefix)));
+        finish.addEventListener('click', () => run(async () => {
+            const current = await read();
+            // Never remove the mark of a colleague who took over meanwhile.
+            if (current.paying) { await writePayer(noteLink.href, null); onNote(); }
+            showState(current.paying ? await read() : current);
+        }));
         cancel.addEventListener('click', refresh);
-        show('\u2026');
+        show('\u2026', { button: '' });
         if (readOnOpen) refresh(); else show('');
     }
     window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyIcons, setProcessTitle, initClaim, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
