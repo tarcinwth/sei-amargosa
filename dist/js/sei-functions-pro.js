@@ -11207,6 +11207,16 @@ function appendIconCompareDocs(loop = true) {
         },1500);
     }
 }
+function insertIconFerramentasPdf() {
+    waitLoadPro($($ifrVisualizacao).contents(), '#divArvoreAcoes', 'a[href*="controlador.php?acao="]', appendIconFerramentasPdf);
+}
+function appendIconFerramentasPdf() {
+    var acoes = $($ifrVisualizacao).contents().find('#divArvoreAcoes');
+    if (acoes.find('#iconFerramentasPdf').length) return;
+    acoes.append('<a href="'+URL_SPRO+'html/ferramentas-pdf.html" target="_blank" id="iconFerramentasPdf" tabindex="452" class="botaoSEI">'+
+                 '<img class="infraCorBarraSistema" src="'+URL_SPRO+'icons/menu/ferramentas_pdf.svg" alt="Ferramentas de PDF" title="Ferramentas de PDF">'+
+                 '</a>');
+}
 function insertIconBatchDocs() {
     return;
     waitLoadPro($($ifrVisualizacao).contents(), '#divArvoreAcoes', 'a[href*="controlador.php?acao="]', appendIconBatchDocs);

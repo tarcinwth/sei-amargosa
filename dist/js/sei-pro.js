@@ -1001,6 +1001,21 @@ function initNewBtnHome() {
     $(divComandos).find('.iconReaberturaPro').remove();
     $(divComandos).append(htmlBtn);
 }
+function initBtnFerramentasPdf() {
+    var iconBoxSlim = localStorage.getItem('seiSlim');
+    var iconLabel = localStorage.getItem('iconLabel');
+    var htmlBtn =   '<a tabindex="451" class="botaoSEI '+(iconLabel ? 'iconLabel' : '')+' '+(iconBoxSlim ? 'iconBoxSlim' : '')+' iconPro_ferramentaspdf" href="'+URL_SPRO+'html/ferramentas-pdf.html" target="_blank">'+
+                    '    <img class="infraCorBarraSistema" src="'+URL_SPRO+'icons/menu/ferramentas_pdf.svg" alt="Ferramentas de PDF" title="Ferramentas de PDF">'+
+                    '    <span class="botaoSEI_iconBox">'+
+                    '       <i class="fas fa-file-pdf" style="font-size: 17pt; color: #fff;"></i>'+
+                    '    </span>'+
+                    (iconLabel ?
+                    '    <span class="newIconTitle">Ferramentas de PDF</span>'+
+                    '' : '')+
+                    '</a>';
+    $(divComandos).find('.iconPro_ferramentaspdf').remove();
+    $(divComandos).append(htmlBtn);
+}
 function initNewTabProcesso(TimeOut = 9000) {
     if (TimeOut <= 0) { return; }
     if (typeof verifyConfigValue !== 'undefined') { 
@@ -1032,6 +1047,7 @@ function atualizarBotoesMarcadosPro() {
 }
 function getNewTabProcesso() { 
     if (verifyConfigValue('reaberturaprogramada')) initNewBtnHome();
+    if (checkConfigValue('ferramentaspdf')) initBtnFerramentasPdf();
 
     var iconLabel = localStorage.getItem('iconLabel');
     var iconBoxSlim = localStorage.getItem('seiSlim');

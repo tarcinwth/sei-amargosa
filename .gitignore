@@ -94,6 +94,7 @@ yarn.lock
 # Arquivos de teste
 test/
 tests/
+!/ferramentas-pdf/tests/
 *.test.js
 *.spec.js
 

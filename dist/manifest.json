@@ -3,7 +3,7 @@
   "name": "SEI Amargosa",
   "short_name": "SEI Amargosa",
   "description": "Fork do SEI Pro personalizado para a Prefeitura de Amargosa – BA | SUFIN / SEAFI | by Tarcio Rodrigues",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "author": "Tarcio Rodrigues — SUFIN/SEAFI — Prefeitura de Amargosa",
   "homepage_url": "https://sei-pro.github.io/sei-pro",
   "icons": {
@@ -20,6 +20,9 @@
   "permissions": [
     "storage"
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
   "content_scripts": [
     {
       "js": [
@@ -161,7 +164,8 @@
         "js/sei-functions-pro.js",
         "js/lib/jquery.tablesorter.combined.min.js",
         "js/script-loader.js",
-        "js/init.js"
+        "js/init.js",
+        "js/init_ferramentaspdf.js"
       ],
       "css": [
         "css/sei-pro.css",
@@ -470,7 +474,13 @@
         "icons/menu/legis.png",
         "icons/menu/openai.png",
         "js/amg-productivity.js",
-        "js/amg-runtime-ready.js"
+        "js/amg-runtime-ready.js",
+        "html/ferramentas-pdf.html",
+        "js/sei-pro-ferramentaspdf.js",
+        "icons/menu/ferramentas_pdf.svg",
+        "vendor/ferramentas-pdf/tesseract/worker.min.js",
+        "vendor/ferramentas-pdf/tesseract/core/tesseract-core-simd-lstm.wasm.js",
+        "vendor/ferramentas-pdf/tesseract/lang/por.traineddata.gz"
       ],
       "matches": [
         "*://*.br/*",

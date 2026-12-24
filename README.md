@@ -6,7 +6,7 @@
 
 **Extensão Chrome para o Sistema Eletrônico de Informações — Prefeitura Municipal de Amargosa, BA**
 
-[![Versão](https://img.shields.io/badge/versão-1.7.0-0f1f3d?style=for-the-badge&logo=googlechrome&logoColor=f59e0b)](https://github.com/tarcinwth/sei-amargosa)
+[![Versão](https://img.shields.io/badge/versão-1.8.0-0f1f3d?style=for-the-badge&logo=googlechrome&logoColor=f59e0b)](https://github.com/tarcinwth/sei-amargosa)
 [![Chrome Extension](https://img.shields.io/badge/Chrome-Manifest%20V3-f59e0b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/)
 [![Licença](https://img.shields.io/badge/licença-MIT-22c55e?style=for-the-badge)](LICENSE)
 [![Governo](https://img.shields.io/badge/Prefeitura-Amargosa%20·%20BA-0f1f3d?style=for-the-badge&logo=gov.br&logoColor=f59e0b)](https://amargosa.ba.gov.br)
@@ -104,6 +104,12 @@ O módulo de **Upload em Lote** permite que o servidor selecione múltiplos proc
 - ✅ Interface de progresso com feedback em tempo real
 
 ---
+
+### 📄 Ferramentas de PDF
+
+Botão **Ferramentas de PDF** na barra do Controle de Processos e na barra de ações do processo. São nove ferramentas: tarjar, juntar, dividir, comprimir, organizar páginas, converter imagem em PDF, numerar, reconhecer texto (OCR) e conferir PDF/A. O processamento é feito no próprio computador. Com um processo aberto, dá para trazer PDFs dele e enviar o resultado de volta. Para desligar: configurações, **Arquivos PDF**.
+
+O código veio do [SEI Pro](https://github.com/SEI-Pro/sei-pro) 3.9.8 (AGPL-3.0) e fica em `ferramentas-pdf/`. Para gerar os arquivos de `dist/`: `cd ferramentas-pdf && npm install && npm run build`.
 
 ### 🌳 Árvore de Documentos
 
@@ -291,7 +297,7 @@ Veja o arquivo [LICENSE](LICENSE) para o texto completo.
 
 <div align="center">
 
-**SEI Amargosa** · v1.7.0
+**SEI Amargosa** · v1.8.0
 
 Desenvolvido com ❤️ para os servidores da Prefeitura Municipal de Amargosa · Bahia · Brasil
 

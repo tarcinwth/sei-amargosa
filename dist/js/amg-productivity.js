@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     if (window.AmgProductivity) return;
-    const VERSION = '1.7.0';
+    const VERSION = '1.8.0';
     const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const parse = html => new DOMParser().parseFromString(html, 'text/html');
     const formSelector = 'form[action*="procedimento_duplicar"], form#frmProcedimentoDuplicar';
