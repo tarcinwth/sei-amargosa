@@ -6233,6 +6233,59 @@ function alertaBoxPro(status, icon, text, func_ok = false) {
             }]
         });
 }
+// Envio de arquivos para a arvore: pergunta o tipo do documento quando o nome do arquivo nao diz. Fechar ou
+// cancelar tira o arquivo do envio.
+function escolherTipoUploadArvorePro(nomeArquivo, tiposDoc, valorSugerido, callbackEnviar, callbackCancelar) {
+    var decidido = false;
+    var cancelar = function() {
+        if (decidido) return;
+        decidido = true;
+        callbackCancelar();
+    };
+    var select = $('<select id="tipoUploadArvorePro" style="width: 100%;"><option value="">&nbsp;</option></select>');
+    $.each(tiposDoc, function(i, v){
+        select.append($('<option>').val(v.value).text(v.text).prop('selected', !!valorSugerido && v.value == valorSugerido));
+    });
+    // Outra caixa pode substituir esta sem passar pelo close: a remocao do conteudo conta como cancelamento.
+    var conteudo = $('<div class="dialogBoxDiv seiProForm" style="font-size: 10pt;"></div>')
+        .append($('<label for="tipoUploadArvorePro"></label>').text('N\u00E3o foi poss\u00EDvel identificar o tipo do documento pelo nome do arquivo. Selecione o tipo para envi\u00E1-lo ao processo:'))
+        .append($('<div style="margin: 8px 0; font-weight: bold; word-break: break-all;"></div>').text(nomeArquivo))
+        .append(select)
+        .on('remove', cancelar);
+
+    resetDialogBoxPro('dialogBoxPro');
+    dialogBoxPro = $('#dialogBoxPro')
+        .empty()
+        .append(conteudo)
+        .dialog({
+            width: 500,
+            modal: true,
+            title: 'Tipo do documento',
+            open: function() {
+                var _this = this;
+                updateButtonConfirm(_this, !!select.val());
+                select.on('change', function(){ updateButtonConfirm(_this, !!select.val()) });
+                initChosenReplace('box_init', _this, true);
+            },
+            close: cancelar,
+            buttons: [{
+                text: 'Cancelar envio',
+                click: function() {
+                    $(this).dialog('close');
+                }
+            },{
+                text: 'Enviar',
+                class: 'confirm',
+                click: function() {
+                    var valor = select.val();
+                    if (!valor) return;
+                    decidido = true;
+                    resetDialogBoxPro('dialogBoxPro');
+                    callbackEnviar(valor);
+                }
+            }]
+        });
+}
 function openConfigBoxPro(html = '', func_open = false, func_close = false) {
     resetDialogBoxPro('configBoxPro');
     configBoxPro = $('#configBoxPro')

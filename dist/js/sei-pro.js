@@ -746,6 +746,30 @@ function urgenteProMoveOnTop() {
 function checkLoadedTableSorter() {
     return typeof tableHomePro !== 'undefined' && typeof tableHomePro[0] !== 'undefined' && typeof tableHomePro[0].data('tablesorter') !== 'undefined' && typeof tableHomePro[0].data('tablesorter').$filters !== 'undefined';
 }
+// Repoe na caixa "Filtrar processos..." a opcao do filtro que o tablesorter reaplicou depois de recarregar a tabela
+// (troca de pagina). O tablesorter guarda os valores codificados para URL.
+function restauraSelectFiltroHome(filtrosTablesorter) {
+    var lista = function(filtros) {
+        return $.map(filtros || [], function(v){
+            if (typeof v !== 'string' || v === '') return null;
+            try { return decodeURIComponent(v) } catch (e) { return v }
+        }).join('|');
+    };
+    var atuais = lista(filtrosTablesorter);
+    if (atuais === '') return;
+    var escolha = sessionStorageRestorePro('filtroSelectHomePro');
+    if (!escolha || lista(escolha.filtros) !== atuais) {
+        // Sem a escolha guardada, so o filtro por atribuicao da para deduzir.
+        var usuario = lista([filtrosTablesorter[3]]);
+        if (usuario === '') return;
+        escolha = { tipo: 'user', valor: (usuario === '""') ? '' : usuario.replace(/^\(|\)$/g, '') };
+    }
+    var opcao = $('#filterTableHome option').filter(function(){ return this.value === escolha.valor && $(this).data('type') === escolha.tipo });
+    if (opcao.length) {
+        opcao.first().prop('selected', true);
+        $('#filterTableHome').trigger('chosen:updated');
+    }
+}
 function getFilterTableHome(this_) {
     if (tableHomePro.length > 0 && $('.filterTableProcessos').length > 0) {
         if (!checkLoadedTableSorter()) removeAllTags(false, 2);
@@ -754,6 +778,7 @@ function getFilterTableHome(this_) {
         }
         var _this = $(this_);
         var value = _this.val();
+        var valorEscolhido = value;
         var data = _this.find('option:selected').data();
         var filters = [];
         if (data.type == 'user') {
@@ -782,7 +807,9 @@ function getFilterTableHome(this_) {
                 });
                 sessionStorageStorePro('setFiltersTableHome', filters);
             }, 100);
+            sessionStorageStorePro('filtroSelectHomePro', { tipo: data.type, valor: valorEscolhido, filtros: filters });
         } else {
+            sessionStorageRemovePro('filtroSelectHomePro');
             sessionStorageRemovePro('setFiltersTableHome');
         }
         // console.log('getFilterTableHome', data, filters);
@@ -1601,11 +1628,7 @@ function setTableSorterHome() {
             setTimeout(function(){ 
                 var filterStore = (typeof tableHomePro[0] !== 'undefined' && typeof tableHomePro[0][0] !== 'undefined') ? $.tablesorter.storage(tableHomePro[0][0], 'tablesorter-filters') : [];
                 if (typeof filterStore !== 'undefined' && filterStore !== null && filterStore.length > 0) {
-                    var filterUser = filterStore[3];
-                        filterUser = (typeof filterUser !== 'undefined' && filterUser !== null) ? filterUser.replace('(','').replace(')','') : false;
-                    if (filterUser) {
-                        $('#filterTableHome').val(filterUser).trigger('chosen:updated');
-                    }
+                    restauraSelectFiltroHome(filterStore);
                 }
             }, 1000);
         }
@@ -3179,7 +3202,7 @@ function getUploadFilesInProcess() {
         for (var k in params.paramsForm) {
             if (postData !== '') postData = postData + '&';
             var valor = (k=='hdnAnexos') ? params.paramsForm[k] : escapeComponent(params.paramsForm[k]);
-                valor = (k=='txtNumero') ? parent.encodeURI_toHex(params.paramsForm[k].normalize('NFC')) : valor;                
+                valor = (k=='txtNumero' || k=='txtNomeArvore') ? parent.encodeURI_toHex(params.paramsForm[k].normalize('NFC')) : valor;                
                 postData = postData + k + '=' + valor;
         }
         params.paramsForm = postData;

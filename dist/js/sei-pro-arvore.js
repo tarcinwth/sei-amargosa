@@ -1056,7 +1056,7 @@ function loadUploadArvore() {
         for (var k in params.paramsForm) {
             if (postData !== '') postData = postData + '&';
             var valor = (k=='hdnAnexos') ? params.paramsForm[k] : escapeComponent(params.paramsForm[k]);
-                valor = (k=='txtNumero') ? parent.encodeURI_toHex(params.paramsForm[k].normalize('NFC')) : valor;                
+                valor = (k=='txtNumero' || k=='txtNomeArvore') ? parent.encodeURI_toHex(params.paramsForm[k].normalize('NFC')) : valor;                
                 postData = postData + k + '=' + valor;
         }
         params.paramsForm = postData;
@@ -1231,26 +1231,47 @@ function submitUploadArvore(htmlAnexo, queuedFiles, mode, result, arrayDropzone,
         var nameFile = nexFileQueued.name;
         var nameFile_reg = parent.parent.removeAcentos(nameFile.trim().toLowerCase().replace(/_|:/g, ' '));
         var valueSerie = false;
+        var tamanhoTipoNome = 0;
         var tipoDoc = [];
             form.find('#selSerie option').each(function (v) { 
                 if ($(this).text().trim() != '') { 
                     var nameOption = $(this).text().trim().toLowerCase().replace(/_|:/g, ' ');
                     var nameOptionReg = escapeRegExp(parent.parent.removeAcentos(nameOption));
                     var reg = new RegExp('^\\b'+nameOptionReg, "igm");
-                    tipoDoc.push({name: nameOption, value: $(this).val()}) 
-                    if (reg.test(nameFile_reg)) { 
+                    tipoDoc.push({name: nameOption, value: $(this).val(), text: $(this).text().trim()});
+                    // Vale o tipo mais longo que casa com o inicio do nome: "Nota Fiscal 12.pdf" e "Nota Fiscal", nao "Nota".
+                    if (nameOption.length > tamanhoTipoNome && reg.test(nameFile_reg)) { 
                         valueSerie = $(this).val();
-                        return false;
+                        tamanhoTipoNome = nameOption.length;
                     }
                 }
             });
+        // Tipo que o usuario ja escolheu para este arquivo (no envio em varios processos, os mesmos arquivos vao a cada um).
+        var tipoEscolhido = nexFileQueued.tipoUploadArvorePro;
+        if (!valueSerie && tipoEscolhido && tipoDoc.some(function(v){ return v.value == tipoEscolhido })) valueSerie = tipoEscolhido;
         var selSerieDefault = (getConfigValue('newdocname')) 
                 ? $.map(tipoDoc, function(value){ if (value.name == getConfigValue('newdocname').trim().toLowerCase().replace(/_|:/g, ' ')) { return value } })[0]
                 : $.map(tipoDoc, function(value){ if (value.name == 'anexo') { return value } })[0];
-            selSerieDefault = (typeof selSerieDefault !== 'undefined') 
-                ? selSerieDefault 
-                : $.map(tipoDoc, function(value){ if (value.name.indexOf('anexo') !== -1) { return value } })[0];
-            selSerieDefault = (typeof selSerieDefault === 'undefined') ? tipoDoc[0] : selSerieDefault;
+        // Sem tipo no nome do arquivo, sem tipo padrao e sem um tipo chamado exatamente "Anexo", pergunta. Antes valia
+        // o primeiro tipo que contivesse "anexo" ou, na falta dele, o primeiro da lista, sem o usuario saber.
+        if (!valueSerie && typeof selSerieDefault === 'undefined') {
+            if (tipoDoc.length && typeof parent.parent.escolherTipoUploadArvorePro === 'function') {
+                parent.parent.escolherTipoUploadArvorePro(nameFile, tipoDoc, arrayDropzone.options.tipoUploadArvorePro, function(valorEscolhido) {
+                    nexFileQueued.tipoUploadArvorePro = valorEscolhido;
+                    arrayDropzone.options.tipoUploadArvorePro = valorEscolhido;
+                    nextUploadFileArvore(arrayDropzone, _containerUpload);
+                }, function() {
+                    arrayDropzone.removeFile(nexFileQueued);
+                    nextUploadFileArvore(arrayDropzone, _containerUpload);
+                });
+            } else {
+                var indexErro = parseInt(_containerUpload.data('index')) || 0;
+                var elemErro = _containerUpload.find('.dz-preview').eq(indexErro);
+                    elemErro = (elemErro.length == 0) ? $('.dz-preview', parent.parent.document).eq(indexErro) : elemErro;
+                    elemErro.addClass("dz-error").find('.dz-error-message span').text('Tipo do documento n\u00E3o identificado pelo nome do arquivo');
+            }
+            return;
+        }
 
         var selSerie = (valueSerie) ? valueSerie : selSerieDefault.value;
         var selSerieSelected = $.map(tipoDoc, function(value){ if (value.value == valueSerie) { return value } })[0];
@@ -1336,7 +1357,13 @@ function submitUploadArvore(htmlAnexo, queuedFiles, mode, result, arrayDropzone,
             param.hdnIdTipoConferencia = param.selTipoConferencia;
             param.txaObservacoes = "";
             param.txtDataElaboracao = txtDataElaboracao;
-            param.txtNumero = escapeComponent(nameDoc);
+            // No SEI 4.1 e no 5 o formulario tem o campo proprio "Nome na Arvore"; antes dele, os dois eram o mesmo campo.
+            if (form.find('#txtNomeArvore').length) {
+                param.txtNomeArvore = escapeComponent(nameDoc);
+                param.txtNumero = '';
+            } else {
+                param.txtNumero = escapeComponent(nameDoc);
+            }
             // console.log(parent.checkConfigValue('newdocformat'), parent.getConfigValue('newdocformat'), param.rdoFormato, param.hdnIdTipoConferencia);
             arrayDropzone.options.url = urlUpload;
             arrayDropzone.options.params = {
@@ -1346,6 +1373,28 @@ function submitUploadArvore(htmlAnexo, queuedFiles, mode, result, arrayDropzone,
                                             };
             arrayDropzone.processQueue();
         // console.log('param###', arrayDropzone.options, param, nameDoc, nameFile, selSerieSelected, selSerie, tipoDoc);
+}
+// Segue o envio depois da escolha do tipo ou de um arquivo cancelado: sobe o proximo da fila ou encerra.
+function nextUploadFileArvore(arrayDropzone, _containerUpload) {
+    if (arrayDropzone.getQueuedFiles().length > 0) {
+        sendUploadArvore('upload', false, arrayDropzone, _containerUpload);
+        return;
+    }
+    var emProcessos = parent.parent.arvoreDropzone && parent.parent.arvoreDropzone === arrayDropzone;
+    if (arrayDropzone.getFilesWithStatus('success').length > 0) {
+        if (emProcessos) {
+            parent.parent.nextUploadFilesInProcess();
+        } else {
+            dropzoneAlertBoxInfo();
+            setTimeout(function(){ window.location.reload(); }, 500);
+        }
+    } else if (emProcessos) {
+        $('#divUploadDoc', parent.parent.document).remove();
+        parent.parent.removeUploadFilesInProcess();
+    } else {
+        $('#divUploadDoc').remove();
+        if ($('#divArvore').hasClass('ui-sortable')) $('#divArvore').sortable('destroy');
+    }
 }
 function getInfoArvoreLastDoc(dataResult, urlParent, arrayDropzone = arvoreDropzone, _containerUpload = $(containerUpload)) {
     var indexUpload = (typeof _containerUpload.data('index') !== 'undefined') ? parseInt(_containerUpload.data('index')) : 0;
