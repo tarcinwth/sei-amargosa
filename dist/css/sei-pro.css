@@ -4515,17 +4515,29 @@ div#dialogBoxDocLote p {
     position: sticky; top: 0; z-index: 20; margin: 0 0 6px; padding: 4px;
     background: var(--seipro-fundo); border-bottom: 1px solid var(--seipro-borda);
 }
-#amgCopyBar button {
+#amgCopyBar > button {
     display: flex; align-items: baseline; gap: 6px; width: 100%; margin: 0; padding: 4px 6px;
     border: 0; border-radius: 0.2rem; background: transparent; color: var(--seipro-texto);
     font-family: inherit; font-size: 0.8125rem; line-height: 1.4; text-align: left; cursor: pointer;
 }
-#amgCopyBar button[hidden] { display: none; }
-#amgCopyBar button:hover { background: var(--seipro-fundo-suave); }
+#amgCopyBar [hidden] { display: none; }
+#amgCopyBar > button:hover { background: var(--seipro-fundo-suave); }
 #amgCopyBar button:focus-visible { outline: 2px solid var(--seipro-azul); }
 #amgCopyBar .amg-copy-label { flex: none; width: 48px; color: var(--seipro-texto-suave); }
 #amgCopyBar .amg-copy-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #amgCopyBar .amg-copy-status { flex: none; color: var(--seipro-azul); font-weight: bold; }
+
+#amgClaim {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 4px 6px;
+    color: var(--seipro-texto); font-size: 0.8125rem; line-height: 1.4;
+}
+#amgClaim .amg-claim-text { flex: 1; min-width: 90px; }
+#amgClaim button {
+    margin: 0; padding: 0.15rem 0.5rem; border: 1px solid var(--seipro-borda-botao); border-radius: 0.25rem;
+    background: var(--seipro-fundo); color: var(--seipro-texto-botao); font: inherit; cursor: pointer;
+}
+#amgClaim button:not(:disabled):hover { border-color: var(--seipro-azul); background: var(--seipro-azul-claro); color: #fff; }
+#amgClaim button:disabled { opacity: .55; cursor: default; }
 
 /* --- Busca de documentos e duplicacao em lote --- */
 .amg-productivity-box {

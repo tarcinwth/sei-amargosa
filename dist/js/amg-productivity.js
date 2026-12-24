@@ -408,5 +408,84 @@
         initCopyBar(doc);
         setCopyValue(doc, 'amgCopyTitle', String(description || '').replace(/\(urgente\)/ig, '').replace(/\s+/g, ' ').trim());
     }
-    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyBar, setProcessTitle, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
+    // "Estou pagando": assigns the process to the current user with the SEI's own form,
+    // so the name shows in the process list for the whole unit.
+    async function readAssignment(url, userPrefix) {
+        const page = await request(url);
+        const select = page.doc.querySelector('select#selAtribuicao, select[name="selAtribuicao"]');
+        const form = select && select.closest('form');
+        const action = form && safeURL(form.getAttribute('action') || page.url, page.url);
+        if (!action) throw new Error('O SEI n\u00e3o devolveu a tela de atribui\u00e7\u00e3o.');
+        const people = [...select.options].filter(option => /^\d+$/.test(option.value)).map(option => {
+            const [login, ...name] = option.textContent.trim().split(' - ');
+            return { id: option.value, login: login.trim(), name: name.join(' - ').trim() || login.trim() };
+        });
+        // The prefix is SEI_<orgao>_<login>. The longest match wins when a login has "_".
+        const prefix = String(userPrefix || '').toLowerCase();
+        const me = people.filter(person => prefix.endsWith('_' + person.login.toLowerCase()))
+            .sort((a, b) => b.login.length - a.login.length)[0] || null;
+        const owner = people.find(person => person.id === select.value) || null;
+        return { form, select, action, me, owner };
+    }
+    async function assignToMe(assignment) {
+        const { form, select, action, me } = assignment;
+        const data = new URLSearchParams();
+        for (const [key, value] of new FormData(form)) if (typeof value === 'string') data.append(key, value);
+        data.set(select.name || 'selAtribuicao', me.id);
+        const submit = form.querySelector('button[type="submit"][name], input[type="submit"][name]')
+            || form.ownerDocument.querySelector('button[type="submit"][name], input[type="submit"][name]');
+        if (submit) data.set(submit.name, submit.value);
+        await request(action.href, { method: 'POST', body: data });
+    }
+    function initClaim(doc, { url, userPrefix, readOnOpen = true }) {
+        const bar = doc.getElementById('amgCopyBar');
+        const link = url && safeURL(url, doc.location.href);
+        if (!bar || !link || doc.getElementById('amgClaim')) return;
+        const row = element(doc, 'div', null, { id: 'amgClaim' });
+        const label = element(doc, 'span', 'Com', { class: 'amg-copy-label' });
+        const text = element(doc, 'span', '', { class: 'amg-claim-text', role: 'status' });
+        const claim = element(doc, 'button', 'Estou pagando', { type: 'button', title: 'Coloca o seu nome neste processo' });
+        const cancel = element(doc, 'button', 'Cancelar', { type: 'button' });
+        row.append(label, text, claim, cancel); bar.append(row);
+        let askedAbout = null; // person whose name the user was warned about
+        let busy = false;
+        function show(message, { button = 'Estou pagando', asking = false } = {}) {
+            text.textContent = message; claim.textContent = button; claim.hidden = !button;
+            cancel.hidden = !asking; label.hidden = asking;
+        }
+        function showOwner({ owner, me }) {
+            askedAbout = null;
+            if (owner && me && owner.id === me.id) show('voc\u00ea', { button: '' });
+            else show(owner ? owner.name : 'ningu\u00e9m');
+        }
+        async function run(work) {
+            if (busy) return;
+            busy = true; claim.disabled = cancel.disabled = true;
+            try { await work(); }
+            catch (error) {
+                diagnostic('CLAIM'); askedAbout = null;
+                show(error.name === 'AbortError' ? 'O SEI demorou a responder.' : error.message, { button: 'Tentar de novo' });
+                label.hidden = true;
+            } finally { busy = false; claim.disabled = cancel.disabled = false; }
+        }
+        claim.addEventListener('click', () => run(async () => {
+            // Read again: someone may have taken it since the page was opened.
+            const current = await readAssignment(link.href, userPrefix);
+            if (!current.me) throw new Error('N\u00e3o encontrei seu usu\u00e1rio na lista de atribui\u00e7\u00e3o desta unidade.');
+            if (current.owner && current.owner.id === current.me.id) return showOwner(current);
+            if (current.owner && askedAbout !== current.owner.id) {
+                askedAbout = current.owner.id;
+                return show('Est\u00e1 com ' + current.owner.name + '. Trocar para voc\u00ea?', { button: 'Trocar', asking: true });
+            }
+            await assignToMe(current);
+            const saved = await readAssignment(link.href, userPrefix);
+            if (!saved.owner || saved.owner.id !== current.me.id) throw new Error('O SEI n\u00e3o confirmou a troca. Confira a atribui\u00e7\u00e3o.');
+            showOwner(saved);
+        }));
+        const refresh = () => run(async () => showOwner(await readAssignment(link.href, userPrefix)));
+        cancel.addEventListener('click', refresh);
+        show('\u2026');
+        if (readOnOpen) refresh(); else { show(''); label.hidden = true; }
+    }
+    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyBar, setProcessTitle, initClaim, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
 })();

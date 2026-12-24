@@ -2722,6 +2722,13 @@ function initSeiProArvore(loop = true) {
     checkProcessoSigiloso();
     if (typeof parent.checkCapacidade !== 'undefined' && parent.checkCapacidade('view_prescricoes') && parent.checkConfigValue('gerenciarprescricoes')) initPanelPrescricaoProcesso();
     arrayLinksArvore = getLinksArvore();
+    if (typeof AmgProductivity !== "undefined") {
+        AmgProductivity.initClaim(document, {
+            url: (arrayLinksArvore.find(function(link) { return link && link.name == 'Atribuir Processo'; }) || {}).url,
+            userPrefix: $(parent.document).find('#hdnInfraPrefixoCookie').val(),
+            readOnOpen: !(typeof checkHostLimit !== 'undefined' && checkHostLimit())
+        });
+    }
     arrayLinksPage = getLinksPage();
     parent.linksArvore = getLinksPage(); 
 
