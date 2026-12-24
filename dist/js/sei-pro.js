@@ -575,12 +575,9 @@ function insertGroupTable(TimeOut = 9000) {
 
             if ( $('#selectGroupTablePro').length == 0 && $('#tblProcessosDetalhado').length == 0) { 
                 $('#divFiltro').after(htmlControl).css('width','50%');
-                setTimeout(function(){ 
-                    updateGroupTable($('#selectGroupTablePro'));
-                    if ($('#selectGroupTablePro_chosen').length == 0 && verifyConfigValue('substituiselecao')) {
-                        initChosenFilterHome();
-                    }
-                }, 500);
+                aplicarAgrupamentoInicial();
+            } else {
+                mostrarPaginaInicialPro();
             }
             if ( $('#idSelectTipoBloco').length != 0 ) { 
                 $("#idSelectTipoBloco").appendTo("#newFiltro");
@@ -590,11 +587,37 @@ function insertGroupTable(TimeOut = 9000) {
             initProcessoPaginacao($('#selectGroupTablePro'));
         }
     } else {
+        if (typeof checkConfigValue !== 'undefined') mostrarPaginaInicialPro();
         setTimeout(function(){ 
             insertGroupTable(TimeOut - 100); 
             if(typeof verifyConfigValue !== 'undefined' && verifyConfigValue('debugpage'))console.log('Reload insertGroupTable'); 
         }, 500);
     }
+}
+// Encerra a espera iniciada em init_inicio.js: a lista ja esta na disposicao final.
+function mostrarPaginaInicialPro() {
+    document.documentElement.classList.remove('amg-organizando');
+}
+// Agrupa assim que a ordenacao e o painel estiverem prontos, sem espera fixa.
+// Depois de 10 tentativas (500 ms) agrupa de qualquer forma.
+function aplicarAgrupamentoInicial(tentativas = 10) {
+    setTimeout(function(){
+        var ordenacaoPronta = !checkConfigValue('ordernartabela') || tableHomePro.length > 0;
+        var painelPronto = $('#processosSEIPro').length > 0 || $('#tblMarcadores').length > 0;
+        if (tentativas > 0 && !(ordenacaoPronta && painelPronto)) {
+            aplicarAgrupamentoInicial(tentativas - 1);
+            return;
+        }
+        try {
+            updateGroupTable($('#selectGroupTablePro'));
+        } catch (error) {
+            mostrarPaginaInicialPro();
+            throw error;
+        }
+        if ($('#selectGroupTablePro_chosen').length == 0 && verifyConfigValue('substituiselecao')) {
+            initChosenFilterHome();
+        }
+    }, tentativas == 10 ? 0 : 50);
 }
 function initChosenFilterHome(TimeOut = 9000) {
     if (TimeOut <= 0) { return; }
@@ -669,6 +692,7 @@ function initUpdateGroupTable(this_) {
             }
         }
     }
+    mostrarPaginaInicialPro();
 }
 function getTableTag(type) {
     var listTags = getListTypes(type);
@@ -685,28 +709,34 @@ function initTableTag(type = '') {
 		getTableTag(type);
 		getTableOnTag(type);
 	}
+    destacarUrgentesNoTopo(type);
     setTimeout(function(){
         initNewTabProcesso();
         forcePlaceHoldChosen();
-        urgenteProMoveOnTop();
+        destacarUrgentesNoTopo(type);
         checkboxRangerSelectShift();
-        if (type != '' && type != 'all' && $('#tblProcessosRecebidos tbody a.urgentePro[href*="controlador.php?acao=procedimento_trabalhar"]').length > 0) {
-            $('#tblProcessosRecebidos tr.tagintable[data-htagname="(URGENTE)"').remove();
-            $('#tblProcessosRecebidos tr.urgentePro').show().attr('data-tagname','(URGENTE)');
-            var colspan = $('#tblProcessosRecebidos tr:not(.tableHeader)').eq(1).find('td').length;
-                colspan = (typeof colspan !== 'undefined' && colspan > 0) ? colspan+2 : 7;
-            var htmlHeadUrgente =   '<tr data-htagname="(URGENTE)" class="tagintable tableHeader">'+
-                                    '   <th class="tituloControle '+(isNewSEI ? 'infraTh' : '')+'" width="5%" align="center">'+
-                                    '       <label class="lblInfraCheck" for="lnkInfraCheck" accesskey=";"></label>'+
-                                    '       <a id="lnkInfraCheck" onclick="getSelectAllTr(this, \'(URGENTE)\');" onmouseover="updateTipSelectAll(this)" onmouseenter="return infraTooltipMostrar(\'Selecionar Tudo\')" onmouseout="return infraTooltipOcultar();">'+
-                                    '           <img src="/infra_css/'+(isNewSEI ? 'svg/check.svg': 'imagens/check.gif')+'" id="imgRecebidosCheck" class="infraImg">'+
-                                    '       </a>'+
-                                    '   </th>'+
-                                    '   <th class="tituloControle '+(isNewSEI ? 'infraTh' : '')+'" colspan="'+colspan+'">(URGENTE)</th>'+
-                                    '</tr>';
-            $("#tblProcessosRecebidos tbody").prepend(htmlHeadUrgente);
-        }
     }, 1000);
+}
+// Roda junto com o agrupamento, para os urgentes nao pularem para o topo depois,
+// e de novo no fim, porque a ordenacao salva pode mudar as linhas de lugar.
+function destacarUrgentesNoTopo(type) {
+    urgenteProMoveOnTop();
+    if (type != '' && type != 'all' && $('#tblProcessosRecebidos tbody a.urgentePro[href*="controlador.php?acao=procedimento_trabalhar"]').length > 0) {
+        $('#tblProcessosRecebidos tr.tagintable[data-htagname="(URGENTE)"').remove();
+        $('#tblProcessosRecebidos tr.urgentePro').show().attr('data-tagname','(URGENTE)');
+        var colspan = $('#tblProcessosRecebidos tr:not(.tableHeader)').eq(1).find('td').length;
+            colspan = (typeof colspan !== 'undefined' && colspan > 0) ? colspan+2 : 7;
+        var htmlHeadUrgente =   '<tr data-htagname="(URGENTE)" class="tagintable tableHeader">'+
+                                '   <th class="tituloControle '+(isNewSEI ? 'infraTh' : '')+'" width="5%" align="center">'+
+                                '       <label class="lblInfraCheck" for="lnkInfraCheck" accesskey=";"></label>'+
+                                '       <a id="lnkInfraCheck" onclick="getSelectAllTr(this, \'(URGENTE)\');" onmouseover="updateTipSelectAll(this)" onmouseenter="return infraTooltipMostrar(\'Selecionar Tudo\')" onmouseout="return infraTooltipOcultar();">'+
+                                '           <img src="/infra_css/'+(isNewSEI ? 'svg/check.svg': 'imagens/check.gif')+'" id="imgRecebidosCheck" class="infraImg">'+
+                                '       </a>'+
+                                '   </th>'+
+                                '   <th class="tituloControle '+(isNewSEI ? 'infraTh' : '')+'" colspan="'+colspan+'">(URGENTE)</th>'+
+                                '</tr>';
+        $("#tblProcessosRecebidos tbody").prepend(htmlHeadUrgente);
+    }
 }
 function urgenteProMoveOnTop() {
     $("#tblProcessosRecebidos tbody").prepend($('#tblProcessosRecebidos tbody a.urgentePro[href*="controlador.php?acao=procedimento_trabalhar"]').closest('tr'));
@@ -1392,9 +1422,9 @@ function initTableSorterHome(TimeOut = 1000) {
     } else {
         setTimeout(function(){ 
             if (typeof $().tablesorter === 'undefined' && TimeOut == 1000) { $.getScript(parent.URL_SPRO+"js/lib/jquery.tablesorter.combined.min.js") }
-            initTableSorterHome(TimeOut - 100); 
+            initTableSorterHome(TimeOut - 20); 
             if(typeof verifyConfigValue !== 'undefined' && verifyConfigValue('debugpage'))console.log('Reload initTableSorterHome'); 
-        }, 500);
+        }, 100);
     }
 }
 function setTableSorterHome() {
@@ -3161,6 +3191,7 @@ function initSeiPro() {
         checkLoadConfigSheets();
         //observeHistoryBrowserPro();
 	}
+    if ( $('#tblProcessosRecebidos, #tblProcessosGerados, #tblProcessosDetalhado').length == 0 ) mostrarPaginaInicialPro();
     initReloadModalLink();
     if (typeof isNewSEI !== 'undefined' && isNewSEI) {
         // localStorageRemovePro('seiSlim');

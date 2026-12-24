@@ -1,0 +1,11 @@
+/* Esconde so o miolo da pagina inicial, no maximo por 2 s; o menu e a barra superior ficam. */
+html.amg-organizando #divInfraAreaTelaD {
+    visibility: hidden;
+    animation: amg-mostrar-inicio 0s linear 2s forwards;
+}
+@keyframes amg-mostrar-inicio {
+    to { visibility: visible; }
+}
+@media print {
+    html.amg-organizando #divInfraAreaTelaD { visibility: visible; }
+}
