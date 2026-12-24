@@ -95,6 +95,11 @@ yarn.lock
 test/
 tests/
 !/ferramentas-pdf/tests/
+!/acoes-lote/tests/
+!/documentos-lote/tests/
+!/comparador-documentos/tests/
+!/sei-nucleo/tests/
+!/sei-comum/tests/
 *.test.js
 *.spec.js
 

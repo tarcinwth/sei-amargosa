@@ -6,7 +6,7 @@
 
 **Extensão Chrome para o Sistema Eletrônico de Informações — Prefeitura Municipal de Amargosa, BA**
 
-[![Versão](https://img.shields.io/badge/versão-1.8.0-0f1f3d?style=for-the-badge&logo=googlechrome&logoColor=f59e0b)](https://github.com/tarcinwth/sei-amargosa)
+[![Versão](https://img.shields.io/badge/versão-1.9.0-0f1f3d?style=for-the-badge&logo=googlechrome&logoColor=f59e0b)](https://github.com/tarcinwth/sei-amargosa)
 [![Chrome Extension](https://img.shields.io/badge/Chrome-Manifest%20V3-f59e0b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/)
 [![Licença](https://img.shields.io/badge/licença-MIT-22c55e?style=for-the-badge)](LICENSE)
 [![Governo](https://img.shields.io/badge/Prefeitura-Amargosa%20·%20BA-0f1f3d?style=for-the-badge&logo=gov.br&logoColor=f59e0b)](https://amargosa.ba.gov.br)
@@ -111,6 +111,18 @@ Botão **Ferramentas de PDF** na barra do Controle de Processos e na barra de a�
 
 O código veio do [SEI Pro](https://github.com/SEI-Pro/sei-pro) 3.9.8 (AGPL-3.0) e fica em `ferramentas-pdf/`. Para gerar os arquivos de `dist/`: `cd ferramentas-pdf && npm install && npm run build`.
 
+### 📚 Trabalhar em lote
+
+Na barra de ações do processo:
+
+- **Ações em lote:** aplica uma ou mais ações a vários documentos, com prévia antes de executar. Inclui em bloco de assinatura (novo ou existente) e, se marcado, já disponibiliza o bloco no fim. Troca o tipo de vários documentos externos de uma vez. O SEI não permite trocar o tipo de documento interno.
+- **Documentos em lote:** cria documentos a partir de um modelo e de uma planilha.
+- **Comparar documentos:** mostra as diferenças entre dois documentos.
+
+Cada botão tem uma opção para desligar nas configurações.
+
+O código veio do [SEI Pro](https://github.com/SEI-Pro/sei-pro) 3.9.8 (AGPL-3.0) e fica em `acoes-lote/`, `documentos-lote/`, `comparador-documentos/`, `processos-lote/`, `sei-nucleo/` e `sei-comum/`. Para testar e gerar os arquivos de `dist/`, na raiz: `npm install && npm run verificar && npm run build`.
+
 ### 🌳 Árvore de Documentos
 
 A árvore de documentos aprimorada conta com painéis laterais contextuais para:
@@ -123,6 +135,8 @@ A árvore de documentos aprimorada conta com painéis laterais contextuais para:
 | 📊 **Atividades** | Log de ações realizadas no processo |
 | 📝 **Anotações** | Notas e observações registradas |
 | 🔗 **Processos Relacionados** | Vínculos com outros processos |
+
+A lupa ao lado do número do processo busca documentos por nome, número ou tipo e filtra a árvore pela unidade que os gerou. Ao passar o mouse no ícone de ciência, aparece quem deu ciência, a unidade e a data.
 
 ---
 
@@ -297,7 +311,7 @@ Veja o arquivo [LICENSE](LICENSE) para o texto completo.
 
 <div align="center">
 
-**SEI Amargosa** · v1.8.0
+**SEI Amargosa** · v1.9.0
 
 Desenvolvido com ❤️ para os servidores da Prefeitura Municipal de Amargosa · Bahia · Brasil
 

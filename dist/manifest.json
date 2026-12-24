@@ -3,7 +3,7 @@
   "name": "SEI Amargosa",
   "short_name": "SEI Amargosa",
   "description": "Fork do SEI Pro personalizado para a Prefeitura de Amargosa – BA | SUFIN / SEAFI | by Tarcio Rodrigues",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "author": "Tarcio Rodrigues — SUFIN/SEAFI — Prefeitura de Amargosa",
   "homepage_url": "https://sei-pro.github.io/sei-pro",
   "icons": {
@@ -62,7 +62,8 @@
         "css/fontawesome.pro.min.css",
         "css/fontawesome.min.css",
         "css/chosen.min.css",
-        "css/jquery-ui.css"
+        "css/jquery-ui.css",
+        "css/jkanban.min.css"
       ],
       "matches": [
         "*://*.br/sei/*",
@@ -89,6 +90,102 @@
         "*://sip-sei.ans.gov.br/controlador.php*",
         "*://sip-sei.ans.gov.br/controlador_externo.php*"
       ]
+    },
+    {
+      "js": [
+        "js/init_acoes_lote.js"
+      ],
+      "matches": [
+        "*://*.br/sei/*",
+        "*://*.br/sip/*",
+        "*://*.br/*/sei/*",
+        "*://*.br/*/sip/*",
+        "*://*.br/*controlador*.php?acao=*",
+        "*://*.org/sei/*",
+        "*://*.org/sip/*",
+        "*://*.org/*controlador*.php?acao=*",
+        "*://sip-sei.ans.gov.br/*"
+      ],
+      "exclude_matches": [
+        "*://sei.sp1.gov.br/*",
+        "*://*.br/*login.php*",
+        "*://*.br/sip/*controlador.php*",
+        "*://*.br/sei/*controlador_externo.php*",
+        "*://*.br/*/sip/*controlador.php*",
+        "*://*.br/*/sei/*controlador_externo.php*",
+        "*://*.org/*login.php*",
+        "*://*.org/sip/*controlador.php*",
+        "*://*.org/sei/*controlador_externo.php*",
+        "*://sip-sei.ans.gov.br/login.php*",
+        "*://sip-sei.ans.gov.br/controlador.php*",
+        "*://sip-sei.ans.gov.br/controlador_externo.php*"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    },
+    {
+      "js": [
+        "js/init_documentos_lote.js"
+      ],
+      "matches": [
+        "*://*.br/sei/*",
+        "*://*.br/sip/*",
+        "*://*.br/*/sei/*",
+        "*://*.br/*/sip/*",
+        "*://*.br/*controlador*.php?acao=*",
+        "*://*.org/sei/*",
+        "*://*.org/sip/*",
+        "*://*.org/*controlador*.php?acao=*",
+        "*://sip-sei.ans.gov.br/*"
+      ],
+      "exclude_matches": [
+        "*://sei.sp1.gov.br/*",
+        "*://*.br/*login.php*",
+        "*://*.br/sip/*controlador.php*",
+        "*://*.br/sei/*controlador_externo.php*",
+        "*://*.br/*/sip/*controlador.php*",
+        "*://*.br/*/sei/*controlador_externo.php*",
+        "*://*.org/*login.php*",
+        "*://*.org/sip/*controlador.php*",
+        "*://*.org/sei/*controlador_externo.php*",
+        "*://sip-sei.ans.gov.br/login.php*",
+        "*://sip-sei.ans.gov.br/controlador.php*",
+        "*://sip-sei.ans.gov.br/controlador_externo.php*"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    },
+    {
+      "js": [
+        "js/init_comparador.js"
+      ],
+      "matches": [
+        "*://*.br/sei/*",
+        "*://*.br/sip/*",
+        "*://*.br/*/sei/*",
+        "*://*.br/*/sip/*",
+        "*://*.br/*controlador*.php?acao=*",
+        "*://*.org/sei/*",
+        "*://*.org/sip/*",
+        "*://*.org/*controlador*.php?acao=*",
+        "*://sip-sei.ans.gov.br/*"
+      ],
+      "exclude_matches": [
+        "*://sei.sp1.gov.br/*",
+        "*://*.br/*login.php*",
+        "*://*.br/sip/*controlador.php*",
+        "*://*.br/sei/*controlador_externo.php*",
+        "*://*.br/*/sip/*controlador.php*",
+        "*://*.br/*/sei/*controlador_externo.php*",
+        "*://*.org/*login.php*",
+        "*://*.org/sip/*controlador.php*",
+        "*://*.org/sei/*controlador_externo.php*",
+        "*://sip-sei.ans.gov.br/login.php*",
+        "*://sip-sei.ans.gov.br/controlador.php*",
+        "*://sip-sei.ans.gov.br/controlador_externo.php*"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
     },
     {
       "js": [
@@ -173,7 +270,8 @@
         "css/fontawesome.min.css",
         "css/jquery-ui.css",
         "css/jquery.toolbar.css",
-        "css/chart.min.css"
+        "css/chart.min.css",
+        "css/jkanban.min.css"
       ],
       "matches": [
         "*://*.br/*controlador.php?acao=procedimento_trabalhar*",
@@ -480,7 +578,19 @@
         "icons/menu/ferramentas_pdf.svg",
         "vendor/ferramentas-pdf/tesseract/worker.min.js",
         "vendor/ferramentas-pdf/tesseract/core/tesseract-core-simd-lstm.wasm.js",
-        "vendor/ferramentas-pdf/tesseract/lang/por.traineddata.gz"
+        "vendor/ferramentas-pdf/tesseract/lang/por.traineddata.gz",
+        "css/jkanban.min.css",
+        "js/lib/jkanban.min.js",
+        "html/acoes-lote.html",
+        "js/acoes-lote/app.js",
+        "css/acoes-lote.css",
+        "html/documentos-lote.html",
+        "js/documentos-lote/app.js",
+        "css/documentos-lote.css",
+        "html/comparador-documentos.html",
+        "js/comparador/app.js",
+        "js/comparador/worker.js",
+        "css/comparador-documentos.css"
       ],
       "matches": [
         "*://*.br/*",

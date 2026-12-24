@@ -1742,17 +1742,8 @@ function decodeHtml(html) {
     txt.innerHTML = html;
     return txt.value;
 }
-function initDialogCompareDocs(TimeOut = 9000) {
-    if (TimeOut <= 0) { return; }
-    if (typeof $().chosen !== 'undefined') {
-        parent.openDialogCompareDocs();
-    } else {
-        if (TimeOut == 9000 && typeof $().chosen === 'undefined' && typeof URL_SPRO !== 'undefined') $.getScript(URL_SPRO+"js/lib/chosen.jquery.min.js");
-        setTimeout(function(){ 
-            parent.initDialogCompareDocs(TimeOut - 100); 
-            if(typeof verifyConfigValue !== 'undefined' && verifyConfigValue('debugpage'))console.log('Reload initDialogCompareDocs => '+TimeOut); 
-        }, 500);
-    }
+function initDialogCompareDocs() {
+    document.dispatchEvent(new CustomEvent('spro-comparador-abrir'));
 }
 function invertCompareDoc(this_) {
     $(this_).toggleClass('newLink_confirm');
@@ -8102,249 +8093,7 @@ function getBatchActionsPro(this_) {
     }
 }
 function getDocumentosActions() {
-    getListDocumentosArvore($('#ifrArvore').contents());
-    var dadosProcesso = pullDadosProcessoSession();
-    var listDocumentos = (dadosProcesso) ? dadosProcesso.listDocumentos : dadosProcessoPro.listDocumentos;
-        var htmlBox =   '<div id="iconsActions">'+
-                        '   <a class="newLink documento_ciencia" onclick="batchActionsPro(this)" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\'Ci\u00EAncia\')" data-action="documento_ciencia" data-icon="'+(isNewSEI ? 'ciencia' : 'sei_ciencia')+'">'+
-                        '       <span class="fa-layers fa-fw">'+
-                        '           <i class="fas fa-thumbs-up azulColor"></i>'+
-                        '           <span class="fa-layers-counter" style="display:none">1</span>'+
-                        '       </span>'+
-                        '   </a>'+
-                        '   <a class="newLink documento_visualizar" onclick="batchActionsPro(this)" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\'Baixar documento\')" data-action="documento_visualizar" data-icon="'+(isNewSEI ? 'consultar_alterar_protocolo' : 'sei_consultar_alterar_protocolo')+'">'+
-                        '       <span class="fa-layers fa-fw">'+
-                        '           <i class="fas fa-download azulColor"></i>'+
-                        '           <span class="fa-layers-counter" style="display:none">1</span>'+
-                        '       </span>'+
-                        '   </a>'+
-                        '   <a class="newLink documento_excluir" onclick="batchActionsPro(this)" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\'Excluir\')" data-action="documento_excluir" data-icon="'+(isNewSEI ? 'protocolo_excluir' : 'sei_lixeira')+'">'+
-                        '       <span class="fa-layers fa-fw">'+
-                        '           <i class="fas fa-trash-alt vermelhoColor"></i>'+
-                        '           <span class="fa-layers-counter" style="display:none">1</span>'+
-                        '       </span>'+
-                        '   </a>'+
-                        '   <a class="newLink documento_alterar" onclick="batchActionsPro(this)" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\'Alterar Sigilo\')" data-action="documento_alterar" data-icon="'+(isNewSEI ? 'documento_alterar' : 'sei_consultar_alterar_protocolo')+'">'+
-                        '       <span class="fa-layers fa-fw">'+
-                        '           <i class="fas fa-key laranjaColor"></i>'+
-                        '           <span class="fa-layers-counter" style="display:none">1</span>'+
-                        '       </span>'+
-                        '   </a>'+
-                        '   <a class="newLink documento_assinar" onclick="batchActionsPro(this)" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\'Assinar\')" data-action="documento_assinar" data-icon="'+(isNewSEI ? 'documento_assinar' : 'sei_assinar')+'">'+
-                        '       <span class="fa-layers fa-fw">'+
-                        '           <i class="fas fa-pen-alt laranjaColor"></i>'+
-                        '           <span class="fa-layers-counter" style="display:none">1</span>'+
-                        '       </span>'+
-                        '   </a>'+
-                        '   <a class="newLink editor_montar" onclick="batchActionsPro(this)" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\'Cancelar Assinatura\')" data-action="editor_montar" data-icon="'+(isNewSEI ? 'documento_editar_conteudo' : 'sei_editar_conteudo')+'">'+
-                        '       <span class="fa-layers fa-fw">'+
-                        '           <i class="fas fa-ban vermelhoColor"></i>'+
-                        '           <span class="fa-layers-counter" style="display:none">1</span>'+
-                        '       </span>'+
-                        '   </a>'+
-                        '   <a class="newLink documento_duplicar" onclick="batchActionsPro(this)" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\'Duplicar Documento\')" data-action="documento_duplicar" data-icon="'+(isNewSEI ? 'documento_alterar' : 'sei_consultar_alterar_protocolo')+'">'+
-                        '       <span class="fa-layers fa-fw">'+
-                        '           <i class="fas fa-copy azulColor"></i>'+
-                        '           <span class="fa-layers-counter" style="display:none">1</span>'+
-                        '       </span>'+
-                        '   </a>'+
-                        '</div>'+
-                        '<div id="boxActions" class="tabelaPanelScroll" style="margin-top: 10px;height: 550px;">'+
-                        '   <table id="actionsTablePro" style="font-size: 8pt !important;width: 100%;" class="seiProForm tabelaControle tableDialog tableInfo tableZebra">'+
-                        '        <thead>'+
-                        '            <tr class="tableHeader" onmouseout="infraTooltipOcultar();">'+
-                        '                <th class="tituloControle" style="text-align: center;width: 50px;"><label class="lblInfraCheck" for="lnkInfraCheck" accesskey=";"></label><a style="text-align: center; display: block;" id="lnkInfraCheck" onclick="setSelectAllTr(this, \'SemGrupo\');"><img src="/infra_css/'+(isNewSEI ? 'svg/check.svg': 'imagens/check.gif')+'" id="imgRecebidosCheck" title="Selecionar Tudo" alt="Selecionar Tudo" class="infraImg"></a></th>'+
-                        '                <th class="tituloControle" style="text-align: center;">N\u00BA SEI</th>'+
-                        '                <th class="tituloControle" style="text-align: center;">Documento</th>'+
-                        '                <th class="tituloControle" style="text-align: center;">Assinatura</th>'+
-                        '                <th class="tituloControle" style="text-align: center;">Data da Assinatura</th>'+
-                        '                <th class="tituloControle" style="text-align: center;">Data do Documento</th>'+
-                        '                <th class="tituloControle" style="text-align: center;">Unidade</th>'+
-                        '                <th class="tituloControle" style="text-align: center;">Sigilo</th>'+
-                        '                <th class="tituloControle" style="text-align: center; width: 140px;">A\u00E7\u00F5es</th>'+
-                        '            </tr>'+
-                        '        </thead>'+
-                        '        <tbody>';
-        if (listDocumentos){
-            $.each(listDocumentos, function(i, v){
-                htmlBox +=  '   <tr style="text-align: left;" data-tagname="SemGrupo" data-index="'+v.id_protocolo+'">'+
-                            '       <td style="text-align: center;">'+
-                            '           <input type="checkbox" onclick="followSelecionarItens(this)" name="actionsPro" value="'+v.id_protocolo+'">'+
-                            '       </td>'+
-                            '       <td>'+v.nr_sei+'</td>'+
-                            '       <td class="documento"><a class="newLink" onclick="getDocOnArvore('+v.id_protocolo+')" style="display: initial;font-size: 10pt;text-decoration: underline;"><i class="far fa-file azulColor" style="margin-right: 5px;"></i>'+v.documento+'</a></td>'+
-                            '       <td class="assinatura">'+v.assinatura+'</td>'+
-                            '       <td class="data_assinatura"></td>'+
-                            '       <td class="data_documento">'+(v.data_documento ? moment(v.data_documento, 'YYYY-MM-DD HH:mm:ss').format('DD/MM/YYYY HH:mm') : '')+'</td>'+
-                            '       <td class="unidade"></td>'+
-                            '       <td class="sigilo">'+v.sigilo+'</td>'+
-                            '       <td class="icons"></td>'+
-                            '   </tr>';
-
-            });
-        }
-        htmlBox +=          '   </table>'+
-                            '</div>';
-
-    resetDialogBoxPro('dialogBoxPro');
-    dialogBoxPro = $('#dialogBoxPro')
-        .html('<div class="dialogBoxDiv">'+htmlBox+'</div>')
-        .dialog({
-            title: 'A\u00E7\u00F5es em lote',
-            width: $('body').width()-300,
-            height: 650,
-            resize: function(event, ui) {
-                setTabelaPanelScrollHeight('#boxActions', 80);
-            },
-            open: function() { 
-                if (typeof $().chosen === 'undefined' && typeof URL_SPRO !== 'undefined') $.getScript(URL_SPRO+"js/lib/chosen.jquery.min.js");
-                alertaBoxPro('Sucess', 'sync fa-spin', 'Aguarde... Pesquisando links de documentos');
-                var urlAllPasta = $('#ifrArvore').contents().find('#topmenu a[id*="anchorAP"]').attr('href');
-                if (typeof urlAllPasta !== 'undefined' && urlAllPasta !== '') {
-                    $('#ifrArvore').attr('src', urlAllPasta).unbind().on('load', function(){
-                        $(this).unbind();
-                        getListDocumentosArvore($('#ifrArvore').contents());
-                        resetDialogBoxPro('alertBoxPro');
-                    })
-                } else {
-                    getAllLinksFolder();
-                }
-                setTabelaPanelScrollHeight('#boxActions', 80);
-                initAppendIconsDocumentosActions();
-                mergeAllAndamentosProcesso(function(){
-                    var actionsTable = $('#actionsTablePro');
-                    if (typeof dadosProcessoPro.listDocumentos !== 'undefined' && dadosProcessoPro.listDocumentos.length > 0) {
-                        actionsTable.find('tbody tr').each(function(){
-                            var id_protocolo = $(this).data('index');
-                            var values = jmespath.search(dadosProcessoPro.listDocumentos, "[?id_protocolo=='"+id_protocolo+"'] | [0]");
-                            if (values !== null) {
-                                $(this).find('td.unidade').text((values.unidade ? values.unidade : ''));
-                                $(this).find('td.data_assinatura').text((values.assinado && values.data_assinatura ? moment(values.data_assinatura, 'YYYY-MM-DD HH:mm:ss').format('DD/MM/YYYY HH:mm') : ''));
-                                if (values.data_documento) {
-                                    $(this).find('td.data_documento').text(moment(values.data_documento, 'YYYY-MM-DD HH:mm:ss').format('DD/MM/YYYY HH:mm'));
-                                }
-                            }
-                        }).trigger('update');
-                    }
-                    resetDialogBoxPro('alertBoxPro');
-                });
-                window.loopActionsPro = {list: [], index: 0, sigilo: {}, assinatura: {}};
-            },
-            close: function() { 
-                $('#boxActions').remove();
-                resetDialogBoxPro('dialogBoxPro');
-                resetDialogBoxPro('alertBoxPro');
-            }
-    });
-    setTimeout(function(){ 
-        var actionsTable = $('#actionsTablePro');
-            actionsTable.tablesorter({
-                sortLocaleCompare : true,
-                textExtraction: {
-                    4: function (elem, table, cellIndex) {
-                        var text_date = $(elem).text() != '' ? moment($(elem).text(), 'DD/MM/YYYY').format('YYYY-MM-DD') : false;
-                        return text_date;
-                    },
-                    5: function (elem, table, cellIndex) {
-                        var text_date = $(elem).text() != '' ? moment($(elem).text(), 'DD/MM/YYYY').format('YYYY-MM-DD') : false;
-                        return text_date;
-                    },
-                    8: function (elem, table, cellIndex) {
-                        var sort = $(elem).find('a').map(function(){ return $(this).data('action') }).get().join(' ');
-                        return sort;
-                    }
-                },
-                widgets: ["saveSort", "filter"],
-                widgetOptions: {
-                    saveSort: true,
-                    filter_hideFilters: true,
-                    filter_columnFilters: true,
-                    filter_saveFilters: true,
-                    filter_hideEmpty: true,
-                    filter_excludeFilter: {}
-                },
-                sortReset: true,
-                headers: {
-                    0: { sorter: false, filter: false },
-                    1: { filter: true },
-                    2: { filter: true },
-                    3: { filter: true },
-                    4: { filter: true },
-                    6: { filter: true },
-                    5: { filter: true }
-                }
-            }).on("filterEnd", function (event, data) {
-                checkboxRangerSelectShift();
-                var caption = $(this).find("caption").eq(0);
-                var tx = caption.text();
-                    caption.text(tx.replace(/\d+/g, data.filteredRows));
-                    $(this).find("tbody > tr:visible > td > input").prop('disabled', false);
-                    $(this).find("tbody > tr:hidden > td > input").prop('disabled', true);
-            });
-            // initPanelResize('#boxActions', 'actionsPro');
-
-        var filterAction = actionsTable.find('.tablesorter-filter-row').get(0);
-        if (typeof filterAction !== 'undefined') {
-            var observerFilterAction = new MutationObserver(function(mutations) {
-                var _this = $(mutations[0].target);
-                var _parent = _this.closest('table');
-                var iconFilter = _parent.find('.filterTableActions button');
-                var checkIconFilter = iconFilter.hasClass('active');
-                var hideme = _this.hasClass('hideme');
-                if (hideme && checkIconFilter) {
-                    iconFilter.removeClass('active');
-                }
-            });
-
-            var observerTableActions = new MutationObserver(function(mutations) {
-                var _this = $(mutations[0].target);
-                var _parent = _this.closest('table');
-                function updateCountIcon(_parent, class_icon) {
-                    var counter = _parent.find('tr.infraTrMarcada.'+class_icon).length;
-                    if (counter > 0) {
-                        $('#iconsActions').find('.'+class_icon).find('.fa-layers-counter').text(counter).show();
-                    } else {
-                        $('#iconsActions').find('.'+class_icon).find('.fa-layers-counter').hide();
-                    }
-                }
-                updateCountIcon(_parent, 'documento_visualizar');
-                updateCountIcon(_parent, 'documento_ciencia');
-                updateCountIcon(_parent, 'documento_excluir');
-                updateCountIcon(_parent, 'documento_alterar');
-                updateCountIcon(_parent, 'documento_assinar');
-                updateCountIcon(_parent, 'editor_montar');
-                updateCountIcon(_parent, 'documento_duplicar');
-            });
-            setTimeout(function(){ 
-                var htmlFilterActions =    '<div class="btn-group filterTableActions" role="group" style="right: 45px;top: 18px;z-index: 999;position: absolute;">'+
-                                            '   <button type="button" onclick="downloadTablePro(this)" data-icon="fas fa-download" style="padding: 0.1rem .5rem; font-size: 9pt;" data-value="Baixar" class="btn btn-sm btn-light">'+
-                                            '       <i class="fas fa-download" style="padding-right: 3px; cursor: pointer; font-size: 10pt; color: #888;"></i>'+
-                                            '       <span class="text">Baixar</span>'+
-                                            '   </button>'+
-                                            '   <button type="button" onclick="copyTablePro(this)" data-icon="fas fa-copy" style="padding: 0.1rem .5rem; font-size: 9pt;" data-value="Copiar" class="btn btn-sm btn-light">'+
-                                            '       <i class="fas fa-copy" style="padding-right: 3px; cursor: pointer; font-size: 10pt; color: #888;"></i>'+
-                                            '       <span class="text">Copiar</span>'+
-                                            '   </button>'+
-                                            '   <button type="button" onclick="filterTablePro(this)" style="padding: 0.1rem .5rem; font-size: 9pt;" data-value="Pesquisar" class="btn btn-sm btn-light '+(actionsTable.find('tr.tablesorter-filter-row').hasClass('hideme') ? '' : 'active')+'">'+
-                                            '       <i class="fas fa-search" style="padding-right: 3px; cursor: pointer; font-size: 10pt; color: #888;"></i>'+
-                                            '       Pesquisar'+
-                                            '   </button>'+
-                                            '</div>';
-                    actionsTable.find('thead .filterTableActions').remove();
-                    actionsTable.find('thead').prepend(htmlFilterActions);
-                    observerFilterAction.observe(filterAction, {
-                        attributes: true
-                    });
-                    actionsTable.find('tbody tr').each(function(){
-                        observerTableActions.observe(this, {
-                                attributes: true
-                        });
-                    });
-                    checkboxRangerSelectShift();
-            }, 1000);
-        }
-    }, 500);
-    if (typeof $().visible == 'undefined') $.getScript(URL_SPRO+"js/lib/jquery-visible.min.js");
+    document.dispatchEvent(new CustomEvent('spro-acoes-lote-abrir'));
 }
 function setTabelaPanelScrollHeight(target, padding) {
     var availableHeight = $('#dialogBoxPro').outerHeight(true)-padding;
@@ -11196,7 +10945,6 @@ function confirmaDadosUrgencia(_this) {
 
 }
 function insertIconBatchActions() {
-    return;
     waitLoadPro($($ifrVisualizacao).contents(), '#divArvoreAcoes', 'a[href*="controlador.php?acao="]', appendIconBatchActions);
 }
 function appendIconBatchActions(loop = true) {
@@ -11243,7 +10991,6 @@ function initBoxAIActions(TimeOut = 9000) {
     }
 }
 function insertIconCompareDocs() {
-    return;
     waitLoadPro($($ifrVisualizacao).contents(), '#divArvoreAcoes', 'a[href*="controlador.php?acao="]', appendIconCompareDocs);
 }
 function appendIconCompareDocs(loop = true) {
@@ -11271,7 +11018,6 @@ function appendIconFerramentasPdf() {
                  '</a>');
 }
 function insertIconBatchDocs() {
-    return;
     waitLoadPro($($ifrVisualizacao).contents(), '#divArvoreAcoes', 'a[href*="controlador.php?acao="]', appendIconBatchDocs);
 }
 function appendIconBatchDocs(loop = true) {
@@ -11288,17 +11034,8 @@ function appendIconBatchDocs(loop = true) {
         },1500);
     }
 }
-function initDocLoteModalSelecaoDoc(TimeOut = 9000) {
-    if (TimeOut <= 0) { return; }
-    if (typeof $().chosen !== 'undefined' && typeof URL_SPRO !== 'undefined') { 
-        docLoteModalSelecaoDoc();
-    } else {
-        if (TimeOut == 9000) $.getScript(URL_SPRO+"js/lib/chosen.jquery.min.js");
-        setTimeout(function(){ 
-            initDocLoteModalSelecaoDoc(TimeOut - 100); 
-            if(typeof verifyConfigValue !== 'undefined' && verifyConfigValue('debugpage'))console.log('Reload initDocLoteModalSelecaoDoc'); 
-        }, 500);
-    }
+function initDocLoteModalSelecaoDoc() {
+    document.dispatchEvent(new CustomEvent('spro-documentos-lote-abrir'));
 }
 function setProgressBarOnProcesso() {
     if (typeof arrayConfigAtividades !== 'undefined' && typeof arrayConfigAtividades.prescricoes !== 'undefined' && checkConfigValue('gerenciarprescricoes')) {
