@@ -2774,7 +2774,7 @@ function initOnClickPasta() {
 }
 */
 function initSeiProArvore(loop = true) {
-    if (typeof AmgProductivity !== "undefined") { AmgProductivity.initTree(document); AmgProductivity.initCopyIcons(document); }
+    if (typeof AmgProductivity !== "undefined") { AmgProductivity.initTree(document); AmgProductivity.initCopyIcons(document); AmgProductivity.initAcknowledgements(document); }
     loadStyleDesign();
     checkProcessoSigiloso();
     if (typeof parent.checkCapacidade !== 'undefined' && parent.checkCapacidade('view_prescricoes') && parent.checkConfigValue('gerenciarprescricoes')) initPanelPrescricaoProcesso();

@@ -4555,6 +4555,9 @@ div#dialogBoxDocLote p {
     outline: 2px solid var(--seipro-azul); outline-offset: 2px;
 }
 .amg-tree-results { max-height: 320px; overflow: auto; margin: 0; padding-left: 24px; }
+#divArvore [data-amg-other-unit] { display: none !important; }
+#amgTreeTools [hidden] { display: none !important; }
+#amgTreeSearchToggle.amg-filter-on { outline: 2px solid var(--seipro-azul); border-radius: 0.25rem; }
 .amg-tree-results li { margin: 6px 0; overflow-wrap: anywhere; }
 .amg-tree-results .amg-tree-open { display: block; text-align: left; width: 95%; }
 .amg-batch-overlay {
