@@ -91,6 +91,5 @@ As três declarações finais (não vender dados, não usar fora da finalidade e
 
 ## Conferir antes de enviar
 
-- **Autorização da Prefeitura.** O autor, no `manifest.json`, cita a SUFIN/SEAFI e a Prefeitura. A loja proíbe dizer que um produto é feito ou aprovado por uma organização sem que isso seja verdade. Sem autorização, troque o campo `author` pelo seu nome.
-- **Ícones do Font Awesome Pro.** O pacote traz a versão paga desses ícones, herdada do SEI Pro. Verifique se há licença ou troque pela versão gratuita.
+- **Autorização da Prefeitura.** O autor, no `manifest.json`, cita a SUFIN/SEAFI e a Prefeitura. A loja proíbe dizer que um produto é feito ou aprovado por uma organização sem que isso seja verdade. O uso do nome foi autorizado.
 - **Teste no SEI real.** Os testes foram feitos em um SEI simulado.

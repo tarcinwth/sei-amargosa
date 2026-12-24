@@ -764,7 +764,7 @@ a.newLink.iconBoxSlim .newIconTitle,
 .seiSlim .ms-choice > div:before,
 .seiSlim .ms-choice > div:hover:before {
     content: "\f150";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: #444;
     text-align: center;
     display: block;
@@ -949,7 +949,7 @@ a.newLink.iconBoxSlim .newIconTitle,
 .seiSlim input[type="submit"].infraButton:before,
 .seiSlim #divFiltro a.ancoraPadraoPreta:before,
 .seiSlim .infraAreaDados a.ancoraPadraoPreta:before {
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     content: "\f105";
     color: var(--seipro-azul);
     margin-right: 10px;
@@ -1120,7 +1120,7 @@ a.newLink.iconBoxSlim .newIconTitle,
 }
 .seiSlim .infraBarraSistemaPadraoD a:before,
 .seiSlim .infraAcaoBarraSistema a:before {
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     font-size: 16pt;
     font-weight: bold;
 }
@@ -2392,7 +2392,7 @@ span.tagUserColorPro[data-color] img:hover,
 .seiSlim a.botaoSEI[onclick*="?acao=procedimento_enviar"]:before,
 .seiSlim a.botaoSEI[href*="?acao=procedimento_enviar"]:before {
     position: absolute;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     text-align: center;
     padding: 0;
     width: -webkit-fill-available;
@@ -2408,8 +2408,8 @@ span.tagUserColorPro[data-color] img:hover,
 .seiSlim #divArvoreAcoes a.botaoSEI:after,
 .seiSlim #divBotoesControleProcessos a.botaoSEI:after,
 .seiSlim #divComandos a.botaoSEI:after {
-    font-family: 'Font Awesome 5 Duotone';
-    color: #ffffff38 !important;
+    font-family: 'SEI Icones';
+    color: transparent !important;
     width: -webkit-fill-available;
     width: -moz-available;
     font-size: 2.2em !important;
@@ -2486,7 +2486,7 @@ a[href*="andamento_marcador_gerenciar"][data-color]:before,
 .seiSlim a[target="ifrConteudoVisualizacao"][href*="?acao=acompanhamento_cadastrar"]:before,
 .seiSlim a[target="ifrConteudoVisualizacao"][href*="?acao=protocolo_ciencia_listar"]:before {
     position: absolute;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     top: 9px;
     left: 0;
     font-size: 11pt;
@@ -2497,14 +2497,14 @@ a[href*="andamento_marcador_gerenciar"][data-color]:before,
 span.tagUserColorPro[data-color]:before,
 #frmMarcadorLista td:nth-child(2) a[href][data-color]:before,
 a[href*="andamento_marcador_gerenciar"][data-color]:before {
-    font-family: 'Font Awesome 5 Pro' !important;
+    font-family: 'SEI Icones' !important;
 }
 .seiSlim .dd-container a.dd-option[data-color]:before,
 .seiSlim .dd-container a.dd-selected[data-color]:before,
 .seiSlim span.tagUserColorPro[data-color]:before,
 .seiSlim #frmMarcadorLista td:nth-child(2) a[href][data-color]:before,
 .seiSlim a[href*="andamento_marcador_gerenciar"][data-color]:before {
-    font-family: 'Font Awesome 5 Pro' !important;
+    font-family: 'SEI Icones' !important;
 }
 .seiSlim #btnLiberarMarcador sup {
     position: absolute;
@@ -2720,7 +2720,7 @@ a[href*="andamento_marcador_gerenciar"][data-color]:before {
 }
 .seiSlim a[id*="anchorImg"][data-img*="/procedimento_anexado."]::after {
     content: "\f0c1";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     display: block;
     position: absolute;
     font-weight: 600;
@@ -3048,7 +3048,7 @@ a[href*="andamento_marcador_gerenciar"][data-color]:before {
 .seiSlim #divComandos a.botaoSEI[onclick*="?acao=andamento_marcador_remover"]:after,
 .seiSlim #divComandos a.botaoSEI[onclick*="?acao=andamento_marcador_cadastrar"]:after {
     color: #7663d8 !important;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     width: auto;
     font-size: 1.6em !important;
     -webkit-text-stroke-width: 2px;
@@ -3445,7 +3445,7 @@ a[data-shadow="true"]:before {
 .seiSlim #frmPesquisaProtocolo label.infraLabelOpcional:before,
 .seiSlim #frmPesquisaProtocolo label.infraLabelObrigatorio:before,
 .seiSlim #divInfraAreaTelaE ul li a:before {
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     content: "\f105";
     color: var(--seipro-azul);
     margin-right: 10px;
@@ -3644,7 +3644,7 @@ td .linhaNumerada:after {
 }
 
 .seiSlim.seiSlim_parent.seiSlim_view span.cke_button_icon:before {
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     font-size: 1.5em;
 }
 .seiSlim.seiSlim_parent.seiSlim_view span.cke_button_icon.cke_button__undo_icon,
@@ -3966,7 +3966,7 @@ td .linhaNumerada:after {
 }
 .seiSlim.seiSlim_parent.seiSlim_view a.cke_dialog_close_button:before {
     content: "\f00d";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     font-size: 1.5em;
     color: #E46E64;
 }
@@ -4148,7 +4148,7 @@ td .linhaNumerada:after {
 .seiSlim .tableOptionConfig tr[data-key="checklist"] td:first-child:before,
 .seiSlim .stickDadosArvore.priority .stickNotePro:before,
 .seiSlim .stickNotePro .stickNoteCheck:before {
-    font-family: 'Font Awesome 5 Pro' !important;
+    font-family: 'SEI Icones' !important;
 }
 .seiSlim .dataLoading::before {
     font-weight: 400;
@@ -4298,7 +4298,7 @@ div.urgentePro {
 }
 div.urgentePro:after {
     content: "\f12a";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: #fff;
     font-weight: bold;
     text-align: center;
@@ -4307,7 +4307,7 @@ div.urgentePro:after {
     height: 100%;
 }
 .seiSlim div.urgentePro:after {
-    font-family: 'Font Awesome 5 Pro' !important;
+    font-family: 'SEI Icones' !important;
 }
 a.urgentePro[target="ifrVisualizacao"],
 a.urgentePro[target="ifrConteudoVisualizacao"] {
@@ -4536,7 +4536,7 @@ strong.title-reviewtip {
 }
 
 .newSEI button.ck-button i {
-    font-family: "Font Awesome 5 Pro" !important;
+    font-family: "SEI Icones" !important;
 }
 
 #divZip .explorer {

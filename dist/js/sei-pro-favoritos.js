@@ -1397,7 +1397,7 @@ function getFavoritesEnviarProcesso() {
                         '</div>';
     if (ifrVisualizacao.find('#divSinAdicionarFavoritos').length == 0) ifrVisualizacao.find('#frmAtividadeListar').append(htmlAddFav);
     loadStylePro(URL_SPRO+"css/sei-pro.css", ifrVisualizacao.find('head'), ifrVisualizacao);
-    loadStylePro((localStorage.getItem('seiSlim') ? URL_SPRO+"css/fontawesome.pro.min.css" : URL_SPRO+"css/fontawesome.min.css"), ifrVisualizacao.find('head'), ifrVisualizacao);
+    loadStylePro((localStorage.getItem('seiSlim') ? URL_SPRO+"css/icones.min.css" : URL_SPRO+"css/fontawesome.min.css"), ifrVisualizacao.find('head'), ifrVisualizacao);
     loadScriptFavoriteTag(ifrVisualizacao);
 }
 function favoritosLabelOptions(id_procedimento) {
