@@ -35,6 +35,9 @@ function initSeiProVisualizacao() {
     if (typeof parent.checkHostLimit !== 'undefined' && !parent.checkHostLimit() && typeof parent.insertIconBatchDocs === 'function' && parent.checkConfigValue('documentosemlote')) {
         parent.insertIconBatchDocs();
     }
+    if (typeof parent.insertIconFerramentasPdf === 'function' && parent.checkConfigValue('ferramentaspdf')) {
+        parent.insertIconFerramentasPdf();
+    }
     if (typeof parent.insertIconCompareDocs === 'function' && parent.checkConfigValue('comparardocumentos')) {
         parent.insertIconCompareDocs();
     }

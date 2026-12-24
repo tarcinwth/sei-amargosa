@@ -6,9 +6,9 @@
 
 **Extensão Chrome para o Sistema Eletrônico de Informações — Prefeitura Municipal de Amargosa, BA**
 
-[![Versão](https://img.shields.io/badge/versão-1.7.0-0f1f3d?style=for-the-badge&logo=googlechrome&logoColor=f59e0b)](https://github.com/tarcinwth/sei-amargosa)
+[![Versão](https://img.shields.io/badge/versão-1.9.0-0f1f3d?style=for-the-badge&logo=googlechrome&logoColor=f59e0b)](https://github.com/tarcinwth/sei-amargosa)
 [![Chrome Extension](https://img.shields.io/badge/Chrome-Manifest%20V3-f59e0b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/)
-[![Licença](https://img.shields.io/badge/licença-MIT-22c55e?style=for-the-badge)](LICENSE)
+[![Licença](https://img.shields.io/badge/licença-AGPL--3.0-22c55e?style=for-the-badge)](LICENSE.txt)
 [![Governo](https://img.shields.io/badge/Prefeitura-Amargosa%20·%20BA-0f1f3d?style=for-the-badge&logo=gov.br&logoColor=f59e0b)](https://amargosa.ba.gov.br)
 [![Fork](https://img.shields.io/badge/fork%20de-SEI%20Pro%20Lab-6366f1?style=for-the-badge)](https://sei-pro.github.io/sei-pro)
 
@@ -39,7 +39,11 @@ O **SEI Amargosa** é uma extensão para o Google Chrome que aprimora a experiê
 
 Desenvolvida como um fork personalizado do [SEI Pro Lab](https://sei-pro.github.io/sei-pro), a extensão segue o **visual padrão do SEI**, corrige falhas de renderização, adiciona funcionalidades avançadas de upload em lote.
 
-> **Escopo:** Esta extensão opera exclusivamente no domínio `amargosa.seibahia.ba.gov.br`. Não afeta outros ambientes SEI.
+> **Escopo:** a versão da Chrome Web Store funciona nos endereços `*.seibahia.ba.gov.br`, o que inclui o SEI de Amargosa. A pasta `dist/`, usada na instalação manual, aceita qualquer SEI em `.br` ou `.org`.
+
+**Site:** `docs/` tem a página da extensão, com ajuda, novidades e política de privacidade. Para publicar, ative o GitHub Pages em *Settings > Pages*, com a pasta `/docs` do ramo `master`.
+
+**Chrome Web Store:** `loja/` tem os textos, as imagens e o `empacotar.py`, que gera o ZIP para envio.
 
 ---
 
@@ -105,6 +109,24 @@ O módulo de **Upload em Lote** permite que o servidor selecione múltiplos proc
 
 ---
 
+### 📄 Ferramentas de PDF
+
+Botão **Ferramentas de PDF** na barra do Controle de Processos e na barra de ações do processo. São nove ferramentas: tarjar, juntar, dividir, comprimir, organizar páginas, converter imagem em PDF, numerar, reconhecer texto (OCR) e conferir PDF/A. O processamento é feito no próprio computador. Com um processo aberto, dá para trazer PDFs dele e enviar o resultado de volta. Para desligar: configurações, **Arquivos PDF**.
+
+O código veio do [SEI Pro](https://github.com/SEI-Pro/sei-pro) 3.9.8 (AGPL-3.0) e fica em `ferramentas-pdf/`. Para gerar os arquivos de `dist/`: `cd ferramentas-pdf && npm install && npm run build`.
+
+### 📚 Trabalhar em lote
+
+Na barra de ações do processo:
+
+- **Ações em lote:** aplica uma ou mais ações a vários documentos, com prévia antes de executar. Inclui em bloco de assinatura (novo ou existente) e, se marcado, já disponibiliza o bloco no fim. Troca o tipo de vários documentos externos de uma vez. O SEI não permite trocar o tipo de documento interno.
+- **Documentos em lote:** cria documentos a partir de um modelo e de uma planilha.
+- **Comparar documentos:** mostra as diferenças entre dois documentos.
+
+Cada botão tem uma opção para desligar nas configurações.
+
+O código veio do [SEI Pro](https://github.com/SEI-Pro/sei-pro) 3.9.8 (AGPL-3.0) e fica em `acoes-lote/`, `documentos-lote/`, `comparador-documentos/`, `processos-lote/`, `sei-nucleo/` e `sei-comum/`. Para testar e gerar os arquivos de `dist/`, na raiz: `npm install && npm run verificar && npm run build`.
+
 ### 🌳 Árvore de Documentos
 
 A árvore de documentos aprimorada conta com painéis laterais contextuais para:
@@ -117,6 +139,8 @@ A árvore de documentos aprimorada conta com painéis laterais contextuais para:
 | 📊 **Atividades** | Log de ações realizadas no processo |
 | 📝 **Anotações** | Notas e observações registradas |
 | 🔗 **Processos Relacionados** | Vínculos com outros processos |
+
+A lupa ao lado do número do processo busca documentos por nome, número ou tipo e filtra a árvore pela unidade que os gerou. Ao passar o mouse no ícone de ciência, aparece quem deu ciência, a unidade e a data.
 
 ---
 
@@ -190,7 +214,9 @@ Navegue até [`https://amargosa.seibahia.ba.gov.br/sei/`](https://amargosa.seiba
 sei-amargosa/
 │
 ├── 📄 README.md
-├── 📄 LICENSE
+├── 📄 LICENSE.txt
+├── docs/                             # Site da extensão
+├── loja/                             # Material e pacote da Chrome Web Store
 │
 └── dist/                              # Pasta da extensão (carregue esta pasta no Chrome)
     │
@@ -264,34 +290,13 @@ Esta extensão é um produto interno da **Superintendência de Finanças (SUFIN)
 
 ## 📜 Licença
 
-```
-MIT License
-
-Copyright (c) 2024 Tarcio Rodrigues — SUFIN/SEAFI
-Prefeitura Municipal de Amargosa, Bahia
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-```
-
-Veja o arquivo [LICENSE](LICENSE) para o texto completo.
+[AGPL-3.0](LICENSE.txt), a mesma do [SEI Pro](https://github.com/SEI-Pro/sei-pro), de onde veio o código. Quem distribuir uma versão modificada precisa manter esta licença e oferecer o código-fonte.
 
 ---
 
 <div align="center">
 
-**SEI Amargosa** · v1.7.0
+**SEI Amargosa** · v1.9.0
 
 Desenvolvido com ❤️ para os servidores da Prefeitura Municipal de Amargosa · Bahia · Brasil
 

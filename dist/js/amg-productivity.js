@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     if (window.AmgProductivity) return;
-    const VERSION = '1.7.0';
+    const VERSION = '1.9.0';
     const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const parse = html => new DOMParser().parseFromString(html, 'text/html');
     const formSelector = 'form[action*="procedimento_duplicar"], form#frmProcedimentoDuplicar';
@@ -269,7 +269,9 @@
             const external = /pdf|externo|documento_(?:doc|xls|xlsx|docx|zip|png|jpg|jpeg)|arquivo/i.test(src);
             const internal = /interno|documento_gerado|documento_texto/i.test(src);
             const href = safeURL(anchor.getAttribute('href'), doc.location.href);
-            unique.set(anchor.id, { anchor, text, href: href && href.href, kind: external ? 'externo' : internal ? 'interno' : 'outro', iconAnchor });
+            const unitAnchor = doc.getElementById(anchor.id.replace(/^anchor/, 'anchorUG'));
+            const unit = unitAnchor ? unitAnchor.textContent.trim() : '';
+            unique.set(anchor.id, { anchor, text, unit, href: href && href.href, kind: external ? 'externo' : internal ? 'interno' : 'outro', iconAnchor });
         });
         return [...unique.values()];
     }
@@ -277,7 +279,40 @@
         doc.querySelectorAll('.numericDocsPro').forEach(node => node.remove());
         treeRecords(doc).forEach((record, index) => {
             const badge = element(doc, 'span', '', { class: 'numericDocsPro', 'data-count': String(index + 1), title: 'Posi\u00e7\u00e3o entre os documentos carregados' });
+            if (record.anchor.hasAttribute(HIDDEN)) badge.setAttribute(HIDDEN, '');
             (record.iconAnchor || record.anchor).before(badge);
+        });
+    }
+    // The SEI tree is flat: a row is every sibling between two <span><br></span>, and a folder keeps its children in a <div>.
+    const HIDDEN = 'data-amg-other-unit';
+    const isRowEnd = node => node.tagName === 'SPAN' && !node.className && node.childElementCount === 1 && node.firstElementChild.tagName === 'BR';
+    function treeRow(anchor) {
+        const row = [anchor];
+        for (let node = anchor.previousElementSibling; node && node.tagName !== 'DIV' && !isRowEnd(node); node = node.previousElementSibling) row.push(node);
+        for (let node = anchor.nextElementSibling; node && node.tagName !== 'DIV'; node = node.nextElementSibling) {
+            row.push(node);
+            if (isRowEnd(node)) break;
+        }
+        return row;
+    }
+    // Hides documents of other units. Attached processes and folders not loaded yet stay visible.
+    function filterTreeByUnit(doc, unit) {
+        const hide = new Set();
+        const records = unit ? treeRecords(doc) : [];
+        const add = anchor => treeRow(anchor).forEach(node => hide.add(node));
+        records.filter(record => record.unit !== unit).forEach(record => add(record.anchor));
+        if (unit) doc.querySelectorAll('a[id^="anchorPASTA"]').forEach(folder => {
+            const box = doc.getElementById(folder.id.replace('anchor', 'div'));
+            const children = box ? [...box.querySelectorAll('a[id^="anchor"][target]')].filter(a => /^anchor\d+$/.test(a.id)) : [];
+            if (children.length && children.every(a => hide.has(a))) add(folder);
+        });
+        doc.querySelectorAll('[' + HIDDEN + ']').forEach(node => { if (!hide.has(node)) node.removeAttribute(HIDDEN); });
+        hide.forEach(node => node.setAttribute(HIDDEN, ''));
+    }
+    function hasClosedFolder(doc) {
+        return [...doc.querySelectorAll('a[id^="anchorPASTA"]')].some(folder => {
+            const box = doc.getElementById(folder.id.replace('anchor', 'div'));
+            return !box || !box.querySelector('a[id^="anchor"]') || !!box.querySelector('a[id^="anchorAGUARDE"]');
         });
     }
     function initTree(doc = document) {
@@ -289,16 +324,19 @@
         const search = element(doc, 'input', null, { type: 'search', placeholder: 'Nome ou n\u00famero SEI', 'aria-label': 'Buscar por nome ou n\u00famero SEI' });
         const filter = element(doc, 'select', null, { 'aria-label': 'Tipo de documento' });
         [['', 'Todos os tipos'], ['interno', 'Documentos internos'], ['externo', 'Arquivos externos'], ['outro', 'Outros / n\u00e3o identificado']].forEach(([value, text]) => filter.append(element(doc, 'option', text, { value })));
+        const unit = element(doc, 'select', null, { id: 'amgTreeUnit', 'aria-label': 'Unidade que gerou o documento' });
+        const openFolders = element(doc, 'button', 'Abrir todas as pastas', { type: 'button' });
         const clear = element(doc, 'button', 'Limpar', { type: 'button' });
         const info = element(doc, 'p', '', { 'aria-live': 'polite' });
         const results = element(doc, 'ol', null, { class: 'amg-tree-results' });
         const diagnose = element(doc, 'button', 'Copiar diagn\u00f3stico', { type: 'button' });
         search.value = saved.query || ''; filter.value = saved.kind || '';
-        panel.append(search, filter, clear, info, results, diagnose); root.before(panel);
-        panel.hidden = true;
+        panel.append(search, filter, unit, clear, openFolders, info, results, diagnose); root.before(panel);
+        // A unit filter hides documents, so the panel that explains it never starts closed.
+        panel.hidden = !saved.unit;
         const toggle = element(doc, 'button', '\uD83D\uDD0D', {
             id: 'amgTreeSearchToggle', type: 'button', title: 'Pesquisar documentos',
-            'aria-label': 'Pesquisar documentos', 'aria-controls': 'amgTreeTools', 'aria-expanded': 'false'
+            'aria-label': 'Pesquisar documentos', 'aria-controls': 'amgTreeTools', 'aria-expanded': String(!panel.hidden)
         });
         function placeToggle() {
             const header = doc.getElementById('topmenu');
@@ -319,11 +357,29 @@
         const headerObserver = new MutationObserver(placeToggle);
         headerObserver.observe(doc.getElementById('topmenu') || doc.body, { childList: true, subtree: true });
         let timer;
+        function fillUnits(records) {
+            const chosen = unit.options.length ? unit.value : saved.unit || '';
+            const units = [...new Set(records.map(r => r.unit).concat(chosen).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+            unit.replaceChildren(element(doc, 'option', 'Todas as unidades', { value: '' }), ...units.map(name => element(doc, 'option', name, { value: name })));
+            unit.value = chosen;
+            unit.hidden = !units.length;
+        }
+        function allFoldersLink() {
+            const link = doc.querySelector('a[id^="anchorAP"]');
+            return link && link.style.display !== 'none' ? link : null;
+        }
         function render() {
             const records = treeRecords(doc);
+            fillUnits(records);
+            filterTreeByUnit(doc, unit.value);
+            const closed = hasClosedFolder(doc);
+            openFolders.hidden = !closed || !allFoldersLink();
+            toggle.classList.toggle('amg-filter-on', !!unit.value);
             const query = normalize(search.value);
-            const matches = records.filter(r => normalize(r.text).includes(query) && (!filter.value || r.kind === filter.value));
-            info.textContent = `${matches.length} de ${records.length} documentos carregados. Abra outras pastas para inclu\u00ed-las na busca.`;
+            const matches = records.filter(r => normalize(r.text).includes(query) && (!filter.value || r.kind === filter.value) && (!unit.value || r.unit === unit.value));
+            info.textContent = `${matches.length} de ${records.length} documentos carregados.`
+                + (unit.value ? ` A \u00e1rvore mostra s\u00f3 os documentos de ${unit.value}.` : '')
+                + (closed ? ' Abra as outras pastas para inclu\u00ed-las na busca.' : '');
             results.replaceChildren();
             if (query || filter.value) for (const record of matches) {
                 const item = element(doc, 'li');
@@ -337,7 +393,7 @@
                 }
                 results.append(item);
             }
-            writeStore(key, { query: search.value, kind: filter.value });
+            writeStore(key, { query: search.value, kind: filter.value, unit: unit.value });
         }
         async function copyText(text, button) {
             try { await doc.defaultView.navigator.clipboard.writeText(text); button.textContent = 'Copiado'; }
@@ -345,9 +401,13 @@
         }
         search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 120); });
         filter.addEventListener('change', render);
-        clear.addEventListener('click', () => { search.value = ''; filter.value = ''; render(); search.focus(); });
+        unit.addEventListener('change', render);
+        openFolders.addEventListener('click', () => { const link = allFoldersLink(); if (link) link.click(); });
+        clear.addEventListener('click', () => { search.value = ''; filter.value = ''; unit.value = ''; render(); search.focus(); });
         diagnose.addEventListener('click', () => copyText(JSON.stringify({ extension: 'SEI Pro AMG', version: VERSION, loadedDocuments: treeRecords(doc).length, errors }, null, 2), diagnose));
         const observer = new MutationObserver(mutations => {
+            // Icons that other tools add to a hidden row have to be hidden too.
+            if (unit.value && mutations.some(m => m.addedNodes.length)) filterTreeByUnit(doc, unit.value);
             if (!mutations.some(m => [...m.addedNodes, ...m.removedNodes].some(n => n.nodeType === 1 && (n.matches('a[id^="anchor"]') || n.querySelector('a[id^="anchor"]'))))) return;
             clearTimeout(timer); timer = setTimeout(() => {
                 render();
@@ -357,6 +417,65 @@
         observer.observe(root, { childList: true, subtree: true });
         doc.defaultView.addEventListener('pagehide', () => { observer.disconnect(); headerObserver.disconnect(); clearTimeout(timer); }, { once: true });
         render();
+    }
+    // Hovering the acknowledgement icon shows who acknowledged. The list is read once per icon, only on demand.
+    const ACK_LINK = 'a[href*="acao=protocolo_ciencia_listar"]';
+    const MAX_ACKS = 15;
+    const escapeText = value => String(value).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    function acknowledgements(page) {
+        for (const table of page.querySelectorAll('table')) {
+            const heads = [...table.querySelectorAll('th')].map(th => normalize(th.textContent));
+            const column = { date: heads.findIndex(t => /data/.test(t)), unit: heads.findIndex(t => /unidade/.test(t)), user: heads.findIndex(t => /usuario/.test(t)) };
+            if (column.date < 0 || column.user < 0) continue;
+            return [...table.querySelectorAll('tr')].filter(tr => tr.querySelector('td')).map(tr => {
+                const cell = index => index < 0 ? null : tr.cells[index];
+                const text = node => node ? node.textContent.replace(/\s+/g, ' ').trim() : '';
+                const user = cell(column.user);
+                const named = user && user.querySelector('[title]');
+                return { date: text(cell(column.date)), unit: text(cell(column.unit)), user: (named && named.getAttribute('title').trim()) || text(user) };
+            }).filter(row => row.user);
+        }
+        return null;
+    }
+    function acknowledgementsText(rows) {
+        const lines = rows.slice(0, MAX_ACKS).map(row => `<b>${escapeText(row.user)}</b><br>${[row.unit, row.date].filter(Boolean).map(escapeText).join(', ')}`);
+        if (rows.length > MAX_ACKS) lines.push(`e mais ${rows.length - MAX_ACKS}`);
+        return lines.join('<br>');
+    }
+    function initAcknowledgements(doc = document) {
+        const host = doc.defaultView;
+        if (host.__amgAcknowledgements) return;
+        host.__amgAcknowledgements = true;
+        const loaded = new Map();
+        let current = null;
+        const show = (text, title) => { if (typeof host.infraTooltipMostrar === 'function') host.infraTooltipMostrar(text, title); };
+        doc.addEventListener('mouseover', event => {
+            const link = event.target.closest && event.target.closest(ACK_LINK);
+            if (!link || link === current) return;
+            const url = safeURL(link.getAttribute('href'), doc.location.href);
+            if (!url) return;
+            // The native tooltip only says that there are acknowledgements.
+            for (const node of [link, ...link.querySelectorAll('img')]) ['title', 'onmouseover', 'onmouseout'].forEach(name => node.removeAttribute(name));
+            current = link;
+            const title = 'Ci\u00eancias';
+            if (!loaded.has(url.href)) {
+                loaded.set(url.href, request(url.href).then(response => {
+                    const rows = acknowledgements(response.doc);
+                    if (!rows || !rows.length) throw new Error('ACK_LIST');
+                    return acknowledgementsText(rows);
+                }).catch(() => {
+                    diagnostic('ACK_LIST'); loaded.delete(url.href);
+                    return 'N\u00e3o foi poss\u00edvel ler a lista. Clique no \u00edcone para abrir.';
+                }));
+                show('Carregando\u2026', title);
+            }
+            loaded.get(url.href).then(text => { if (current === link) show(text, title); });
+        }, true);
+        doc.addEventListener('mouseout', event => {
+            if (!current || !current.contains(event.target) || current.contains(event.relatedTarget)) return;
+            current = null;
+            if (typeof host.infraTooltipOcultar === 'function') host.infraTooltipOcultar();
+        }, true);
     }
     const processNumber = /\d+\.\d+\/\d{4}-\d{2}/;
     async function writeClipboard(doc, text) {
@@ -409,5 +528,5 @@
         initCopyIcons(doc);
         setCopyValue(doc, 'amgCopyTitle', String(description || '').replace(/\(urgente\)/ig, '').replace(/\s+/g, ' ').trim());
     }
-    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyIcons, setProcessTitle, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
+    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, filterTreeByUnit, initAcknowledgements, acknowledgements, initCopyIcons, setProcessTitle, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
 })();

@@ -5923,37 +5923,42 @@ function initDropImages() {
 }
 function qualityImages( src, dst, quality, type) {
     var tmp = new Image(),
-        canvas, context, cW, cH;
+        original = src.src;
 
         type = type || 'image/jpeg';
         quality = quality || qualidadeImagens*0.01;
 
-        cW = src.naturalWidth;
-        cH = src.naturalHeight;
-
-        tmp.src = src.src;
+        // Uma unica codificacao (#95). Antes a resolucao caia pela metade em passadas repetidas ate o tamanho
+        // exibido, recodificando a cada passada: um mapa 2400x1600 exibido a 660px virava 660x440 e ficava ilegivel.
+        // Agora guarda ate o dobro da largura exibida (nitidez ao ampliar e ao imprimir), sem passar da original.
         tmp.onload = function() {
-            canvas = document.createElement( 'canvas' );
-
-            cW /= 2;
-            cH /= 2;
-
-            if ( cW < src.width ) cW = src.width;
-            if ( cH < src.height ) cH = src.height;
+            var nW = tmp.naturalWidth, nH = tmp.naturalHeight;
+            if ( !nW || !nH ) return;
+            var exibida = src.width || nW,
+                escala = Math.min( 1, ( exibida * 2 ) / nW ),
+                cW = Math.max( 1, Math.round( nW * escala ) ),
+                cH = Math.max( 1, Math.round( nH * escala ) ),
+                canvas = document.createElement( 'canvas' ),
+                context, saida;
 
             canvas.width = cW;
             canvas.height = cH;
             context = canvas.getContext( '2d' );
+            // JPEG nao tem transparencia: sem fundo, a area transparente de um PNG (logotipo, assinatura) saia preta.
+            if ( type !== 'image/png' ) {
+                context.fillStyle = '#fff';
+                context.fillRect( 0, 0, cW, cH );
+            }
             context.drawImage( tmp, 0, 0, cW, cH );
+            saida = canvas.toDataURL( type, quality );
 
-            dst.src = canvas.toDataURL( type, quality );
-
-            if ( cW <= src.width || cH <= src.height )
-                return;
-
-            tmp.src = dst.src;
-            setTimeout(() => { removeDataCkeSavedImg() }, 500);
-        }
+            // Saida maior que a original (imagem ja leve ou ja comprimida): fica a original, recomprimir so degradaria.
+            if ( saida.length >= original.length ) return;
+            dst.src = saida;
+            // Imagem vinda do documento salvo: o CK4 grava o data-cke-saved-src, nao o src.
+            if ( dst.getAttribute && dst.getAttribute( 'data-cke-saved-src' ) ) dst.setAttribute( 'data-cke-saved-src', saida );
+        };
+        tmp.src = original;
 }
 // INSERE LINK DE DOCUMENTO PUBLICO
 function getCheckerProcessoPublicoPro() {
@@ -6066,14 +6071,6 @@ function openDialogProcessoPublicoPro(this_) {
             }]
         });
 }
-async function resolveCapchaProcessoPublico() {
-    if (typeof perfilGemini !== 'undefined' && perfilGemini.KEY_USER && !$('.trListDocPublico').is(':visible') && !delayCrash) {
-        const base64ImgCaptcha = await getImageBase64FromImgElement($('#searchPub_captcha img')[0]);
-        const captchaResolve = await resolveCaptchaAI("Quais os caracteres da imagem? Responsa apenas com os caracteres, sem espaço entre eles", base64ImgCaptcha);
-        $('#captchaPub').val(captchaResolve);
-        if ($('#processoPub').val() != '') loadListaProcessoPublicoPro();
-    }
-}
 function getDadosIframeProcessoPublicoPro() {
     if ( $('#frmCheckerProcessoPublicoPro').length == 0 ) { getCheckerProcessoPublicoPro(); }
     var url = window.location.origin+'/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=0';
@@ -6090,7 +6087,6 @@ function checkDadosIframeProcessoPublicoPro(TimeOut = 9000) {
         $('#searchPub_captcha').html(htmlCaptcha);
         $('#searchPub_load').hide();
         $('#captchaPub').val('').focus(); 
-        resolveCapchaProcessoPublico();
     } else {
         setTimeout(function () { 
             checkDadosIframeProcessoPublicoPro(TimeOut - 100);

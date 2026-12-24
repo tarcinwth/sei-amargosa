@@ -746,6 +746,30 @@ function urgenteProMoveOnTop() {
 function checkLoadedTableSorter() {
     return typeof tableHomePro !== 'undefined' && typeof tableHomePro[0] !== 'undefined' && typeof tableHomePro[0].data('tablesorter') !== 'undefined' && typeof tableHomePro[0].data('tablesorter').$filters !== 'undefined';
 }
+// Repoe na caixa "Filtrar processos..." a opcao do filtro que o tablesorter reaplicou depois de recarregar a tabela
+// (troca de pagina). O tablesorter guarda os valores codificados para URL.
+function restauraSelectFiltroHome(filtrosTablesorter) {
+    var lista = function(filtros) {
+        return $.map(filtros || [], function(v){
+            if (typeof v !== 'string' || v === '') return null;
+            try { return decodeURIComponent(v) } catch (e) { return v }
+        }).join('|');
+    };
+    var atuais = lista(filtrosTablesorter);
+    if (atuais === '') return;
+    var escolha = sessionStorageRestorePro('filtroSelectHomePro');
+    if (!escolha || lista(escolha.filtros) !== atuais) {
+        // Sem a escolha guardada, so o filtro por atribuicao da para deduzir.
+        var usuario = lista([filtrosTablesorter[3]]);
+        if (usuario === '') return;
+        escolha = { tipo: 'user', valor: (usuario === '""') ? '' : usuario.replace(/^\(|\)$/g, '') };
+    }
+    var opcao = $('#filterTableHome option').filter(function(){ return this.value === escolha.valor && $(this).data('type') === escolha.tipo });
+    if (opcao.length) {
+        opcao.first().prop('selected', true);
+        $('#filterTableHome').trigger('chosen:updated');
+    }
+}
 function getFilterTableHome(this_) {
     if (tableHomePro.length > 0 && $('.filterTableProcessos').length > 0) {
         if (!checkLoadedTableSorter()) removeAllTags(false, 2);
@@ -754,6 +778,7 @@ function getFilterTableHome(this_) {
         }
         var _this = $(this_);
         var value = _this.val();
+        var valorEscolhido = value;
         var data = _this.find('option:selected').data();
         var filters = [];
         if (data.type == 'user') {
@@ -782,7 +807,9 @@ function getFilterTableHome(this_) {
                 });
                 sessionStorageStorePro('setFiltersTableHome', filters);
             }, 100);
+            sessionStorageStorePro('filtroSelectHomePro', { tipo: data.type, valor: valorEscolhido, filtros: filters });
         } else {
+            sessionStorageRemovePro('filtroSelectHomePro');
             sessionStorageRemovePro('setFiltersTableHome');
         }
         // console.log('getFilterTableHome', data, filters);
@@ -1001,6 +1028,21 @@ function initNewBtnHome() {
     $(divComandos).find('.iconReaberturaPro').remove();
     $(divComandos).append(htmlBtn);
 }
+function initBtnFerramentasPdf() {
+    var iconBoxSlim = localStorage.getItem('seiSlim');
+    var iconLabel = localStorage.getItem('iconLabel');
+    var htmlBtn =   '<a tabindex="451" class="botaoSEI '+(iconLabel ? 'iconLabel' : '')+' '+(iconBoxSlim ? 'iconBoxSlim' : '')+' iconPro_ferramentaspdf" href="'+URL_SPRO+'html/ferramentas-pdf.html" target="_blank">'+
+                    '    <img class="infraCorBarraSistema" src="'+URL_SPRO+'icons/menu/ferramentas_pdf.svg" alt="Ferramentas de PDF" title="Ferramentas de PDF">'+
+                    '    <span class="botaoSEI_iconBox">'+
+                    '       <i class="fas fa-file-pdf" style="font-size: 17pt; color: #fff;"></i>'+
+                    '    </span>'+
+                    (iconLabel ?
+                    '    <span class="newIconTitle">Ferramentas de PDF</span>'+
+                    '' : '')+
+                    '</a>';
+    $(divComandos).find('.iconPro_ferramentaspdf').remove();
+    $(divComandos).append(htmlBtn);
+}
 function initNewTabProcesso(TimeOut = 9000) {
     if (TimeOut <= 0) { return; }
     if (typeof verifyConfigValue !== 'undefined') { 
@@ -1014,23 +1056,36 @@ function initNewTabProcesso(TimeOut = 9000) {
 }
 // Um unico observador da selecao; antes, cada atualizacao da lista somava mais um.
 var observerTableControlePro = null;
+// Os botoes de acao em lote (.iconPro_Observe) aparecem enquanto houver processo marcado em QUALQUER
+// tabela da tela. Quem decide sao as caixas de selecao, as mesmas que as acoes leem: a classe
+// infraTrMarcada tambem e trocada pelo destaque do mouse, e olhar so a tabela da linha que mudou
+// escondia os botoes de quem tinha marcado processos na outra tabela.
+function atualizarBotoesMarcadosPro() {
+    var marcados = $('#tblProcessosRecebidos, #tblProcessosGerados, #tblProcessosDetalhado')
+                        .find('tbody '+elemCheckbox+':checked').length > 0;
+    var botoes = $(`${divComandos}${infraBarraComandos}`).find('.iconPro_Observe');
+    if (marcados) {
+        botoes.removeClass('botaoSEI_hide');
+        removeDuplicateValue('#hdnRecebidosItensSelecionados');
+        removeDuplicateValue('#hdnGeradosItensSelecionados');
+    } else {
+        botoes.addClass('botaoSEI_hide');
+    }
+}
 function getNewTabProcesso() { 
     if (verifyConfigValue('reaberturaprogramada')) initNewBtnHome();
+    if (checkConfigValue('ferramentaspdf')) initBtnFerramentasPdf();
 
     var iconLabel = localStorage.getItem('iconLabel');
     var iconBoxSlim = localStorage.getItem('seiSlim');
     if (observerTableControlePro) observerTableControlePro.disconnect();
-    var observerTableControle = observerTableControlePro = new MutationObserver(function(mutations) {
-        var _this = $(mutations[0].target);
-        var _parent = _this.closest('table');
-        if (_parent.find('tr.infraTrMarcada').length > 0) {
-            $(`${divComandos}${infraBarraComandos}`).find('.iconPro_Observe').removeClass('botaoSEI_hide');
-            removeDuplicateValue('#hdnRecebidosItensSelecionados');
-            removeDuplicateValue('#hdnGeradosItensSelecionados');
-        } else {
-            $(`${divComandos}${infraBarraComandos}`).find('.iconPro_Observe').addClass('botaoSEI_hide');
-        }
-    });
+    var observerTableControle = observerTableControlePro = new MutationObserver(atualizarBotoesMarcadosPro);
+    // No documento, e nao nas linhas: vale tambem para linhas redesenhadas depois (agrupamento, ordenacao),
+    // que o observador acima nao acompanha. O setTimeout espera o SEI terminar de marcar.
+    $(document).off('.sproBotoesMarcados').on('click.sproBotoesMarcados change.sproBotoesMarcados',
+        '#tblProcessosRecebidos, #tblProcessosGerados, #tblProcessosDetalhado', function(){
+            setTimeout(atualizarBotoesMarcadosPro, 0);
+        });
     setTimeout(function(){ 
         $('#tblProcessosRecebidos, #tblProcessosGerados, #tblProcessosDetalhado').find('tbody tr').each(function(){
             observerTableControle.observe(this, {
@@ -1113,6 +1168,8 @@ function getNewTabProcesso() {
                 _this.find('.iconPro_Observe').remove();
                 _this.append(htmlBtn);            
         });
+        // Os botoes entram escondidos: processos marcados antes disto (ou antes de a barra ser refeita) contam.
+        atualizarBotoesMarcadosPro();
     }, 500);
 }
 function openListNewTab(this_) {
@@ -1571,11 +1628,7 @@ function setTableSorterHome() {
             setTimeout(function(){ 
                 var filterStore = (typeof tableHomePro[0] !== 'undefined' && typeof tableHomePro[0][0] !== 'undefined') ? $.tablesorter.storage(tableHomePro[0][0], 'tablesorter-filters') : [];
                 if (typeof filterStore !== 'undefined' && filterStore !== null && filterStore.length > 0) {
-                    var filterUser = filterStore[3];
-                        filterUser = (typeof filterUser !== 'undefined' && filterUser !== null) ? filterUser.replace('(','').replace(')','') : false;
-                    if (filterUser) {
-                        $('#filterTableHome').val(filterUser).trigger('chosen:updated');
-                    }
+                    restauraSelectFiltroHome(filterStore);
                 }
             }, 1000);
         }
@@ -1621,7 +1674,16 @@ function forceOnLoadBody() {
             onload();
         });
     } else {
-        onload();
+        // O onload original ja rodou e ja abriu o aviso de novidades do login
+        // (infraAbrirJanelaModal em inicializar()); aqui ele roda de novo so para
+        // reaplicar o resto (infraEfeitoTabelas etc.). Sem isso o aviso abria duas vezes.
+        var abrirModalOriginal = window.infraAbrirJanelaModal;
+        if (typeof abrirModalOriginal === 'function') window.infraAbrirJanelaModal = function(){ return false; };
+        try {
+            onload();
+        } finally {
+            if (typeof abrirModalOriginal === 'function') window.infraAbrirJanelaModal = abrirModalOriginal;
+        }
     }
 }
 function observeAreaTela(TimeOut = 9000) {
@@ -2959,12 +3021,15 @@ function setUploadFilesInProcess(load_upload = true) {
         loadIframeProcessUpload(listId[0], load_upload);
     }
 }
+var uploadProcessCargaSeq = 0;
+var uploadProcessCargaIniciada = 0;
 function loadIframeProcessUpload(idProcedimento, load_upload = true) {
     if ( $('#frmCheckerProcessoPro').length == 0 ) { getCheckerProcessoPro(); }
     
     var url = 'controlador.php?acao=procedimento_trabalhar&id_procedimento='+idProcedimento;
     $(divComandos+' .iconUpload_new').addClass('iconLoading');
     
+    var seqCarga = ++uploadProcessCargaSeq;
     $('#frmCheckerProcessoPro').attr('src', url).unbind().on('load', function(){
         var doc = $('#frmCheckerProcessoPro').contents();
         if (doc.find('#ifrVisualizacao').length === 0) {
@@ -2973,15 +3038,41 @@ function loadIframeProcessUpload(idProcedimento, load_upload = true) {
         if (doc.find('#ifrConteudoVisualizacao').length === 0) {
             $('<iframe id="ifrConteudoVisualizacao" name="ifrConteudoVisualizacao" style="display:none"></iframe>').appendTo(doc.find('body').length ? doc.find('body') : doc.find('html'));
         }
-        var ifrArvore = doc.find('#ifrArvore');
-            contentW = ifrArvore[0].contentWindow;
-            $(divComandos+' .iconUpload_new').removeClass('iconLoading');
-            if (load_upload) {
-                getUploadFilesInProcess();
-            } else {
-                contentW.sendUploadArvore('upload', false, arvoreDropzone, $(containerUpload));
-            }
+        iniciarUploadArvoreProcessoPro(idProcedimento, load_upload, seqCarga);
     });
+}
+// O 'load' do iframe nao garante a arvore pronta: sendUploadArvore pode ainda nao existir, e o link
+// "Incluir Documento" so entra em arrayLinksArvore no fim de initSeiProArvore. Sem esperar a lista, os
+// processos depois do primeiro falhavam com "Link para incluir documento nao encontrado". Cargas repetidas
+// do mesmo processo sao ignoradas; esgotada a espera (20 s), avisa em vez de parar calado.
+function iniciarUploadArvoreProcessoPro(idProcedimento, load_upload, seqCarga, tentativas = 40) {
+    if (seqCarga !== uploadProcessCargaSeq || uploadProcessCargaIniciada === seqCarga) return;
+
+    var ifrArvore = $('#frmCheckerProcessoPro').contents().find('#ifrArvore');
+    var janelaArvore = (ifrArvore.length && ifrArvore[0].contentWindow) ? ifrArvore[0].contentWindow : false;
+    var linksLidos = janelaArvore && janelaArvore.arrayLinksArvore && janelaArvore.arrayLinksArvore.length > 0;
+
+    if (!janelaArvore || typeof janelaArvore.sendUploadArvore !== 'function' || !linksLidos) {
+        if (tentativas > 0) {
+            setTimeout(function(){ iniciarUploadArvoreProcessoPro(idProcedimento, load_upload, seqCarga, tentativas - 1) }, 500);
+            return;
+        }
+        uploadProcessCargaIniciada = seqCarga;
+        $(divComandos+' .iconUpload_new').removeClass('iconLoading');
+        var processo = $('#tblProcessosRecebidos, #tblProcessosGerados, #tblProcessosDetalhado').find('tr#P'+idProcedimento+' a[href*="procedimento_trabalhar"]').first().text().trim() || idProcedimento;
+        removeUploadFilesInProcess();
+        alertaBoxPro('Error', 'exclamation-triangle', 'N\u00E3o foi poss\u00EDvel abrir o processo '+processo+' para incluir documentos. O envio parou nele. Os processos que ainda n\u00E3o receberam os arquivos continuam marcados.');
+        return;
+    }
+
+    uploadProcessCargaIniciada = seqCarga;
+    contentW = janelaArvore;
+    $(divComandos+' .iconUpload_new').removeClass('iconLoading');
+    if (load_upload) {
+        getUploadFilesInProcess();
+    } else {
+        contentW.sendUploadArvore('upload', false, arvoreDropzone, $(containerUpload));
+    }
 }
 function completeIdProtocoloSelected() {
     var listId = getListIdProtocoloSelected();
@@ -2999,10 +3090,16 @@ function nextUploadFilesInProcess() {
     }
 }
 function removeUploadFilesInProcess() {
+    uploadProcessCargaSeq++; // encerra a espera de uma carga em andamento
     $('#uploadListPro').remove();
     $('.dz-infoupload-home').remove();
     $(containerUpload).data('index',0);
-    if (typeof arvoreDropzone !== 'undefined' && typeof arvoreDropzone.destroy === 'function') arvoreDropzone.destroy();
+    if (typeof arvoreDropzone !== 'undefined' && typeof arvoreDropzone.destroy === 'function') {
+        // destroy() cancela os arquivos da fila, e cada cancelamento dispara 'error', que mandaria o
+        // proximo arquivo para o ultimo processo aberto.
+        arvoreDropzone.off('error');
+        arvoreDropzone.destroy();
+    }
     $(containerUpload).unbind('click');
 }
 function onClickRemoveDragHoverHome() {
@@ -3105,7 +3202,7 @@ function getUploadFilesInProcess() {
         for (var k in params.paramsForm) {
             if (postData !== '') postData = postData + '&';
             var valor = (k=='hdnAnexos') ? params.paramsForm[k] : escapeComponent(params.paramsForm[k]);
-                valor = (k=='txtNumero') ? parent.encodeURI_toHex(params.paramsForm[k].normalize('NFC')) : valor;                
+                valor = (k=='txtNumero' || k=='txtNomeArvore') ? parent.encodeURI_toHex(params.paramsForm[k].normalize('NFC')) : valor;                
                 postData = postData + k + '=' + valor;
         }
         params.paramsForm = postData;

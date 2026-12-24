@@ -1,0 +1,92 @@
+/*
+ * Tokens de design da pagina Ferramentas de PDF: a paleta das configuracoes
+ * (azul do SEI de Amargosa), com tema escuro por prefers-color-scheme.
+ *
+ * REGRA: toda cor da interface vem destas variaveis; o teste
+ * ferramentas-pdf/tests/verificar-tokens.ts barra #hex solto. Excecao: a pagina
+ * do PDF (papel, #fff) e a tarja (#000) nao mudam de tema.
+ */
+
+:root {
+  /* superficies */
+  --papel: #F4F6F8;
+  --papel-2: #E9EDF1;
+  --superficie: #FFFFFF;
+  --superficie-2: #F8FAFB;
+  --realce: #E8F3FA;
+
+  /* texto: --tinta-3 (apoio) tem 5,3:1 sobre o papel; nao clarear, reprova no AA */
+  --tinta: #212529;
+  --tinta-2: #3F4A54;
+  --tinta-3: #5C6670;
+
+  /* linhas */
+  --linha: #DEE2E6;
+  --linha-forte: #CBD2D9;
+
+  /* marca */
+  --azul: #155F9B;
+  --azul-escuro: #0F4673;
+  --azul-claro: #E8F3FA;
+  --sobre-azul: #FFFFFF;
+
+  /* estados */
+  --verde-claro: #E3F1DA;
+  --verde-borda: #BFDDAE;
+  --verde-texto: #2F5A12;
+  --erro: #B3261E;
+  --erro-fundo: #FBEDEB;
+  --erro-borda: #EBC3BE;
+  --atencao: #8A5200;
+  --atencao-fundo: #F6EBD5;
+
+  /* controles */
+  --cinza-icone: #98A1AA;
+  --cinza-trilho: #C3CAD1;
+
+  /* fixos nos dois temas */
+  --verde: #7FB539;
+  --raio: 16px;
+  --raio-sm: 10px;
+  --altura-controle: 44px;
+  --sombra: 0 1px 2px rgba(15, 30, 51, .06), 0 8px 24px rgba(15, 30, 51, .06);
+  --texto: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #10171F;
+    --papel-2: #18222D;
+    --superficie: #17202A;
+    --superficie-2: #1C2733;
+    --realce: #243241;
+
+    --tinta: #E9EEF4;
+    --tinta-2: #B3BFCC;
+    --tinta-3: #98A6B5;
+
+    --linha: #2B3947;
+    --linha-forte: #3B4C5E;
+
+    --azul: #6BB4E6;
+    --azul-escuro: #9ACDF0;
+    --azul-claro: #1B2B3A;
+    --sobre-azul: #07202F;
+
+    --verde-claro: #1E2F1D;
+    --verde-borda: #34502F;
+    --verde-texto: #A9D87A;
+    --erro: #F2A29C;
+    --erro-fundo: #3A1F1D;
+    --erro-borda: #6B3430;
+    --atencao: #E8B04F;
+    --atencao-fundo: #3A2D14;
+
+    --cinza-icone: #6D7A88;
+    --cinza-trilho: #3A4756;
+
+    --sombra: none;
+  }
+}

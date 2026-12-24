@@ -1,0 +1,17 @@
+{
+  "name": "sei-amargosa",
+  "private": true,
+  "description": "Dependencias dos pacotes em TypeScript. Rode npm install aqui na raiz.",
+  "workspaces": [
+    "sei-nucleo",
+    "sei-comum",
+    "processos-lote",
+    "acoes-lote",
+    "documentos-lote",
+    "comparador-documentos"
+  ],
+  "scripts": {
+    "verificar": "npm run verificar --workspaces --if-present",
+    "build": "npm run build:rapido --workspaces --if-present"
+  }
+}

@@ -333,6 +333,9 @@ function loadScriptPro() {
             // loadScriptSafe(getUrlExtension("js/sei-pro-atividades.js"));
             // loadScriptSafe(getUrlExtension("js/sei-pro-projetos.js"));
             loadScriptSafe(getUrlExtension("js/sei-pro-prescricoes.js"));
+            // Lado do SEI das Ferramentas de PDF: atende os pedidos da pagina da extensao. O par dele e
+            // js/init_ferramentaspdf.js, no mundo isolado (manifest). Gerados por ferramentas-pdf/build.mjs.
+            loadScriptSafe(getUrlExtension("js/sei-pro-ferramentaspdf.js"));
             // loadScriptSafe(getUrlExtension("js/lib/frappe-gantt.js"));
             // loadScriptSafe(getUrlExtension("js/lib/jkanban.min.js"));
             loadScriptSafe(getUrlExtension("js/lib/jquery.toolbar.min.js"));
