@@ -215,6 +215,7 @@
       ],
       "css": [
         "css/sei-pro.css",
+        "css/sei-pro-arvore.css",
         "css/jquery.toolbar.css",
         "css/dropzone.min.css"
       ],

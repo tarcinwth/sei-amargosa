@@ -4510,33 +4510,21 @@ div#dialogBoxDocLote p {
     color: var(--seipro-texto-suave);
 }
 
-/* --- Copiar numero e titulo, fixos no topo da arvore --- */
-#amgCopyBar {
-    position: sticky; top: 0; z-index: 20; margin: 0 0 6px; padding: 4px;
-    background: var(--seipro-fundo); border-bottom: 1px solid var(--seipro-borda);
+/* --- Arvore: copiar numero e especificacao, ao lado da estrela --- */
+.amg-copy-icon {
+    all: unset; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+    width: 18px; height: 20px; cursor: pointer; color: #777; font-size: 13px;
 }
-#amgCopyBar > button {
-    display: flex; align-items: baseline; gap: 6px; width: 100%; margin: 0; padding: 4px 6px;
-    border: 0; border-radius: 0.2rem; background: transparent; color: var(--seipro-texto);
-    font-family: inherit; font-size: 0.8125rem; line-height: 1.4; text-align: left; cursor: pointer;
-}
-#amgCopyBar [hidden] { display: none; }
-#amgCopyBar > button:hover { background: var(--seipro-fundo-suave); }
-#amgCopyBar button:focus-visible { outline: 2px solid var(--seipro-azul); }
-#amgCopyBar .amg-copy-label { flex: none; width: 48px; color: var(--seipro-texto-suave); }
-#amgCopyBar .amg-copy-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#amgCopyBar .amg-copy-status { flex: none; color: var(--seipro-azul); font-weight: bold; }
+.amg-copy-icon[hidden] { display: none; }
+.amg-copy-icon:hover, .amg-copy-icon .fa-check { color: var(--seipro-azul); }
+.amg-copy-icon:focus-visible { outline: 2px solid var(--seipro-azul); border-radius: 3px; }
 
-#amgClaim {
-    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 4px 6px;
-    color: var(--seipro-texto); font-size: 0.8125rem; line-height: 1.4;
-}
-#amgClaim .amg-claim-text { flex: 1; min-width: 90px; }
-#amgClaim button {
-    margin: 0; padding: 0.15rem 0.5rem; border: 1px solid var(--seipro-borda-botao); border-radius: 0.25rem;
-    background: var(--seipro-fundo); color: var(--seipro-texto-botao); font: inherit; cursor: pointer;
-}
-#amgClaim button:not(:disabled):hover { border-color: var(--seipro-azul); background: var(--seipro-azul-claro); color: #fff; }
+/* --- Arvore: "Estou pagando", dentro do painel Atribuicao --- */
+#amgClaim { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 4px 5px 0; }
+#amgClaim button { all: unset; cursor: pointer; color: var(--seipro-azul); font-weight: 600; }
+#amgClaim [hidden] { display: none; }
+#amgClaim button:hover { text-decoration: underline; }
+#amgClaim button:focus-visible { outline: 2px solid var(--seipro-azul); outline-offset: 2px; }
 #amgClaim button:disabled { opacity: .55; cursor: default; }
 
 /* --- Busca de documentos e duplicacao em lote --- */

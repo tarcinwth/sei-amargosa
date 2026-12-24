@@ -2503,11 +2503,18 @@ function stylePanelArvore() {
             disableQuery = checkHostLimit() ? disableQuery : '';
 
         $('#frmArvore').append(htmlAtividades+htmlResponsaveis+disableQuery);
+        if (typeof AmgProductivity !== "undefined") {
+            AmgProductivity.initClaim(document, {
+                url: (arrayLinksArvore.find(function(link) { return link && link.name == 'Atribuir Processo'; }) || {}).url,
+                userPrefix: $(parent.document).find('#hdnInfraPrefixoCookie').val(),
+                readOnOpen: !(typeof checkHostLimit !== 'undefined' && checkHostLimit())
+            });
+        }
         // Assinatura SEI PRO | Amargosa
         if ($('.amg-assinatura').length === 0) {
             var htmlAssinatura = '<div class="amg-assinatura">' +
                 '<div class="amg-assinatura-text">' +
-                    '<strong>SEI PRO</strong> &middot; Amargosa &ndash; BA<br>' +
+                    '<strong>SEI PRO</strong> <span class="amg-assinatura-dot">&#9632;</span> Amargosa &ndash; BA<br>' +
                     '<span>Tarcio Rodrigues &middot; SUFIN / SEAFI</span>' +
                 '</div>' +
                 '</div>';
@@ -2717,18 +2724,11 @@ function initOnClickPasta() {
 }
 */
 function initSeiProArvore(loop = true) {
-    if (typeof AmgProductivity !== "undefined") { AmgProductivity.initTree(document); AmgProductivity.initCopyBar(document); }
+    if (typeof AmgProductivity !== "undefined") { AmgProductivity.initTree(document); AmgProductivity.initCopyIcons(document); }
     loadStyleDesign();
     checkProcessoSigiloso();
     if (typeof parent.checkCapacidade !== 'undefined' && parent.checkCapacidade('view_prescricoes') && parent.checkConfigValue('gerenciarprescricoes')) initPanelPrescricaoProcesso();
     arrayLinksArvore = getLinksArvore();
-    if (typeof AmgProductivity !== "undefined") {
-        AmgProductivity.initClaim(document, {
-            url: (arrayLinksArvore.find(function(link) { return link && link.name == 'Atribuir Processo'; }) || {}).url,
-            userPrefix: $(parent.document).find('#hdnInfraPrefixoCookie').val(),
-            readOnOpen: !(typeof checkHostLimit !== 'undefined' && checkHostLimit())
-        });
-    }
     arrayLinksPage = getLinksPage();
     parent.linksArvore = getLinksPage(); 
 

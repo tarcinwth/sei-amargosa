@@ -146,7 +146,7 @@ A extensão usa as cores do próprio SEI (variáveis `--infra-esquema-*`). Quand
 | `--seipro-fundo-suave` | `#f4f4f4` | Fundo de painéis |
 | `--seipro-texto` | `#212529` | Texto |
 
-As tabelas, fontes e telas nativas do SEI não são redesenhadas pela extensão.
+As tabelas, fontes e telas nativas do SEI não são redesenhadas pela extensão. A exceção é a árvore de documentos, que mantém o visual próprio em `dist/css/sei-pro-arvore.css`.
 
 ---
 

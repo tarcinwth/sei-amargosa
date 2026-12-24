@@ -1,0 +1,612 @@
+/* ============================================================
+   ARVORE DE DOCUMENTOS - visual proprio da extensao
+   Carregado so no quadro da arvore (acao=procedimento_visualizar).
+   Mantem a aparencia aprovada pelos usuarios: nao trocar pelo
+   visual padrao do SEI. No tema escuro valem as regras de
+   sei-pro.css e sei-slim.css, por isso o :where() dos seletores.
+   ============================================================ */
+html:root { --seipro-azul: #4285f4; }
+
+.dz-infoupload:where(:not(.dark-mode, .dark-mode *)) { font-family: Calibri; font-size: 20px; }
+
+.panelDadosArvorePro:where(:not(.dark-mode, .dark-mode *)) {
+    border-top: 1px solid #e2e8f0 !important;
+    padding: 12px 10px 12px 16px !important;
+    margin: 0 !important;
+    background: #ffffff;
+}
+
+.panelDadosArvorePro label.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: #64748b !important;
+    display: flex !important;
+    align-items: center !important;
+    margin-bottom: 6px !important;
+}
+
+.panelDadosArvorePro label.newLink i.iconDadosProcesso:where(:not(.dark-mode, .dark-mode *)) {
+    font-size: 12px !important;
+    color: #475569 !important;
+    margin-right: 8px !important;
+}
+
+.panelDadosArvorePro .infoDadosArvore:where(:not(.dark-mode, .dark-mode *)) {
+    font-size: 13px !important;
+    color: #1e293b !important;
+    line-height: 1.5 !important;
+    padding-left: 20px !important;
+    min-height: auto !important;
+}
+
+.panelDadosArvorePro .infoDadosArvore a.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    color: #0f172a !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+}
+
+.panelDadosArvorePro .infoDadosArvore a.newLink:hover:where(:not(.dark-mode, .dark-mode *)) {
+    color: #2563eb !important;
+}
+
+.panelDadosArvorePro label.newLink i.fa-chevron-down:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvorePro label.newLink i.fa-chevron-right:where(:not(.dark-mode, .dark-mode *)) {
+    color: #94a3b8 !important;
+    font-size: 10px !important;
+}
+
+:root {
+    --amg-navy:          #0f1f3d;
+    --amg-navy-mid:      #1a3260;
+    --amg-navy-light:    #2a4a85;
+    --amg-gold:          #f59e0b;
+    --amg-gold-light:    #fde68a;
+    --amg-gold-pale:     #fffbeb;
+    --amg-surface:       #f8fafc;
+    --amg-white:         #ffffff;
+    --amg-text:          #0f172a;
+    --amg-text-mid:      #334155;
+    --amg-muted:         #64748b;
+    --amg-border:        #e2e8f0;
+    --amg-border-mid:    #cbd5e1;
+    --amg-success:       #16a34a;
+    --amg-danger:        #dc2626;
+    --amg-radius-sm:     4px;
+    --amg-radius:        8px;
+    --amg-radius-lg:     12px;
+    --amg-shadow-sm:     0 1px 3px rgba(15,31,61,0.10);
+    --amg-shadow:        0 4px 16px rgba(15,31,61,0.14);
+    --amg-shadow-lg:     0 8px 32px rgba(15,31,61,0.18);
+    --amg-transition:    all 0.18s cubic-bezier(.4,0,.2,1);
+}
+
+body:where(:not(.dark-mode, .dark-mode *)),
+#divArvore:where(:not(.dark-mode, .dark-mode *)),
+#frmArvore:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvore:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvorePro:where(:not(.dark-mode, .dark-mode *)),
+.newLink:where(:not(.dark-mode, .dark-mode *)),
+.dialogBoxDiv:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif !important;
+}
+
+#divArvore:where(:not(.dark-mode, .dark-mode *)) {
+    background: var(--amg-surface) !important;
+}
+
+.panelDadosArvore:where(:not(.dark-mode, .dark-mode *)) {
+    border-top: 1px solid var(--amg-border) !important;
+    padding: 12px 14px 12px 16px !important;
+    margin: 0 !important;
+    background: var(--amg-white);
+    transition: var(--amg-transition);
+}
+
+.panelDadosArvore:first-of-type:where(:not(.dark-mode, .dark-mode *)) {
+    border-top: none !important;
+}
+
+.panelDadosArvore label.newLink:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvorePro label.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: var(--amg-muted) !important;
+    display: flex !important;
+    align-items: center !important;
+    margin-bottom: 6px !important;
+    gap: 7px !important;
+}
+
+.panelDadosArvore label.newLink i.iconDadosProcesso:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvorePro label.newLink i.iconDadosProcesso:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-navy-mid) !important;
+    font-size: 11px !important;
+    width: 14px;
+    text-align: center;
+}
+
+.panelDadosArvore .infoDadosArvore:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvorePro .infoDadosArvore:where(:not(.dark-mode, .dark-mode *)) {
+    font-size: 12.5px !important;
+    color: var(--amg-text-mid) !important;
+    line-height: 1.55 !important;
+    padding-left: 22px !important;
+}
+
+.panelDadosArvore .infoDadosArvore a.newLink:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvorePro .infoDadosArvore a.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-text) !important;
+    font-weight: 500 !important;
+    transition: var(--amg-transition);
+}
+
+.panelDadosArvore .infoDadosArvore a.newLink:hover:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-navy) !important;
+}
+
+#divConsultarAndamento:where(:not(.dark-mode, .dark-mode *)) {
+    background: linear-gradient(135deg, var(--amg-navy) 0%, var(--amg-navy-mid) 100%) !important;
+    border-top: none !important;
+    border-radius: var(--amg-radius) var(--amg-radius) 0 0;
+    padding: 14px 16px !important;
+    margin: 0 !important;
+}
+
+#divConsultarAndamento a.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-white) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#divConsultarAndamento a.newLink i:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-gold) !important;
+    font-size: 13px !important;
+}
+
+#divConsultarAndamento a.newLink:hover:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-gold-light) !important;
+}
+
+.newLink:where(:not(.dark-mode, .dark-mode *)),
+a.botaoSEI:where(:not(.dark-mode, .dark-mode *)) {
+    transition: var(--amg-transition) !important;
+}
+
+a.botaoSEI:hover:where(:not(.dark-mode, .dark-mode *)),
+a.newLink:hover:where(:not(.dark-mode, .dark-mode *)) {
+    transform: translateY(-1px);
+}
+
+#divConsultarAndamento a:hover i.iconDadosProcesso:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-gold) !important;
+}
+
+a.newLink_confirm:where(:not(.dark-mode, .dark-mode *)) {
+    background: linear-gradient(135deg, var(--amg-navy) 0%, var(--amg-navy-mid) 100%) !important;
+    border: none !important;
+    box-shadow: var(--amg-shadow-sm) !important;
+}
+
+a.newLink_confirm:hover:where(:not(.dark-mode, .dark-mode *)) {
+    background: linear-gradient(135deg, var(--amg-navy-mid) 0%, var(--amg-navy-light) 100%) !important;
+    box-shadow: var(--amg-shadow) !important;
+}
+
+a.newLink_confirm span:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-white) !important;
+}
+
+.newLink .fa-layers-counter:where(:not(.dark-mode, .dark-mode *)) {
+    background: var(--amg-gold) !important;
+    color: var(--amg-navy) !important;
+    font-weight: 700;
+}
+
+.dz-infoupload .text:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-muted) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 12.5px !important;
+}
+
+.dz-infoupload:hover .text:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-navy) !important;
+}
+
+.dz-preview .dz-filename span:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 12px !important;
+    color: var(--amg-text-mid) !important;
+}
+
+.dz-preview .dz-progress .dz-upload:where(:not(.dark-mode, .dark-mode *)) {
+    background: linear-gradient(90deg, var(--amg-navy-mid), var(--amg-gold)) !important;
+    border-radius: 4px !important;
+}
+
+.panelDadosArvorePro:where(:not(.dark-mode, .dark-mode *)) {
+    border-top: 1px solid var(--amg-border) !important;
+    padding: 12px 14px 12px 16px !important;
+    margin: 0 !important;
+    background: var(--amg-white);
+}
+
+.panelDadosArvorePro label.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: var(--amg-muted) !important;
+    display: flex !important;
+    align-items: center !important;
+    margin-bottom: 6px !important;
+    gap: 7px !important;
+}
+
+.panelDadosArvorePro label.newLink i.iconDadosProcesso:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-navy-mid) !important;
+    font-size: 11px !important;
+}
+
+.panelDadosArvorePro .infoDadosArvore:where(:not(.dark-mode, .dark-mode *)) {
+    font-size: 12.5px !important;
+    color: var(--amg-text-mid) !important;
+    line-height: 1.55 !important;
+    padding-left: 22px !important;
+    min-height: auto !important;
+}
+
+.panelDadosArvorePro .infoDadosArvore a.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-text) !important;
+    font-weight: 500 !important;
+}
+
+.panelDadosArvorePro .infoDadosArvore a.newLink:hover:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-navy) !important;
+}
+
+.panelDadosArvorePro label.newLink i.fa-chevron-down:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvorePro label.newLink i.fa-chevron-right:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvore label.newLink i.fa-chevron-down:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvore label.newLink i.fa-chevron-right:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-border-mid) !important;
+    font-size: 10px !important;
+    margin-left: auto;
+    margin-right: 4px;
+}
+
+.amg-assinatura:where(:not(.dark-mode, .dark-mode *)) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px 12px;
+    gap: 6px;
+    border-top: 1px solid var(--amg-border);
+    background: var(--amg-white);
+    margin-top: auto;
+}
+
+.amg-assinatura-text:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--amg-muted);
+    text-align: center;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+}
+
+.amg-assinatura-text strong:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-navy);
+    font-weight: 700;
+}
+
+.amg-assinatura-dot:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-gold);
+    font-size: 8px;
+}
+
+.alertaSucessPro:where(:not(.dark-mode, .dark-mode *)) {
+    border-left: 3px solid var(--amg-success) !important;
+    background: #f0fdf4 !important;
+    border-radius: 0 var(--amg-radius-sm) var(--amg-radius-sm) 0 !important;
+}
+
+.alertaErrorPro:where(:not(.dark-mode, .dark-mode *)) {
+    border-left: 3px solid var(--amg-danger) !important;
+    background: #fef2f2 !important;
+    border-radius: 0 var(--amg-radius-sm) var(--amg-radius-sm) 0 !important;
+}
+
+.alertaAttencionPro:where(:not(.dark-mode, .dark-mode *)) {
+    border-left: 3px solid var(--amg-gold) !important;
+    background: var(--amg-gold-pale) !important;
+    border-radius: 0 var(--amg-radius-sm) var(--amg-radius-sm) 0 !important;
+}
+
+#uploadListPro .dz-preview:where(:not(.dark-mode, .dark-mode *)) {
+    border: 1px solid var(--amg-border) !important;
+    border-radius: var(--amg-radius) !important;
+    background: var(--amg-white) !important;
+    box-shadow: var(--amg-shadow-sm) !important;
+    transition: var(--amg-transition) !important;
+}
+
+#uploadListPro .dz-preview:hover:where(:not(.dark-mode, .dark-mode *)) {
+    box-shadow: var(--amg-shadow) !important;
+}
+
+#frmArvore:where(:not(.dark-mode, .dark-mode *))::-webkit-scrollbar,
+#divArvore:where(:not(.dark-mode, .dark-mode *))::-webkit-scrollbar {
+    width: 5px;
+}
+
+#frmArvore:where(:not(.dark-mode, .dark-mode *))::-webkit-scrollbar-track,
+#divArvore:where(:not(.dark-mode, .dark-mode *))::-webkit-scrollbar-track {
+    background: var(--amg-surface);
+}
+
+#frmArvore:where(:not(.dark-mode, .dark-mode *))::-webkit-scrollbar-thumb,
+#divArvore:where(:not(.dark-mode, .dark-mode *))::-webkit-scrollbar-thumb {
+    background: var(--amg-border-mid);
+    border-radius: 10px;
+}
+
+#frmArvore:where(:not(.dark-mode, .dark-mode *))::-webkit-scrollbar-thumb:hover,
+#divArvore:where(:not(.dark-mode, .dark-mode *))::-webkit-scrollbar-thumb:hover {
+    background: var(--amg-muted);
+}
+
+@keyframes amg-fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.panelDadosArvore:where(:not(.dark-mode, .dark-mode *)),
+.panelDadosArvorePro:where(:not(.dark-mode, .dark-mode *)),
+.amg-assinatura:where(:not(.dark-mode, .dark-mode *)) {
+    animation: amg-fadeSlideIn 0.22s cubic-bezier(.4,0,.2,1) both;
+}
+
+span.infoAlerta:where(:not(.dark-mode, .dark-mode *)) {
+    display: inline-block;
+    font-size: 9px !important;
+    font-weight: 600 !important;
+    color: var(--amg-gold) !important;
+    background: var(--amg-gold-pale) !important;
+    border: 1px solid var(--amg-gold-light) !important;
+    padding: 1px 6px !important;
+    border-radius: 20px !important;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+    margin-left: 4px;
+    font-family: 'Inter', sans-serif;
+}
+
+span.tagState:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    background: var(--amg-surface) !important;
+    color: var(--amg-text-mid) !important;
+    border: 1px solid var(--amg-border-mid) !important;
+    padding: 2px 8px !important;
+    border-radius: 20px !important;
+    letter-spacing: 0.03em;
+}
+
+a.newLink_confirm:where(:not(.dark-mode, .dark-mode *)),
+a.newLink_confirm:hover:where(:not(.dark-mode, .dark-mode *)) {
+    background: linear-gradient(135deg, var(--amg-navy) 0%, var(--amg-navy-mid) 100%) !important;
+    color: var(--amg-white) !important;
+    border-radius: var(--amg-radius-sm) !important;
+    box-shadow: var(--amg-shadow-sm) !important;
+}
+
+a.newLink_confirm i:where(:not(.dark-mode, .dark-mode *)),
+a.newLink_confirm:hover i:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-gold) !important;
+}
+
+.botaoSEI.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    transition: var(--amg-transition) !important;
+}
+
+.botaoSEI.newLink:hover:where(:not(.dark-mode, .dark-mode *)) {
+    filter: brightness(1.15) !important;
+    transform: translateY(-1px) !important;
+}
+
+.seiProForm:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+}
+
+.seiProForm label:where(:not(.dark-mode, .dark-mode *)) {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: var(--amg-muted) !important;
+    letter-spacing: 0.03em;
+}
+
+.seiProForm select:where(:not(.dark-mode, .dark-mode *)),
+.seiProForm input[type="text"]:where(:not(.dark-mode, .dark-mode *)),
+.seiProForm input[type="date"]:where(:not(.dark-mode, .dark-mode *)),
+.seiProForm input[type="time"]:where(:not(.dark-mode, .dark-mode *)),
+.seiProForm input[type="email"]:where(:not(.dark-mode, .dark-mode *)),
+.seiProForm input[type="password"]:where(:not(.dark-mode, .dark-mode *)),
+.seiProForm input[type="number"]:where(:not(.dark-mode, .dark-mode *)),
+.seiProForm textarea:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+    border: 1px solid var(--amg-border-mid) !important;
+    border-radius: var(--amg-radius-sm) !important;
+    color: var(--amg-text-mid) !important;
+    transition: var(--amg-transition) !important;
+    font-size: 12px !important;
+}
+
+.seiProForm select:focus:where(:not(.dark-mode, .dark-mode *)),
+.seiProForm input:focus:where(:not(.dark-mode, .dark-mode *)),
+.seiProForm textarea:focus:where(:not(.dark-mode, .dark-mode *)) {
+    border-color: var(--amg-navy) !important;
+    box-shadow: 0 0 0 3px rgba(15,31,61,0.10) !important;
+    outline: none !important;
+}
+
+.seiProForm .error:where(:not(.dark-mode, .dark-mode *)) {
+    background: #fef2f2 !important;
+    color: var(--amg-danger) !important;
+    border-color: var(--amg-danger) !important;
+}
+
+input.infraCheckbox[type="checkbox"]:where(:not(.dark-mode, .dark-mode *)) {
+    accent-color: var(--amg-navy) !important;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+#divConsultaExtras:where(:not(.dark-mode, .dark-mode *)) {
+    border-top: 1px solid var(--amg-border) !important;
+    padding: 10px 16px !important;
+    margin-top: 4px !important;
+}
+
+#divConsultaExtras a.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    font-size: 11px !important;
+    color: var(--amg-muted) !important;
+    font-weight: 500 !important;
+}
+
+#divConsultaExtras a.newLink i:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-gold) !important;
+}
+
+div[class*="infraTooltip"]:where(:not(.dark-mode, .dark-mode *)),
+#infraTooltipDiv:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 11.5px !important;
+    border-radius: var(--amg-radius-sm) !important;
+    box-shadow: var(--amg-shadow) !important;
+    border: 1px solid var(--amg-border) !important;
+}
+
+.novoMarcador:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    border-radius: 20px !important;
+    padding: 2px 8px !important;
+    letter-spacing: 0.03em;
+}
+
+.infoPrazoPro:where(:not(.dark-mode, .dark-mode *)),
+span[class*="prazo"]:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    border-radius: 20px !important;
+    padding: 2px 7px !important;
+    letter-spacing: 0.02em;
+}
+
+.loadingSheet:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+    color: var(--amg-muted) !important;
+}
+
+.stickDadosArvore:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+    border-radius: var(--amg-radius) !important;
+    border: 1px solid var(--amg-border) !important;
+    box-shadow: var(--amg-shadow-sm) !important;
+    font-size: 12px !important;
+    color: var(--amg-text-mid) !important;
+    padding: 10px 14px !important;
+}
+
+.newLink_selected:where(:not(.dark-mode, .dark-mode *)) {
+    background-color: var(--amg-navy) !important;
+}
+
+.newLink_selected:where(:not(.dark-mode, .dark-mode *)),
+.newLink_selected i:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-white) !important;
+}
+
+.newLink_active:where(:not(.dark-mode, .dark-mode *)) {
+    background-color: var(--amg-surface) !important;
+    color: var(--amg-navy) !important;
+}
+
+.newLink_active i:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-navy) !important;
+}
+
+.divRelacionadosParcial a.newLink:where(:not(.dark-mode, .dark-mode *)) {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 12px !important;
+    color: var(--amg-text-mid) !important;
+    transition: var(--amg-transition) !important;
+}
+
+.divRelacionadosParcial a.newLink:hover:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-navy) !important;
+}
+
+.divRelacionadosParcial .iconStatusProcesso:where(:not(.dark-mode, .dark-mode *)) {
+    color: var(--amg-muted) !important;
+    margin-right: 5px !important;
+}
+
+.amg-productivity-box:where(:not(.dark-mode, .dark-mode *)) {
+    box-sizing: border-box; margin: 8px 4px; padding: 10px;
+    border: 1px solid #cbd5e1; border-radius: 8px;
+    background: #f8fafc; color: #183247; font: 13px/1.45 Arial, sans-serif;
+}
+
+.amg-productivity-box input:where(:not(.dark-mode, .dark-mode *)),
+.amg-productivity-box select:where(:not(.dark-mode, .dark-mode *)) {
+    box-sizing: border-box; max-width: 100%; margin: 4px 0; padding: 6px;
+    border: 1px solid #94a3b8; border-radius: 4px; background: #fff; color: #183247;
+}
+
+#amgTreeTools input:where(:not(.dark-mode, .dark-mode *)),
+#amgTreeTools select:where(:not(.dark-mode, .dark-mode *)) {
+    width: 100%;
+}
+
+.amg-productivity-box button:where(:not(.dark-mode, .dark-mode *)) {
+    cursor: pointer; margin: 3px; padding: 6px 8px; border: 1px solid #94a3b8;
+    border-radius: 4px; background: #fff; color: #183247; font: inherit;
+}
+
+.amg-productivity-box button:focus-visible:where(:not(.dark-mode, .dark-mode *)) {
+    outline: 2px solid #2563eb; outline-offset: 2px;
+}
+
+.amg-tree-results:where(:not(.dark-mode, .dark-mode *)) {
+    max-height: 320px; overflow: auto; margin: 0; padding-left: 24px;
+}
+
+.amg-tree-results li:where(:not(.dark-mode, .dark-mode *)) {
+    margin: 6px 0; overflow-wrap: anywhere;
+}
+
+.amg-tree-results .amg-tree-open:where(:not(.dark-mode, .dark-mode *)) {
+    display: block; text-align: left; width: 95%;
+}
+
+.amg-productivity-box[hidden]:where(:not(.dark-mode, .dark-mode *)) {
+    display: none !important;
+}
+
+/* "Estou pagando" segue o texto do painel Atribuicao */
+#amgClaim { padding-left: 10px; font-size: 12.5px; }
+#amgClaim button:where(:not(.dark-mode, .dark-mode *)) { color: var(--amg-navy-mid); }

@@ -358,7 +358,6 @@
         doc.defaultView.addEventListener('pagehide', () => { observer.disconnect(); headerObserver.disconnect(); clearTimeout(timer); }, { once: true });
         render();
     }
-    // Number and title of the process, always in view while the tree scrolls.
     const processNumber = /\d+\.\d+\/\d{4}-\d{2}/;
     async function writeClipboard(doc, text) {
         try { await doc.defaultView.navigator.clipboard.writeText(text); return true; }
@@ -370,42 +369,44 @@
             return copied;
         }
     }
-    function copyButton(doc, label, id) {
-        const button = element(doc, 'button', null, { type: 'button', id });
-        const caption = element(doc, 'span', label, { class: 'amg-copy-label' });
-        const value = element(doc, 'span', '', { class: 'amg-copy-value' });
-        const status = element(doc, 'span', '', { class: 'amg-copy-status', role: 'status' });
-        button.append(caption, value, status);
+    // Two small icons beside the process number, next to the favourite star.
+    function copyIcon(doc, id, icon, label) {
+        const button = element(doc, 'button', null, { id, type: 'button', class: 'amg-copy-icon' });
+        const glyph = element(doc, 'i', null, { class: icon, 'aria-hidden': 'true' });
+        button.append(glyph);
         let timer;
         button.addEventListener('click', async () => {
-            const copied = await writeClipboard(doc, value.textContent);
-            status.textContent = copied ? 'Copiado' : 'N\u00e3o copiou';
-            clearTimeout(timer); timer = setTimeout(() => { status.textContent = ''; }, 2000);
+            const copied = await writeClipboard(doc, button.dataset.value);
+            glyph.className = copied ? 'fas fa-check' : 'fas fa-times';
+            button.setAttribute('aria-label', copied ? label + ': copiado' : label + ': n\u00e3o copiou');
+            clearTimeout(timer);
+            timer = setTimeout(() => { glyph.className = icon; button.setAttribute('aria-label', label); }, 1500);
         });
+        button.setAttribute('aria-label', label);
         return button;
     }
     function setCopyValue(doc, id, text) {
         const button = doc.getElementById(id);
         if (!button) return;
-        button.querySelector('.amg-copy-value').textContent = text;
-        button.title = text ? 'Clique para copiar: ' + text : '';
+        button.dataset.value = text;
+        button.title = button.getAttribute('aria-label') + ': ' + text;
         button.hidden = !text;
     }
-    function initCopyBar(doc = document) {
-        if (doc.getElementById('amgCopyBar')) return;
-        const header = doc.getElementById('topmenu') || doc.querySelector('#divArvore, #container');
-        if (!header) return;
-        const number = header.textContent.match(processNumber);
-        if (!number) return;
-        const bar = element(doc, 'div', null, { id: 'amgCopyBar', role: 'group', 'aria-label': 'Copiar dados do processo' });
-        bar.append(copyButton(doc, 'N\u00famero', 'amgCopyNumber'), copyButton(doc, 'T\u00edtulo', 'amgCopyTitle'));
-        header.before(bar);
+    function initCopyIcons(doc = document) {
+        const header = doc.getElementById('topmenu');
+        const number = header && header.textContent.match(processNumber);
+        if (!number || doc.getElementById('amgCopyNumber')) return;
+        const place = doc.getElementById('amgTreeSearchToggle') || header.lastElementChild;
+        place.after(
+            copyIcon(doc, 'amgCopyNumber', 'far fa-copyright', 'Copiar n\u00famero do processo'),
+            copyIcon(doc, 'amgCopyTitle', 'far fa-comment-dots', 'Copiar especifica\u00e7\u00e3o')
+        );
         setCopyValue(doc, 'amgCopyNumber', number[0]);
         setCopyValue(doc, 'amgCopyTitle', '');
     }
     // The title arrives later, with the process data. The urgency mark is not part of it.
     function setProcessTitle(doc, description) {
-        initCopyBar(doc);
+        initCopyIcons(doc);
         setCopyValue(doc, 'amgCopyTitle', String(description || '').replace(/\(urgente\)/ig, '').replace(/\s+/g, ' ').trim());
     }
     // "Estou pagando": assigns the process to the current user with the SEI's own form,
@@ -438,25 +439,25 @@
         await request(action.href, { method: 'POST', body: data });
     }
     function initClaim(doc, { url, userPrefix, readOnOpen = true }) {
-        const bar = doc.getElementById('amgCopyBar');
+        // Lives in the existing "Atribuicao" panel of the tree.
+        const panel = doc.querySelector('.panelDadosArvore[data-type="responsaveis"] .infoDadosArvore');
         const link = url && safeURL(url, doc.location.href);
-        if (!bar || !link || doc.getElementById('amgClaim')) return;
+        if (!panel || !link || doc.getElementById('amgClaim')) return;
         const row = element(doc, 'div', null, { id: 'amgClaim' });
-        const label = element(doc, 'span', 'Com', { class: 'amg-copy-label' });
         const text = element(doc, 'span', '', { class: 'amg-claim-text', role: 'status' });
         const claim = element(doc, 'button', 'Estou pagando', { type: 'button', title: 'Coloca o seu nome neste processo' });
         const cancel = element(doc, 'button', 'Cancelar', { type: 'button' });
-        row.append(label, text, claim, cancel); bar.append(row);
+        row.append(text, claim, cancel); panel.append(row);
         let askedAbout = null; // person whose name the user was warned about
         let busy = false;
         function show(message, { button = 'Estou pagando', asking = false } = {}) {
             text.textContent = message; claim.textContent = button; claim.hidden = !button;
-            cancel.hidden = !asking; label.hidden = asking;
+            cancel.hidden = !asking; text.hidden = !message;
         }
         function showOwner({ owner, me }) {
             askedAbout = null;
-            if (owner && me && owner.id === me.id) show('voc\u00ea', { button: '' });
-            else show(owner ? owner.name : 'ningu\u00e9m');
+            if (owner && me && owner.id === me.id) show('Com voc\u00ea', { button: '' });
+            else show(owner ? 'Com ' + owner.name : '');
         }
         async function run(work) {
             if (busy) return;
@@ -465,7 +466,6 @@
             catch (error) {
                 diagnostic('CLAIM'); askedAbout = null;
                 show(error.name === 'AbortError' ? 'O SEI demorou a responder.' : error.message, { button: 'Tentar de novo' });
-                label.hidden = true;
             } finally { busy = false; claim.disabled = cancel.disabled = false; }
         }
         claim.addEventListener('click', () => run(async () => {
@@ -485,7 +485,7 @@
         const refresh = () => run(async () => showOwner(await readAssignment(link.href, userPrefix)));
         cancel.addEventListener('click', refresh);
         show('\u2026');
-        if (readOnOpen) refresh(); else { show(''); label.hidden = true; }
+        if (readOnOpen) refresh(); else show('');
     }
-    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyBar, setProcessTitle, initClaim, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
+    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyIcons, setProcessTitle, initClaim, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
 })();
