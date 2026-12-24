@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEI Amargosa: extensão gratuita para o SEI</title>
+  <meta name="description" content="Ações em lote, ferramentas de PDF, quadro de processos e recursos para o editor do SEI. Extensão gratuita e de código aberto para o Chrome.">
+  <link rel="canonical" href="https://tarcinwth.github.io/sei-amargosa/">
+  <meta property="og:title" content="SEI Amargosa: extensão gratuita para o SEI">
+  <meta property="og:description" content="Ações em lote, ferramentas de PDF, quadro de processos e recursos para o editor do SEI. Extensão gratuita e de código aberto para o Chrome.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="https://tarcinwth.github.io/sei-amargosa/img/divulgacao.png">
+  <link rel="icon" type="image/png" href="img/icone-32.png">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topo">
+    <div class="largura">
+      <a class="marca" href="index.html"><img src="img/icone-128.png" alt="" width="32" height="32">SEI Amargosa</a>
+      <button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav class="menu" id="menu" aria-label="Principal">
+        <a href="#funcoes">Funções</a>
+        <a href="#instalar">Instalar</a>
+        <a href="novidades.html">Novidades</a>
+        <a href="ajuda.html">Ajuda</a>
+        <a href="privacidade.html">Privacidade</a>
+      </nav>
+      <a class="botao" data-instalar href="#instalar">Instalar grátis</a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="abertura">
+      <div class="largura">
+        <div>
+          <h1>O trabalho repetido do SEI, feito de uma vez</h1>
+          <p>O SEI Amargosa é uma extensão para o Chrome que assina, baixa, cria e organiza vários documentos de uma vez, dentro das telas que você já usa.</p>
+          <div class="acoes">
+            <a class="botao" data-instalar href="#instalar">Instalar grátis</a>
+            <a href="#funcoes">Ver todas as funções</a>
+          </div>
+          <small>Para o SEI Bahia, no Chrome do computador.</small>
+        </div>
+        <figure><img src="img/lote.webp" width="1960" height="1592" alt="Janela Ações em Lote com quatro documentos marcados e os botões para dar ciência, assinar, baixar e incluir em bloco de assinatura."></figure>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="largura par">
+        <figure><img src="img/bloco.webp" width="1960" height="646" alt="Etapa de incluir em bloco de assinatura, com a opção de disponibilizar o bloco no fim." loading="lazy"></figure>
+        <div>
+          <h2>Do documento ao bloco de assinatura</h2>
+          <p>Marque os documentos, escolha o bloco e veja a prévia do que vai mudar. Nada é executado antes de você confirmar.</p>
+          <ul class="lista">
+            <li>O bloco pode ser disponibilizado no final.</li>
+            <li>Várias ações podem entrar na mesma fila.</li>
+            <li>Se um documento ficar de fora, a prévia mostra o motivo.</li>
+          </ul>
+          <a href="ajuda.html#acoes-em-lote">Como usar as ações em lote</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao clara">
+      <div class="largura par troca">
+        <figure class="tela"><img src="img/tarjar.webp" width="2400" height="1720" alt="Ferramenta Tarjar PDF com CPF, telefones e e-mail de um requerimento fictício cobertos por tarjas pretas." loading="lazy"></figure>
+        <div>
+          <h2>PDF com dado pessoal não sai do seu computador</h2>
+          <p>Tarje CPF, telefone e e-mail, junte arquivos, comprima ou reconheça o texto de uma digitalização. As ferramentas rodam no seu navegador, sem enviar o arquivo a outro site.</p>
+          <p>Dá para trazer os PDFs direto do processo aberto.</p>
+          <a href="ajuda.html#pdf">Como usar as ferramentas de PDF</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="largura par">
+        <figure class="tela"><img src="img/quadro.webp" width="2396" height="1240" alt="Processos fictícios em quatro colunas: Sem Grupo, Pagamentos 2026, Aguardando assinatura e Enviado para auditoria." loading="lazy"></figure>
+        <div>
+          <h2>A caixa da unidade em um quadro</h2>
+          <p>Troque a tabela por colunas e veja o que está em cada etapa. As colunas seguem os marcadores que a sua unidade já usa, ou o tipo, o responsável e o prazo.</p>
+          <a href="ajuda.html#quadro">Como abrir o quadro</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao clara">
+      <div class="largura par troca">
+        <figure class="tela"><img src="img/opcoes.webp" width="2400" height="1600" alt="Tela de configurações do SEI Amargosa, com uma chave para ligar ou desligar cada função." loading="lazy"></figure>
+        <div>
+          <h2>Fica ligado só o que você usa</h2>
+          <p>A tela de configurações tem busca e uma chave para cada recurso principal. Você pode salvar uma cópia das escolhas e usar em outro computador.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="funcoes">
+      <div class="largura">
+        <h2>Todas as funções</h2>
+        <div class="busca" hidden>
+          <label for="busca-funcao">Procurar</label>
+          <input id="busca-funcao" type="search" autocomplete="off" placeholder="Ex.: assinatura">
+          <output id="total-funcoes" for="busca-funcao"></output>
+        </div>
+        <section class="grupo">
+          <h3>Lista de processos</h3>
+          <dl>
+            <div><dt>Quadro de processos</dt><dd>Mostra a lista em colunas, por marcador, tipo, responsável ou prazo.</dd></div>
+            <div><dt>Agrupar a lista</dt><dd>Separa os processos por marcador, tipo, responsável ou ponto de controle.</dd></div>
+            <div><dt>Controle de prazos</dt><dd>Uma coluna com a data de cada processo.</dd></div>
+            <div><dt>Processos favoritos</dt><dd>Marque com uma estrela e acompanhe em um painel próprio.</dd></div>
+            <div><dt>Enviar documentos em vários processos</dt><dd>Um arquivo para todos os processos marcados, com o nível de acesso de cada um.</dd></div>
+            <div><dt>Especificação na lista</dt><dd>O texto da especificação aparece sem abrir o processo.</dd></div>
+            <div><dt>Nome dos responsáveis</dt><dd>O nome da pessoa no lugar do usuário de login.</dd></div>
+            <div><dt>Ordenar pelo título da coluna</dt><dd>Clique no cabeçalho para ordenar a tabela.</dd></div>
+            <div><dt>Marcar como não visualizado</dt><dd>Deixa um processo já aberto como não visto.</dd></div>
+            <div><dt>Cores próprias nos marcadores</dt><dd>Escolha a cor de cada marcador.</dd></div>
+            <div><dt>Tudo em uma página só</dt><dd>Remove a divisão em páginas da lista.</dd></div>
+            <div><dt>Contador na aba</dt><dd>O ícone da aba mostra quantos processos ainda não foram recebidos.</dd></div>
+            <div><dt>Reabertura programada</dt><dd>Agende a data em que o processo deve ser reaberto na unidade.</dd></div>
+          </dl>
+        </section>
+        <section class="grupo">
+          <h3>Árvore do processo</h3>
+          <dl>
+            <div><dt>Painel de informações</dt><dd>Tipo, nível de acesso, interessados, atribuição e marcadores ao lado dos documentos.</dd></div>
+            <div><dt>Busca na árvore</dt><dd>Encontre um documento por nome, número ou tipo.</dd></div>
+            <div><dt>Filtro por unidade</dt><dd>Mostra só os documentos feitos por uma unidade.</dd></div>
+            <div><dt>Quem deu ciência</dt><dd>Passe o mouse no ícone e veja nome, unidade e data.</dd></div>
+            <div><dt>Copiar número e nome</dt><dd>Copia o número, o nome ou o link do processo e dos documentos.</dd></div>
+            <div><dt>Numerar os documentos</dt><dd>Coloca 1, 2, 3 na frente de cada documento.</dd></div>
+            <div><dt>Menu rápido nos documentos</dt><dd>As ações do documento direto na árvore.</dd></div>
+            <div><dt>Aviso de documento sem assinatura</dt><dd>Alerta antes de enviar o processo.</dd></div>
+            <div><dt>Enviar vários arquivos</dt><dd>Arraste os arquivos para a árvore, escolha a ordem e confirme.</dd></div>
+            <div><dt>Abrir arquivos ZIP</dt><dd>Veja o que há dentro e baixe só o que precisa.</dd></div>
+          </dl>
+        </section>
+        <section class="grupo">
+          <h3>Trabalho em lote</h3>
+          <dl>
+            <div><dt>Ações em lote</dt><dd>Assinar, dar ciência, baixar, mudar o nível de acesso ou excluir vários documentos.</dd></div>
+            <div><dt>Bloco de assinatura</dt><dd>Inclui vários documentos no bloco e já o disponibiliza, se você quiser.</dd></div>
+            <div><dt>Trocar o tipo de documentos</dt><dd>Corrige de uma vez o tipo de vários documentos externos.</dd></div>
+            <div><dt>Documentos em lote</dt><dd>Cria documentos a partir de um modelo e de uma planilha.</dd></div>
+            <div><dt>Duplicação em lote</dt><dd>Faz várias cópias de um processo e mostra o link de cada uma.</dd></div>
+            <div><dt>Comparar documentos</dt><dd>Destaca as diferenças entre dois documentos do processo.</dd></div>
+          </dl>
+        </section>
+        <section class="grupo">
+          <h3>Ferramentas de PDF</h3>
+          <dl>
+            <div><dt>Tarjar</dt><dd>Cobre CPF, e-mail, telefone e outros dados. O texto deixa de existir no arquivo.</dd></div>
+            <div><dt>Juntar e dividir</dt><dd>Une vários PDFs ou separa um deles em partes.</dd></div>
+            <div><dt>Comprimir</dt><dd>Reduz o tamanho para caber no limite do SEI.</dd></div>
+            <div><dt>Organizar páginas</dt><dd>Reordena, gira e remove páginas.</dd></div>
+            <div><dt>Imagem para PDF</dt><dd>Transforma fotos e digitalizações em um PDF.</dd></div>
+            <div><dt>Numerar páginas</dt><dd>Coloca o número de página ou de folha.</dd></div>
+            <div><dt>Reconhecer texto (OCR)</dt><dd>Torna pesquisável um PDF digitalizado.</dd></div>
+            <div><dt>Conferir PDF/A</dt><dd>Aponta o que impede o arquivo de ser aceito como PDF/A.</dd></div>
+          </dl>
+        </section>
+        <section class="grupo">
+          <h3>Editor de documentos</h3>
+          <dl>
+            <div><dt>Menu com # e @</dt><dd>Digite o símbolo e escolha o que inserir.</dd></div>
+            <div><dt>Dados do processo</dt><dd>Insere número, interessados e outros dados no texto.</dd></div>
+            <div><dt>Citar documentos do SEI</dt><dd>Escreve a referência no formato da sua unidade.</dd></div>
+            <div><dt>Link de legislação</dt><dd>Procura a norma e coloca o endereço no texto.</dd></div>
+            <div><dt>Enumerar normas</dt><dd>Numera artigos, parágrafos, incisos e alíneas.</dd></div>
+            <div><dt>Sumário, notas e referências</dt><dd>Monta o sumário, as notas de rodapé e as referências internas.</dd></div>
+            <div><dt>Tabelas</dt><dd>Tabela rápida e estilos prontos.</dd></div>
+            <div><dt>Imagens</dt><dd>Envia, recorta e reduz imagens dentro do documento.</dd></div>
+            <div><dt>Código QR, equações e quebras de página</dt><dd>Insere o que falta no editor do SEI.</dd></div>
+            <div><dt>Conteúdo externo</dt><dd>Traz texto do Word, de HTML ou do Google Docs.</dd></div>
+            <div><dt>Revisão de texto</dt><dd>Marca o que foi alterado para outra pessoa revisar.</dd></div>
+            <div><dt>Ditado</dt><dd>Você fala e o editor escreve.</dd></div>
+            <div><dt>Marcas de sigilo</dt><dd>Esconde trechos sigilosos e gera a certidão.</dd></div>
+            <div><dt>Marca de minuta</dt><dd>Coloca a marca d’água de minuta ou modelo.</dd></div>
+            <div><dt>Copiar formatação</dt><dd>Leva o estilo de um trecho para outro.</dd></div>
+            <div><dt>Atalhos de teclado</dt><dd>Aplica os estilos sem usar o mouse.</dd></div>
+            <div><dt>Salvamento automático</dt><dd>Salva o documento no intervalo que você definir.</dd></div>
+            <div><dt>Inteligência artificial</dt><dd>Opcional, com a sua própria chave do ChatGPT ou do Gemini.</dd></div>
+          </dl>
+        </section>
+        <section class="grupo">
+          <h3>Menu e aparência</h3>
+          <dl>
+            <div><dt>Tema escuro</dt><dd>Muda as cores do SEI para leitura noturna.</dd></div>
+            <div><dt>Histórico de processos</dt><dd>Lista no menu os processos que você abriu.</dd></div>
+            <div><dt>Ordem do menu</dt><dd>Arraste os itens para a ordem que preferir.</dd></div>
+            <div><dt>Seleção com busca</dt><dd>Digite para achar um item em listas longas.</dd></div>
+            <div><dt>Troca rápida de unidade</dt><dd>Uma lista de unidades na barra de cima.</dd></div>
+            <div><dt>Pesquisa contínua</dt><dd>Os resultados seguem carregando conforme você desce.</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section class="secao clara" id="instalar">
+      <div class="largura">
+        <h2>Como instalar</h2>
+        <div class="colunas" style="margin-top:28px">
+          <div data-com-loja hidden>
+            <h3>Pela Chrome Web Store</h3>
+            <ol class="passos">
+              <li><a data-instalar href="#instalar">Adicionar ao Chrome</a> e confirme em <strong>Adicionar extensão</strong>.</li>
+              <li>Abra o SEI e entre normalmente. Se ele já estava aberto, recarregue a página.</li>
+            </ol>
+            <p>As próximas versões chegam sozinhas.</p>
+          </div>
+          <div data-sem-loja>
+            <h3>Enquanto a versão da loja não sai</h3>
+            <ol class="passos">
+            <li><a href="https://github.com/tarcinwth/sei-amargosa/archive/refs/heads/master.zip">Baixe o arquivo ZIP</a> e extraia em uma pasta que não será apagada.</li>
+            <li>No Chrome, abra <code>chrome://extensions</code> e ligue o <strong>Modo do desenvolvedor</strong>.</li>
+            <li>Clique em <strong>Carregar sem compactação</strong> e escolha a pasta <code>dist</code>, dentro da pasta extraída.</li>
+            <li>Abra o SEI e entre normalmente. Se ele já estava aberto, recarregue a página.</li>
+          </ol>
+          </div>
+          <div>
+            <h3>Antes de começar</h3>
+            <ul class="lista">
+              <li>Use o Chrome no computador. No celular, o Chrome não aceita extensões.</li>
+              <li>Se você usa o SEI Pro, desligue-o. As duas extensões mexem nas mesmas telas.</li>
+              <li>Em computador de trabalho, a equipe de informática pode precisar liberar a instalação.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="largura">
+        <h2>O que acontece com os seus dados</h2>
+        <p style="margin-top:18px">A extensão usa a sua própria sessão do SEI, com as permissões que você já tem. Quem mantém a extensão não recebe processos, documentos nem senhas, e não há contagem de uso.</p>
+        <p>Alguns recursos opcionais usam outros serviços, como a inteligência artificial e a busca de legislação. A política diz quais são e o que cada um recebe.</p>
+        <a href="privacidade.html">Ler a política de privacidade</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="largura">
+      <div>
+        <p><strong>SEI Amargosa</strong> é uma extensão gratuita e de código aberto, mantida por Tarcio Rodrigues (SUFIN/SEAFI), em Amargosa, Bahia. É baseada no <a href="https://seipro.app">SEI Pro</a>, com a mesma licença, a AGPL-3.0.</p>
+        <p>Não é um produto oficial do SEI, do Governo da Bahia nem da equipe do SEI Pro.</p>
+      </div>
+      <ul>
+        <li><a href="ajuda.html">Ajuda</a></li>
+        <li><a href="novidades.html">Novidades</a></li>
+        <li><a href="privacidade.html">Privacidade</a></li>
+        <li><a href="https://github.com/tarcinwth/sei-amargosa">Código-fonte</a></li>
+        <li><a href="https://github.com/tarcinwth/sei-amargosa/issues">Avisar um problema</a></li>
+        <li><a href="https://github.com/tarcinwth/sei-amargosa/blob/master/LICENSE.txt">Licença</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

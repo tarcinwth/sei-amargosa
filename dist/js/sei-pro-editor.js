@@ -6071,14 +6071,6 @@ function openDialogProcessoPublicoPro(this_) {
             }]
         });
 }
-async function resolveCapchaProcessoPublico() {
-    if (typeof perfilGemini !== 'undefined' && perfilGemini.KEY_USER && !$('.trListDocPublico').is(':visible') && !delayCrash) {
-        const base64ImgCaptcha = await getImageBase64FromImgElement($('#searchPub_captcha img')[0]);
-        const captchaResolve = await resolveCaptchaAI("Quais os caracteres da imagem? Responsa apenas com os caracteres, sem espaço entre eles", base64ImgCaptcha);
-        $('#captchaPub').val(captchaResolve);
-        if ($('#processoPub').val() != '') loadListaProcessoPublicoPro();
-    }
-}
 function getDadosIframeProcessoPublicoPro() {
     if ( $('#frmCheckerProcessoPublicoPro').length == 0 ) { getCheckerProcessoPublicoPro(); }
     var url = window.location.origin+'/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=0';
@@ -6095,7 +6087,6 @@ function checkDadosIframeProcessoPublicoPro(TimeOut = 9000) {
         $('#searchPub_captcha').html(htmlCaptcha);
         $('#searchPub_load').hide();
         $('#captchaPub').val('').focus(); 
-        resolveCapchaProcessoPublico();
     } else {
         setTimeout(function () { 
             checkDadosIframeProcessoPublicoPro(TimeOut - 100);

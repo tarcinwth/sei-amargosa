@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidade do SEI Amargosa</title>
+  <meta name="description" content="Quais dados a extensão SEI Amargosa usa, onde ficam guardados e quando são enviados a outros serviços.">
+  <link rel="canonical" href="https://tarcinwth.github.io/sei-amargosa/privacidade.html">
+  <meta property="og:title" content="Política de privacidade do SEI Amargosa">
+  <meta property="og:description" content="Quais dados a extensão SEI Amargosa usa, onde ficam guardados e quando são enviados a outros serviços.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="https://tarcinwth.github.io/sei-amargosa/img/divulgacao.png">
+  <link rel="icon" type="image/png" href="img/icone-32.png">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topo">
+    <div class="largura">
+      <a class="marca" href="index.html"><img src="img/icone-128.png" alt="" width="32" height="32">SEI Amargosa</a>
+      <button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav class="menu" id="menu" aria-label="Principal">
+        <a href="index.html#funcoes">Funções</a>
+        <a href="index.html#instalar">Instalar</a>
+        <a href="novidades.html">Novidades</a>
+        <a href="ajuda.html">Ajuda</a>
+        <a href="privacidade.html" aria-current="page">Privacidade</a>
+      </nav>
+      <a class="botao" data-instalar href="index.html#instalar">Instalar grátis</a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <div class="largura texto">
+      <div class="miolo">
+        <h1>Política de privacidade</h1>
+        <p class="data">Vale a partir de 24 de dezembro de 2026, para a versão 1.9.0 e as seguintes.</p>
+        <p>O SEI Amargosa não tem servidor próprio. Quem mantém a extensão não recebe seus processos, documentos, senhas ou configurações, e não mede o seu uso.</p>
+
+        <h2>O que a extensão usa</h2>
+        <p>Para mostrar as funções nas telas do SEI, a extensão lê a página que está aberta: números e dados de processos, documentos, nomes de usuários e unidades. Quando você pede uma ação, como assinar ou enviar um arquivo, ela faz o pedido ao próprio SEI, com a sua sessão e as suas permissões.</p>
+        <p>As senhas digitadas no login e na assinatura vão só para o SEI. A extensão não guarda nenhuma. Com a opção “Senha salva no navegador” ligada, quem guarda e preenche a senha é o Chrome.</p>
+
+        <h2>O que fica guardado</h2>
+        <ul class="lista">
+          <li><strong>Configurações</strong>, no armazenamento do Chrome. Se a sincronização estiver ligada na sua conta Google, o Chrome leva essas configurações aos seus outros computadores. Isso inclui as chaves de inteligência artificial que você cadastrar.</li>
+          <li><strong>Favoritos, prazos, histórico de processos e preferências de tela</strong>, no próprio navegador. Outra pessoa que use o mesmo perfil do Chrome pode ver esses dados.</li>
+        </ul>
+        <p>Os arquivos abertos nas ferramentas de PDF são processados no navegador e não ficam guardados pela extensão.</p>
+
+        <h2>Quando algo vai para outro serviço</h2>
+        <p>Isso só acontece quando você usa um dos recursos abaixo. Cada serviço também recebe o seu endereço de internet (IP), como em qualquer acesso, e segue a própria política.</p>
+        <div class="tabela">
+          <table>
+            <thead><tr><th>Recurso</th><th>Serviço</th><th>O que é enviado</th></tr></thead>
+            <tbody>
+              <tr><td>Inteligência artificial no editor</td><td>OpenAI (ChatGPT) ou Google (Gemini)</td><td>A pergunta, o texto que você escolher e a sua chave. Só funciona se você cadastrar uma chave, e pede o seu consentimento antes do primeiro uso. Não abre em processo sigiloso.</td></tr>
+              <tr><td>Link de legislação e enumerar normas</td><td>seipro.app, do projeto original</td><td>O nome ou o número da norma e os termos da busca.</td></tr>
+              <tr><td>Ditado</td><td>Google, pelo reconhecimento de voz do Chrome</td><td>O áudio do microfone, enquanto o ditado está ligado.</td></tr>
+              <tr><td>Link curto</td><td>TinyURL</td><td>O endereço que você quer encurtar.</td></tr>
+              <tr><td>Equações</td><td>CodeCogs</td><td>A fórmula digitada.</td></tr>
+              <tr><td>Inserir do Google Docs ou Planilhas</td><td>Google</td><td>O endereço do documento.</td></tr>
+              <tr><td>Mapa dos favoritos</td><td>OpenStreetMap</td><td>O endereço procurado e a área do mapa. A sua localização só é usada se você permitir no navegador.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Antes de usar um desses recursos, confira se as regras do seu órgão permitem e evite incluir dados pessoais ou sigilosos.</p>
+
+        <h2>Como os dados são usados</h2>
+        <p>Só para fazer a função que você pediu. Os dados não são vendidos, não servem para publicidade nem para avaliar crédito, e não são lidos por quem mantém a extensão.</p>
+        <p>O uso de informações recebidas das APIs do Google segue a <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Política de Dados do Usuário da Chrome Web Store</a>, inclusive os requisitos de Uso Limitado.</p>
+
+        <h2>Permissões no Chrome</h2>
+        <ul class="lista">
+          <li><strong>Armazenamento:</strong> para guardar as configurações.</li>
+          <li><strong>Acesso às páginas do SEI:</strong> para acrescentar as funções às telas.</li>
+        </ul>
+
+        <h2>Como apagar</h2>
+        <p>Remova a extensão em <code>chrome://extensions</code> para apagar as configurações. Os favoritos, prazos e histórico ficam nos dados do site do SEI. Para apagá-los, clique no ícone ao lado do endereço do SEI, abra as configurações do site e limpe os dados.</p>
+
+        <h2>Mudanças e dúvidas</h2>
+        <p>Se esta política mudar, a nova versão sai nesta página, com a data. Mudança no uso de dados também é avisada em <a href="novidades.html">Novidades</a>.</p>
+        <p>Dúvidas podem ser enviadas pela <a href="https://github.com/tarcinwth/sei-amargosa/issues">página do projeto no GitHub</a>. Ela é pública, então não inclua dados pessoais.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="largura">
+      <div>
+        <p><strong>SEI Amargosa</strong> é uma extensão gratuita e de código aberto, mantida por Tarcio Rodrigues (SUFIN/SEAFI), em Amargosa, Bahia. É baseada no <a href="https://seipro.app">SEI Pro</a>, com a mesma licença, a AGPL-3.0.</p>
+        <p>Não é um produto oficial do SEI, do Governo da Bahia nem da equipe do SEI Pro.</p>
+      </div>
+      <ul>
+        <li><a href="ajuda.html">Ajuda</a></li>
+        <li><a href="novidades.html">Novidades</a></li>
+        <li><a href="privacidade.html">Privacidade</a></li>
+        <li><a href="https://github.com/tarcinwth/sei-amargosa">Código-fonte</a></li>
+        <li><a href="https://github.com/tarcinwth/sei-amargosa/issues">Avisar um problema</a></li>
+        <li><a href="https://github.com/tarcinwth/sei-amargosa/blob/master/LICENSE.txt">Licença</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
