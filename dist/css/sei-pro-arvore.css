@@ -606,7 +606,3 @@ span[class*="prazo"]:where(:not(.dark-mode, .dark-mode *)) {
 .amg-productivity-box[hidden]:where(:not(.dark-mode, .dark-mode *)) {
     display: none !important;
 }
-
-/* "Estou pagando" segue o texto do painel Atribuicao */
-#amgClaim { padding-left: 10px; font-size: 12.5px; }
-#amgClaim button:where(:not(.dark-mode, .dark-mode *)) { color: var(--amg-navy-mid); }

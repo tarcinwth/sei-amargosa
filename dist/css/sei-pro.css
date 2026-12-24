@@ -4519,14 +4519,13 @@ div#dialogBoxDocLote p {
 .amg-copy-icon:hover, .amg-copy-icon .fa-check { color: var(--seipro-azul); }
 .amg-copy-icon:focus-visible { outline: 2px solid var(--seipro-azul); border-radius: 3px; }
 
-/* --- Arvore: "Estou pagando", dentro do painel Atribuicao --- */
-#amgClaim { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 4px 5px 0; }
-#amgClaim button { all: unset; cursor: pointer; color: var(--seipro-azul); font-weight: 600; }
-#amgClaim select { flex: 1 1 100%; min-width: 0; max-width: 100%; font: inherit; }
-#amgClaim [hidden] { display: none; }
-#amgClaim button:hover { text-decoration: underline; }
-#amgClaim button:focus-visible { outline: 2px solid var(--seipro-azul); outline-offset: 2px; }
-#amgClaim button:disabled { opacity: .55; cursor: default; }
+/* --- Janela de configuracoes, aberta pela barra do SEI --- */
+#amgSettingsOpen { all: unset; float: right; margin-right: 12px; font-size: 16pt; line-height: 1; cursor: pointer; }
+#amgSettingsOpen:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
+#amgSettings { width: min(1120px, 94vw); height: min(820px, 92vh); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden; background: #fff; border: 0; border-radius: 8px; box-shadow: 0 12px 48px rgba(0, 0, 0, .35); }
+#amgSettings::backdrop { background: rgba(0, 0, 0, .5); }
+#amgSettings iframe { display: block; width: 100%; height: 100%; border: 0; }
+#amgSettings p { padding: 24px; font-size: 14px; color: #212529; }
 
 /* --- Busca de documentos e duplicacao em lote --- */
 .amg-productivity-box {

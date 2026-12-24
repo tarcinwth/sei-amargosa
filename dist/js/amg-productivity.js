@@ -47,19 +47,18 @@
             const charset = /charset\s*=\s*["']?([^"',;\s]+)/i.exec(contentType);
             const bytes = await response.arrayBuffer();
             let html;
-            let encoding = charset ? charset[1].toLowerCase() : 'utf-8';
             try {
                 html = new TextDecoder(charset ? charset[1] : 'utf-8', { fatal: !charset }).decode(bytes);
             } catch (_) {
                 // Invalid/absent charset must not discard a successful creation response.
                 try { html = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
-                catch (_) { html = new TextDecoder('windows-1252').decode(bytes); encoding = 'windows-1252'; }
+                catch (_) { html = new TextDecoder('windows-1252').decode(bytes); }
             }
             const doc = parse(html);
             if (/login\.php/.test(response.url) || doc.querySelector('input[type="password"], #frmLogin')) {
                 throw new Error('Sess\u00e3o expirada ou autentica\u00e7\u00e3o solicitada. Entre novamente no SEI.');
             }
-            return { doc, html, url: response.url || url, encoding };
+            return { doc, html, url: response.url || url };
         } finally { clearTimeout(timer); }
     }
     // Parse navigation as data. Never append the server HTML or execute its scripts.
@@ -410,188 +409,5 @@
         initCopyIcons(doc);
         setCopyValue(doc, 'amgCopyTitle', String(description || '').replace(/\(urgente\)/ig, '').replace(/\s+/g, ' ').trim());
     }
-    // "Estou pagando": assigns the process to the current user with the SEI's own form,
-    // so the name shows in the process list for the whole unit.
-    // Who is logged in, among the people of the unit. Installations differ in where the login shows:
-    // "SEI_<orgao>_<login>" in the cookie prefix, "Name (login/ORGAO)" or "Name - login/ORGAO" in the top bar.
-    // Never guesses: with no exact match, or with a tie, the user is asked.
-    function findMe(people, { prefixes = [], users = [] }) {
-        const fits = (person, login) => prefixes.some(prefix => prefix.toLowerCase().endsWith('_' + login))
-            || users.some(user => {
-                const text = user.toLowerCase();
-                for (let at = text.indexOf(login); at >= 0; at = text.indexOf(login, at + 1)) {
-                    if (/^$|[\s(]/.test(text.charAt(at - 1)) && /^(?:[\/)@]|\s*$)/.test(text.slice(at + login.length))) return true;
-                }
-                return false;
-            });
-        const byLogin = people.filter(person => person.login && fits(person, person.login.toLowerCase()))
-            .sort((a, b) => b.login.length - a.login.length);
-        if (byLogin.length) return byLogin[0];
-        const names = users.map(user => normalize(user.replace(/\s*(?:\(.*|-\s.*)$/, '')));
-        const byName = people.filter(person => names.includes(normalize(person.name)));
-        return byName.length === 1 ? byName[0] : null;
-    }
-    // The answer to "who are you?" is kept for that logged-in user only. When the page does not
-    // show who that is, it lasts until the tab closes, because the computer may be shared.
-    const chosenKey = 'amgClaimUser';
-    function chosenLogin({ users = [] }, login) {
-        try {
-            const store = users.length ? localStorage : sessionStorage;
-            const user = users.join('|');
-            if (login) store.setItem(chosenKey, JSON.stringify({ user, login }));
-            const saved = JSON.parse(store.getItem(chosenKey) || 'null');
-            return saved && saved.user === user ? saved.login : null;
-        } catch (_) { return login || null; }
-    }
-    async function readAssignment(url, identity) {
-        const page = await request(url);
-        const select = page.doc.querySelector('select#selAtribuicao, select[name="selAtribuicao"]');
-        const form = select && select.closest('form');
-        const action = form && safeURL(form.getAttribute('action') || page.url, page.url);
-        if (!action) throw new Error('O SEI n\u00e3o devolveu a tela de atribui\u00e7\u00e3o.');
-        const people = [...select.options].filter(option => /^\d+$/.test(option.value)).map(option => {
-            const [login, ...name] = option.textContent.trim().split(' - ');
-            return { id: option.value, login: login.trim(), name: name.join(' - ').trim() || login.trim() };
-        });
-        const chosen = chosenLogin(identity);
-        const me = findMe(people, identity) || people.find(person => person.login === chosen) || null;
-        const owner = people.find(person => person.id === select.value) || null;
-        return { form, select, action, encoding: page.encoding, people, me, owner };
-    }
-    // The SEI reads forms as ISO-8859-1. Sending UTF-8 would corrupt accents in existing notes.
-    const latinBytes = new Map([...new TextDecoder('windows-1252').decode(Uint8Array.from({ length: 256 }, (_, i) => i))].map((char, byte) => [char, byte]));
-    function encodeForm(data, encoding) {
-        if (/^utf-?8$/i.test(encoding)) return data.toString();
-        const encode = text => [...text].flatMap(char => latinBytes.has(char) ? [latinBytes.get(char)] : [...`&#${char.codePointAt(0)};`].map(c => c.charCodeAt(0)))
-            .map(byte => /[A-Za-z0-9*._-]/.test(String.fromCharCode(byte)) ? String.fromCharCode(byte) : '%' + byte.toString(16).toUpperCase().padStart(2, '0')).join('');
-        return [...data].map(([key, value]) => encode(key) + '=' + encode(value)).join('&');
-    }
-    async function submitForm({ form, action, encoding }, field, value) {
-        const data = new URLSearchParams();
-        for (const [key, current] of new FormData(form)) if (typeof current === 'string') data.append(key, current);
-        data.set(field, value);
-        const submit = form.querySelector('button[type="submit"][name], input[type="submit"][name]')
-            || form.ownerDocument.querySelector('button[type="submit"][name], input[type="submit"][name]');
-        if (submit) data.set(submit.name, submit.value);
-        await request(action.href, {
-            method: 'POST', body: encodeForm(data, encoding),
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-        });
-    }
-    // One line of the unit's note says who is paying and since when; the other lines are never touched.
-    // The year has two digits because the note panel treats dd/mm/yyyy as a deadline.
-    const payingLine = /^Pagando: (.+) \(([^()\s]+)\), (\d{2}\/\d{2}\/\d{2} \d{2}:\d{2})$/;
-    const noteLimit = 499;
-    async function readNote(url) {
-        const page = await request(url);
-        const area = page.doc.querySelector('textarea#txaDescricao');
-        const form = area && area.closest('form');
-        const action = form && safeURL(form.getAttribute('action') || page.url, page.url);
-        if (!action) throw new Error('O SEI n\u00e3o devolveu a tela de anota\u00e7\u00f5es.');
-        const lines = area.value.replace(/\r\n?/g, '\n').trim().split('\n');
-        const match = lines.map(line => payingLine.exec(line.trim())).find(Boolean);
-        return {
-            form, action, encoding: page.encoding, field: area.name || 'txaDescricao',
-            others: lines.filter(line => !payingLine.test(line.trim())).join('\n').trim(),
-            payer: match ? { name: match[1], login: match[2].toLowerCase(), since: match[3] } : null
-        };
-    }
-    async function writePayer(url, person) {
-        const note = await readNote(url);
-        const now = new Date();
-        const two = number => String(number).padStart(2, '0');
-        const line = person && `Pagando: ${person.name.replace(/[()\n]/g, ' ').trim()} (${person.login}), ${two(now.getDate())}/${two(now.getMonth() + 1)}/${two(now.getFullYear() % 100)} ${two(now.getHours())}:${two(now.getMinutes())}`;
-        const text = [line, note.others].filter(Boolean).join('\n');
-        if (person && text.length > noteLimit) throw new Error('A anota\u00e7\u00e3o do processo est\u00e1 cheia. O hor\u00e1rio n\u00e3o foi gravado.');
-        await submitForm(note, note.field, text.replace(/\n/g, '\r\n'));
-        const saved = await readNote(url);
-        const confirmed = person ? saved.payer && saved.payer.login === person.login.toLowerCase() : !saved.payer;
-        if (!confirmed || saved.others !== note.others) throw new Error('O SEI n\u00e3o confirmou a anota\u00e7\u00e3o. Confira o texto dela.');
-        return saved;
-    }
-    function initClaim(doc, { url, noteUrl, identity = () => ({}), readOnOpen = true, onNote = () => {} }) {
-        // Lives in the existing "Atribuicao" panel of the tree.
-        const panel = doc.querySelector('.panelDadosArvore[data-type="responsaveis"] .infoDadosArvore');
-        const link = url && safeURL(url, doc.location.href);
-        const noteLink = noteUrl && safeURL(noteUrl, doc.location.href);
-        if (!panel || !link || doc.getElementById('amgClaim')) return;
-        const row = element(doc, 'div', null, { id: 'amgClaim' });
-        const text = element(doc, 'span', '', { class: 'amg-claim-text', role: 'status' });
-        const claim = element(doc, 'button', 'Estou pagando', { type: 'button', title: 'Coloca o seu nome e o hor\u00e1rio neste processo' });
-        const finish = element(doc, 'button', 'Terminei', { type: 'button', title: 'Tira o aviso de pagamento. O processo continua no seu nome' });
-        const cancel = element(doc, 'button', 'Cancelar', { type: 'button' });
-        const who = element(doc, 'select', null, { 'aria-label': 'Quem \u00e9 voc\u00ea?' });
-        row.append(text, who, claim, finish, cancel); panel.append(row);
-        const buttons = [claim, finish, cancel];
-        let askedAbout = null; // person the user was warned about
-        let busy = false;
-        function show(message, { button = 'Estou pagando', asking = false, paying = false } = {}) {
-            text.textContent = message; text.hidden = !message;
-            claim.textContent = button; claim.hidden = !button;
-            finish.hidden = !paying; cancel.hidden = !asking; who.hidden = true;
-        }
-        async function read() {
-            const [assignment, note] = await Promise.all([readAssignment(link.href, identity()), noteLink ? readNote(noteLink.href) : null]);
-            const { me, owner } = assignment;
-            const payer = note && note.payer;
-            return { assignment, me, owner, payer, mine: Boolean(me && owner && owner.id === me.id), paying: Boolean(me && payer && payer.login === me.login.toLowerCase()) };
-        }
-        function showState({ owner, payer, mine, paying }) {
-            askedAbout = null;
-            if (payer && paying && mine) show('Pagando: voc\u00ea, desde ' + payer.since, { button: '', paying: true });
-            else if (payer) show('Pagando: ' + payer.name + ', desde ' + payer.since + (owner && normalize(owner.name) !== normalize(payer.name) ? '. No nome de ' + (mine ? 'voc\u00ea' : owner.name) : ''));
-            else if (mine) show('Com voc\u00ea', { button: noteLink ? 'Estou pagando' : '' });
-            else show(owner ? 'Com ' + owner.name : '');
-        }
-        async function run(work) {
-            if (busy) return;
-            busy = true; buttons.forEach(button => { button.disabled = true; });
-            try { await work(); }
-            catch (error) {
-                diagnostic('CLAIM'); askedAbout = null;
-                show(error.name === 'AbortError' ? 'O SEI demorou a responder.' : error.message, { button: 'Tentar de novo' });
-            } finally { busy = false; buttons.forEach(button => { button.disabled = false; }); }
-        }
-        const refresh = () => run(async () => showState(await read()));
-        claim.addEventListener('click', () => run(async () => {
-            if (!who.hidden) {
-                if (!who.value) return;
-                chosenLogin(identity(), who.value);
-            }
-            // Read again: someone may have taken it since the page was opened.
-            const current = await read();
-            const { me, owner, payer, mine, paying } = current;
-            if (!me) {
-                show('Quem \u00e9 voc\u00ea?', { button: 'Confirmar', asking: true });
-                who.replaceChildren(element(doc, 'option', 'Escolha seu usu\u00e1rio', { value: '' }),
-                    ...current.assignment.people.map(person => element(doc, 'option', person.login + ' - ' + person.name, { value: person.login })));
-                who.hidden = false;
-                return;
-            }
-            if (mine && (paying || !noteLink)) return showState(current);
-            const warning = payer && !paying ? { id: 'pagando:' + payer.login + payer.since, text: payer.name + ' est\u00e1 pagando desde ' + payer.since }
-                : owner && !mine ? { id: owner.id, text: 'Est\u00e1 com ' + owner.name } : null;
-            if (warning && askedAbout !== warning.id) {
-                askedAbout = warning.id;
-                return show(warning.text + '. Trocar para voc\u00ea?', { button: 'Trocar', asking: true });
-            }
-            if (!mine) {
-                await submitForm(current.assignment, current.assignment.select.name || 'selAtribuicao', me.id);
-                const saved = await readAssignment(link.href, identity());
-                if (!saved.owner || saved.owner.id !== me.id) throw new Error('O SEI n\u00e3o confirmou a troca. Confira a atribui\u00e7\u00e3o.');
-            }
-            if (noteLink) { await writePayer(noteLink.href, me); onNote(); }
-            showState(await read());
-        }));
-        finish.addEventListener('click', () => run(async () => {
-            const current = await read();
-            // Never remove the mark of a colleague who took over meanwhile.
-            if (current.paying) { await writePayer(noteLink.href, null); onNote(); }
-            showState(current.paying ? await read() : current);
-        }));
-        cancel.addEventListener('click', refresh);
-        show('\u2026', { button: '' });
-        if (readOnOpen) refresh(); else show('');
-    }
-    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyIcons, setProcessTitle, initClaim, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
+    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyIcons, setProcessTitle, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
 })();

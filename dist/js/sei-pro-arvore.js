@@ -2503,27 +2503,6 @@ function stylePanelArvore() {
             disableQuery = checkHostLimit() ? disableQuery : '';
 
         $('#frmArvore').append(htmlAtividades+htmlResponsaveis+disableQuery);
-        if (typeof AmgProductivity !== "undefined") {
-            var linkArvore = function(name) { return (arrayLinksArvore.find(function(link) { return link && link.name == name && link.url; }) || {}).url; };
-            AmgProductivity.initClaim(document, {
-                url: linkArvore('Atribuir Processo'),
-                noteUrl: linkArvore('Anota\u00E7\u00F5es'),
-                // Lido na hora do uso: a barra do SEI pode terminar de carregar depois da arvore.
-                identity: function() {
-                    var frames = [document, parent.document];
-                    try { frames.push(top.document); } catch (e) { /* SEI dentro de outro site */ }
-                    var pages = $(frames);
-                    var values = function(list) { return list.filter(function(value, i) { return value && list.indexOf(value) === i; }); };
-                    return {
-                        prefixes: values(pages.find('#hdnInfraPrefixoCookie').get().map(function(el) { return el.value.trim(); })),
-                        users: values(pages.find('#lnkUsuarioSistema').get().map(function(el) { return (el.title || el.textContent).trim(); }))
-                    };
-                },
-                readOnOpen: !(typeof checkHostLimit !== 'undefined' && checkHostLimit()),
-                // Atualiza o painel Anotacoes, sem descartar um texto que esteja sendo escrito.
-                onNote: function() { if ($('.stickDadosArvore').length && $('.stickNotePro').attr('contenteditable') != 'true') getDadosAnotacao(); }
-            });
-        }
         // Assinatura SEI PRO | Amargosa
         if ($('.amg-assinatura').length === 0) {
             var htmlAssinatura = '<div class="amg-assinatura">' +

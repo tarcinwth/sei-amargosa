@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="dist/icons/icon128.png" alt="SEI PRO Amargosa Logo" width="96" />
+<img src="dist/icons/sei-amargosa-128.png" alt="Logo do SEI Amargosa" width="96" />
 
-# SEI PRO · Amargosa
+# SEI Amargosa
 
 **Extensão Chrome para o Sistema Eletrônico de Informações — Prefeitura Municipal de Amargosa, BA**
 
@@ -35,7 +35,7 @@
 
 ## 🏛️ Sobre o Projeto
 
-O **SEI PRO | Amargosa** é uma extensão para o Google Chrome que aprimora a experiência de uso do **SEI — Sistema Eletrônico de Informações** no âmbito da Prefeitura Municipal de Amargosa, Bahia (`amargosa.seibahia.ba.gov.br`).
+O **SEI Amargosa** é uma extensão para o Google Chrome que aprimora a experiência de uso do **SEI — Sistema Eletrônico de Informações** no âmbito da Prefeitura Municipal de Amargosa, Bahia (`amargosa.seibahia.ba.gov.br`).
 
 Desenvolvida como um fork personalizado do [SEI Pro Lab](https://sei-pro.github.io/sei-pro), a extensão segue o **visual padrão do SEI**, corrige falhas de renderização, adiciona funcionalidades avançadas de upload em lote.
 
@@ -180,7 +180,7 @@ Navegue até [`https://amargosa.seibahia.ba.gov.br/sei/`](https://amargosa.seiba
 
 ---
 
-> 💡 **Dica:** Fixe a extensão na barra de ferramentas do Chrome clicando no ícone de quebra-cabeça 🧩 e fixando **SEI PRO | Amargosa** para acesso rápido às configurações.
+> 💡 **Dica:** Fixe a extensão na barra de ferramentas do Chrome clicando no ícone de quebra-cabeça 🧩 e fixando **SEI Amargosa** para acesso rápido às configurações.
 
 ---
 
@@ -214,7 +214,7 @@ sei-amargosa/
         ├── 🖼️ icon16.png
         ├── 🖼️ icon32.png
         ├── 🖼️ icon48.png
-        └── 🖼️ icon128.png
+        └── 🖼️ sei-amargosa-128.png
 ```
 
 ---
@@ -291,7 +291,7 @@ Veja o arquivo [LICENSE](LICENSE) para o texto completo.
 
 <div align="center">
 
-**SEI PRO | Amargosa** · v1.6.2
+**SEI Amargosa** · v1.6.2
 
 Desenvolvido com ❤️ para os servidores da Prefeitura Municipal de Amargosa · Bahia · Brasil
 
