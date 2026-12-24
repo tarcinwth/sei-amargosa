@@ -279,7 +279,10 @@ function getToolbarPro(click) {
             ? $('a[id*="anchor"][target="ifrVisualizacao"].infraArvoreNo')
             : $(`a[target="${ifrVisualizacao_}"]`).eq(0);
             
-        elemProc.toolbar({
+        // Nas atualizacoes seguintes so o conteudo do menu muda; recriar somava menus e cliques.
+        var toolbarProc = elemProc.data('toolbarObj');
+        if (toolbarProc) toolbarProc.populateContent();
+        else elemProc.toolbar({
             content: '#toolbar-options-proc',
             position: 'bottom',
             //event: 'click', hideOnClick: true,
@@ -296,11 +299,11 @@ function getToolbarPro(click) {
                 ? $('a[id*="anchorImg"][data-serialtip]').not(':first').not('[data-toolbarpro]').get()
                 : $('.clipboard').not(':first').not('[id*="PASTA"]').not('[onclick="copiarParaClipboard(this)"]').not('[data-toolbarpro]').get();
 
-                listToolbar.forEach(function (v, i) {
-                    setTimeout(function(){
-                        actionToolbarDocs($(v), click);
-                        $(v).attr('data-toolbarpro',true);
-                    }, 50*i);
+                // O menu de cada documento so e montado quando o mouse ou o teclado chega nele.
+                $(listToolbar).attr('data-toolbarpro',true).one('mouseenter.menuPro focusin.menuPro', function (e) {
+                    var _this = $(this).off('.menuPro');
+                    actionToolbarDocs(_this, click);
+                    if (!click && e.type == 'mouseenter') _this.toolbar('show');
                 });
         }
     }
@@ -543,13 +546,13 @@ function initChangeUrl() {
 }
 function addIconActionsArvore(param) {
     $(containerUpload).find('.action-'+param.mode).remove();
+    var newDocLink = jmespath.search(arrayLinksPage, "[?name=='Incluir Documento'] | [0].url");
     $(containerUpload).find(`a[target="${ifrVisualizacao_}"]`).each(function(){
         var name = (param.alt == '') ? param.name : param.alt;
         var id_documento = getParamsUrlPro($(this).attr('href')).id_documento;  
         id_documento = (typeof id_documento !== 'undefined') ? id_documento : $(this).attr('id').replace('anchor', '');
         id_documento = (typeof id_documento !== 'undefined') ? id_documento : false;
         var iconDoc = (id_documento && $('#icon'+id_documento).attr('src').indexOf('documento_interno') !== -1) ? true : false;
-        var newDocLink = jmespath.search(arrayLinksPage, "[?name=='Incluir Documento'] | [0].url");
         var checkThisDocumento = (id_documento && typeof $('#anchorImg'+id_documento).find('img').attr('src') !== 'undefined' && $('#anchorImg'+id_documento).find('img').attr('src').indexOf('procedimento') !== -1) ? false : true;
         if (
                 (
@@ -2078,6 +2081,7 @@ function setDadosProcessoArvore(dadosProcessoPro = false) {
     if (typeof prop !== 'undefined') {
         var processoAberto = (jmespath.search(arrayLinksArvore, "[?name=='Consultar/Alterar Processo'] | [0]") !== null) ? true : false;
         var txtDescricao = typeof prop !== 'undefined' && typeof prop.txtDescricao !== 'undefined' && prop.txtDescricao ? prop.txtDescricao : false;
+        if (typeof AmgProductivity !== "undefined") AmgProductivity.setProcessTitle(document, txtDescricao);
         var htmlDescricao =  '<div class="panelDadosArvorePro panelDadosArvore" data-type="descricao">'+
                                     '   <label class="newLink" style="margin-bottom: 10px; display: block;">'+
                                     '      <i class="fas fa-comment-dots azulColor iconDadosProcesso"></i>'+
@@ -2559,11 +2563,16 @@ function initStylePanelArvore(TimeOut = 9000) {
 }
 function breakDocTwoLines() {
     if ($('.breackline_doc').length > 0) { $('.breackline_doc').remove(); }
-    $('#divArvore').find(`a[target="${ifrVisualizacao_}"]`).each(function(index){
-        var checkLast = (index == $('#divArvore').find(`a[target="${ifrVisualizacao_}"]`).length-1) ? true : false;
-        var checkFolder = ($('#divArvore').find('a[id*="anchorImgPASTA"]').length > 0) ? true : false;
-        var checkLastFolder = (parseInt($(this).closest('.infraArvore').attr('id').replace('divPASTA','')) == $('#divArvore').find('a[id*="anchorImgPASTA"]').length) ? true : false;
-        var checkLastItemFolder = ($(this).attr('id') == $(this).closest('.infraArvore').find(`a[target="${ifrVisualizacao_}"]`).last().attr('id')) ? true : false;
+    var linksDocs = $('#divArvore').find(`a[target="${ifrVisualizacao_}"]`);
+    var totalPastas = $('#divArvore').find('a[id*="anchorImgPASTA"]').length;
+    var ultimoPorPasta = new Map();
+    linksDocs.each(function(index){
+        var pasta = $(this).closest('.infraArvore');
+        if (!ultimoPorPasta.has(pasta[0])) ultimoPorPasta.set(pasta[0], pasta.find(`a[target="${ifrVisualizacao_}"]`).last().attr('id'));
+        var checkLast = (index == linksDocs.length-1) ? true : false;
+        var checkFolder = (totalPastas > 0) ? true : false;
+        var checkLastFolder = (parseInt(pasta.attr('id').replace('divPASTA','')) == totalPastas) ? true : false;
+        var checkLastItemFolder = ($(this).attr('id') == ultimoPorPasta.get(pasta[0])) ? true : false;
         var nrSEI = $(this).text().trim();
             nrSEI = (nrSEI.indexOf(' ') !== -1) ? nrSEI.split(' ') : '';
             nrSEI = (nrSEI != '') ? '<span style="font-size:9pt">'+nrSEI[nrSEI.length-1]+'</span>' : '';
@@ -2716,7 +2725,7 @@ function initOnClickPasta() {
 }
 */
 function initSeiProArvore(loop = true) {
-    if (typeof AmgProductivity !== "undefined") AmgProductivity.initTree(document);
+    if (typeof AmgProductivity !== "undefined") { AmgProductivity.initTree(document); AmgProductivity.initCopyIcons(document); }
     loadStyleDesign();
     checkProcessoSigiloso();
     if (typeof parent.checkCapacidade !== 'undefined' && parent.checkCapacidade('view_prescricoes') && parent.checkConfigValue('gerenciarprescricoes')) initPanelPrescricaoProcesso();

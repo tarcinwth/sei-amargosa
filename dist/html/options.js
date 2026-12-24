@@ -1,61 +1,154 @@
-$('#import').on("click", function () {
-    $('#selectFiles[type=file]').trigger('click');
-});
+// Tela de configurações. Abre de três jeitos: dentro do SEI (janela sobre a página),
+// pelo ícone da extensão e em uma aba própria.
+var embedded = window.parent !== window && new URLSearchParams(location.search).has('janela');
+var savedConfig = '';  // última versão gravada, para saber se há algo a salvar
+var loaded = false;
 
-$('#export').on("click", function () { save_options(false) });
+/* ---------- Ler a tela ---------- */
 
-$('#selectFiles[type=file]').change(function(){
-    loadFile();
-});
-function alertaBoxPro(status, icon, text) {
-    $('#alertaBoxPro')
-        .html('<strong class="alerta'+status+'Pro alertaBoxPro" style="font-size: 12pt; padding: 15px 5px 0; display: block;"><i class="fas fa-'+icon+'"></i> '+text+'</strong>')
-        .dialog({
-            height: "auto",
-            width: "auto",
-            modal: true,
-            my: "center",
-            at: "center",
-            of: window,
-            close: function() {
-              location.reload(true);
-            },
-        	buttons: [{
-                text: "OK",
-                click: function() {
-                    $(this).dialog('close');
-                    location.reload(true);
-                }
-            }]
-        });
+function readField(field) {
+    if (field.type === 'checkbox') return field.checked;
+    if (field.value === '') return undefined;
+    return field.type === 'number' ? parseInt(field.value, 10) : field.value;
 }
+function readGeneral() {
+    return $('#options-functions [data-name]').get().map(function (field) {
+        return { name: field.dataset.name, value: readField(field) };
+    }).filter(function (setting) { return setting.value !== undefined; });
+}
+// Uma conexão sem nenhum texto preenchido é só o formulário em branco.
+function isBlankProfile(table) {
+    return !$(table).find('input.input-config-pro').get().some(function (field) { return field.value.trim() !== ''; });
+}
+function readProfiles() {
+    return $('.options-table').get().filter(function (table) { return !isBlankProfile(table); }).map(function (table) {
+        var profile = {};
+        $(table).find('.input-config-pro').each(function () { profile[$(this).attr('data-name-input')] = $(this).val(); });
+        return profile;
+    });
+}
+function readConfig() {
+    return JSON.stringify(readProfiles().concat({ configGeral: readGeneral() }));
+}
+function findInvalid() {
+    var number = $('#options-functions input[type="number"]').get().find(function (field) { return !field.checkValidity(); });
+    if (number) return { field: number, message: 'Use um número inteiro de ' + number.min + ' a ' + number.max + '.' };
+    var name = $('.options-table').get().filter(function (table) { return !isBlankProfile(table); }).map(function (table) {
+        return $(table).find('[data-name-input="baseName"]').get(0);
+    }).find(function (field) { return field.value.trim() === ''; });
+    return name ? { field: name, message: 'Dê um nome para a conexão.' } : null;
+}
+
+/* ---------- Preencher a tela ---------- */
+
+function fillGeneral(settings) {
+    settings.forEach(function (setting) {
+        var field = document.getElementById('itemConfigGeral_' + setting.name);
+        if (!field || setting.value === null) return;
+        if (setting.name === 'newdocsigilo') {
+            // O SEI grava "id|...|nome". O valor inteiro é mantido para não perder o nome ao salvar.
+            var parts = String(setting.value).split('|');
+            if (parts.length < 3) return;
+            $(field).append($('<option>', { value: setting.value, text: parts[2] }));
+        }
+        if (field.type === 'checkbox') field.checked = setting.value === true;
+        else field.value = setting.value;
+    });
+}
+function fillProfiles(profiles) {
+    profiles.forEach(function (profile, index) {
+        if (index > 0) addProfile();
+        var table = $('.options-table').eq(index);
+        $.each(profile, function (name, value) {
+            table.find('.input-config-pro[data-name-input="' + name + '"]').val(value);
+        });
+        var type = profile.spreadsheetId ? 'sheets' : !profile.KEY_USER && profile.CLIENT_ID ? 'googleapi' : 'api';
+        table.find('.sca-conexaoTipo').val(type);
+        changeConexaoTipo(table.find('.sca-conexaoTipo'), type);
+    });
+    if (!profiles.length) changeConexaoTipo($('.sca-conexaoTipo').first());
+}
+function restoreOptions() {
+    chrome.storage.sync.get({ dataValues: '' }, function (items) {
+        var config = [];
+        try { config = items.dataValues ? JSON.parse(items.dataValues) : []; } catch (error) { console.error(error); }
+        fillProfiles(jmespath.search(config, '[?baseName]') || []);
+        fillGeneral(jmespath.search(config, '[*].configGeral | [0]') || []);
+        updateDependents();
+        savedConfig = readConfig();
+        loaded = true;
+    });
+}
+// Opções que só fazem sentido com outra ligada ficam escondidas.
+function updateDependents() {
+    $('[data-depende]').each(function () {
+        this.hidden = !document.getElementById('itemConfigGeral_' + this.dataset.depende).checked;
+    });
+    if (!$('#itemConfigGeral_uploaddocsexternos').prop('checked')) $('#itemConfigGeral_sortbeforeupload').prop('checked', false);
+    // Hipótese legal: só para documento restrito e se houver uma definida no SEI.
+    var isPublic = $('#itemConfigGeral_newdocnivel').prop('checked');
+    if (isPublic) $('#itemConfigGeral_newdocsigilo').val('');
+    if (isPublic || $('#itemConfigGeral_newdocsigilo option').length < 2) $('#newDoc_sigilo').prop('hidden', true);
+}
+
+/* ---------- Salvar ---------- */
+
+function showBar(state, message) {
+    $('#barraSalvar').attr('data-estado', state).prop('hidden', state === 'nada');
+    $('#mensagem').text(message || '');
+    $('#descartar').prop('hidden', state !== 'pendente' && state !== 'fechar').text(state === 'fechar' ? 'Sair sem salvar' : 'Descartar');
+    $('#salvar').prop('hidden', state !== 'pendente' && state !== 'fechar');
+    $('#atualizar').prop('hidden', !(state === 'salvo' && embedded));
+    $('#dispensar').prop('hidden', state !== 'salvo' && state !== 'erro').text(state === 'salvo' && embedded ? 'Depois' : 'Entendi');
+}
+function hasChanges() { return loaded && readConfig() !== savedConfig; }
+function onEdit() {
+    updateDependents();
+    if (hasChanges()) showBar('pendente', 'Você tem alterações para salvar.');
+    else showBar('nada');
+}
+function store(text, done) {
+    chrome.storage.sync.set({ dataValues: text }, function () {
+        if (chrome.runtime.lastError) showBar('erro', 'Não foi possível salvar. As configurações anteriores foram mantidas.');
+        else done();
+    });
+}
+function saveOptions(done) {
+    var invalid = findInvalid();
+    if (invalid) {
+        showSection($(invalid.field).closest('.secao').attr('id'));
+        $(invalid.field).addClass('inputError').trigger('focus').one('input', function () { $(this).removeClass('inputError'); });
+        showBar('pendente', invalid.message);
+        return;
+    }
+    var text = readConfig();
+    store(text, function () { savedConfig = text; done(); });
+}
+function showSaved() {
+    showBar('salvo', embedded ? 'Salvo. As mudanças aparecem quando a página do SEI for atualizada.' : 'Salvo. Atualize a página do SEI para ver as mudanças.');
+}
+
+/* ---------- Cópia das configurações ---------- */
+
 function loadFile() {
-    var files = document.getElementById('selectFiles').files;
-    if (files.length <= 0) { return false; }
-    
-    var fr = new FileReader();
-    fr.onload = function(e) { 
+    var file = document.getElementById('selectFiles').files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (event) {
         var result;
         try {
-            result = JSON.parse(e.target.result);
+            result = JSON.parse(event.target.result);
             if (!validAmgConfig(result)) throw new Error('invalid');
         } catch (error) {
-            alertaBoxPro('Error', 'exclamation-triangle', 'Arquivo inválido. Importe um JSON exportado pela extensão. As configurações atuais foram mantidas.');
+            showBar('erro', 'Este arquivo não é uma cópia das configurações. Nada foi alterado.');
             return;
         }
-        chrome.storage.sync.set({
-            dataValues: JSON.stringify(result)
-        }, function() {
-            if (chrome.runtime.lastError) {
-                alertaBoxPro('Error', 'exclamation-triangle', 'Não foi possível gravar as configurações. Verifique o tamanho do arquivo importado.');
-                return;
-            }
-            // Update status to let user know options were saved.
-            alertaBoxPro('Sucess', 'check-circle', 'Configura\u00e7\u00f5es carregadas com sucesso!');
-            //location.reload(true);
+        store(JSON.stringify(result), function () {
+            sessionStorage.setItem('copiaCarregada', '1');
+            location.reload();
         });
-    }
-    fr.readAsText(files.item(0));
+    };
+    reader.readAsText(file);
 }
 
 function validAmgConfig(value) {
@@ -71,246 +164,27 @@ function validAmgConfig(value) {
 }
 
 function downloadFile() {
-    chrome.storage.sync.get({
-        dataValues: ''
-    }, function(items) {
-        var filename = 'config.json';
-        var jsonFile = items.dataValues
-        var blob = new Blob([jsonFile], { type: 'application/json;charset=utf-8,%EF%BB%BF' });
-        if (navigator.msSaveBlob) { // IE 10+
-            navigator.msSaveBlob(blob, filename);
-        } else {
-            var link = document.createElement("a");
-            if (link.download !== undefined) { // feature detection
-                // Browsers that support HTML5 download attribute
-                var url = URL.createObjectURL(blob);
-                link.setAttribute("href", url);
-                link.setAttribute("download", filename);
-                link.style.visibility = 'hidden';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }
-        }
-        location.reload(true);
-    });
-}
-// Saves options to chrome.storage
-function remove_options() {
-        chrome.storage.sync.set({
-            dataValues: ''
-        }, function() {
-            // Update status to let user know options were saved.
-            alertaBoxPro('Sucess', 'check-circle', 'Configura\u00e7\u00f5es removidas com sucesso!');
-            //location.reload(true); 
-        });
-}
-function save_options(reload) {
-    
-	var dataValues = [];
-    var checkInput = 0;
-    $('.options-table').each(function(indexT){
-		var input = {};
-		$(this).find('.input-config-pro').each(function(indexI){
-            $(this).removeClass('inputError');
-			var value = $(this).val();
-			var inputName = $(this).attr('data-name-input');
-            if ($(this).prop('required') && value == '' ) { 
-                $(this).addClass('inputError'); 
-                checkInput++; 
-            } else {
-                input[inputName] = value;
-            }
-		});
-		if ( checkInput == 0  ) { dataValues.push(input); }
-    });
-    dataValues.push({configGeral: changeConfigGeral()});
-        
-    chrome.storage.sync.set({
-        dataValues: JSON.stringify(dataValues)
-    }, function() {
-        // Update status to let user know options were saved.
-        if ( reload == true ) { 
-            alertaBoxPro('Sucess', 'check-circle', 'Configura\u00e7\u00f5es salvas com sucesso!');
-            //location.reload(true); 
-        } else { 
-            downloadFile(); 
-        }
-    });
+    var url = URL.createObjectURL(new Blob([savedConfig], { type: 'application/json;charset=utf-8' }));
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'configuracoes-sei.json';
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
 }
 
-// Restores input text state using the preferences
-// stored in chrome.storage.
-function restore_options() {
-    chrome.storage.sync.get({
-        dataValues: ''
-    }, function(items) {
+/* ---------- Conexões ---------- */
 
-        var dataValues = ( items.dataValues != '' ) ? JSON.parse(items.dataValues) : [];    
-            dataValues = jmespath.search(dataValues, "[?baseName]");
-        
-        for (i = 0; i < dataValues.length; i++) {
-            if ( i > 0 ) { addProfile(); } else { actionRemoveProfile(i); }
-        }
-        $.each(dataValues, function (indexA, value) {
-            $('#options-table-'+indexA).each(function(indexB){
-                var nProfile = $(this);
-                $.each(value, function (i, v) {
-                    nProfile.find('.input-config-pro[data-name-input="'+i+'"]').val(v);
-                });
-                if (nProfile.find('.input-config-pro[data-name-input="spreadsheetId"]').val() != '') {
-                    var conexaoTipo = nProfile.find('.sca-conexaoTipo')
-                        conexaoTipo.val('sheets')
-                        changeConexaoTipo(conexaoTipo);
-                } else {
-                    var typeApi = (nProfile.find('.input-config-pro[data-name-input="KEY_USER"]').val() == '') ? 'googleapi' : 'api';
-                    var conexaoTipo = nProfile.find('.sca-conexaoTipo')
-                        conexaoTipo.val(typeApi)
-                        changeConexaoTipo(conexaoTipo);
-                }
-            });
-        });
-        if (dataValues == null || dataValues.length == 0) {
-            setTimeout(function(){ 
-                console.log('dataValues**',dataValues);
-                $('.sca-conexaoTipo').trigger('change');
-            }, 500);
-        }
-        
-        var dataValuesConfig = ( items.dataValues != '' ) ? JSON.parse(items.dataValues) : [];
-            dataValuesConfig = jmespath.search(dataValuesConfig, "[*].configGeral | [0]");
-            $.each(dataValuesConfig, function (indexB, value) {
-                if (value.value === false) { 
-                    $('#itemConfigGeral_'+value.name).prop('checked', false); 
-                    $('#itemConfigGeral_'+value.name).closest('tr').find('.iconPopup').removeClass('azulColor').addClass('cinzaColor');
-                } else if (value.value === true) {
-                    $('#itemConfigGeral_'+value.name).prop('checked', true); 
-                    $('#itemConfigGeral_'+value.name).closest('tr').find('.iconPopup').addClass('azulColor').removeClass('cinzaColor');
-                }
-            });
-        if(jmespath.search(dataValuesConfig, "[?name=='newdocdefault'].value | [0]") || jmespath.search(dataValuesConfig, "[?name=='newdocdefault'].value | [0]") === null) {
-            $('#newdocDefault_table').show();
-        } else {
-            $('#newdocDefault_table').hide();
-        }
-        if(jmespath.search(dataValuesConfig, "[?name=='uploaddocsexternos'].value | [0]") || jmespath.search(dataValuesConfig, "[?name=='uploaddocsexternos'].value | [0]") === null) {
-            $('#uploadDoc_sortBefore').show();
-        } else {
-            $('#uploadDoc_sortBefore').hide();
-        }
-        if(jmespath.search(dataValuesConfig, "[?name=='reaberturaprogramada'].value | [0]") || jmespath.search(dataValuesConfig, "[?name=='reaberturaprogramada'].value | [0]") === null) {
-            $('#reaberturaProgram_periodo').show();
-        } else {
-            $('#reaberturaProgram_periodo').hide();
-        }
-        if(jmespath.search(dataValuesConfig, "[?name=='certidaosigilo'].value | [0]") || jmespath.search(dataValuesConfig, "[?name=='certidaosigilo'].value | [0]") === null) {
-            $('#getDocCertidao_docName').show();
-        } else {
-            $('#getDocCertidao_docName').hide();
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='newdocname'].value | [0]") !== null) { 
-            $('#itemConfigGeral_newdocname')
-                .val(jmespath.search(dataValuesConfig, "[?name=='newdocname'].value | [0]"))
-                .closest('tr').find('.iconPopup').addClass('azulColor').removeClass('cinzaColor');
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='certidaosigilo_nomedoc'].value | [0]") !== null) { 
-            $('#itemConfigGeral_certidaosigilo_nomedoc')
-                .val(jmespath.search(dataValuesConfig, "[?name=='certidaosigilo_nomedoc'].value | [0]"))
-                .closest('tr').find('.iconPopup').addClass('azulColor').removeClass('cinzaColor');
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='newdocobs'].value | [0]") !== null) { 
-            $('#itemConfigGeral_newdocobs')
-                .val(jmespath.search(dataValuesConfig, "[?name=='newdocobs'].value | [0]"))
-                .closest('tr').find('.iconPopup').addClass('azulColor').removeClass('cinzaColor');
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='newdocespec'].value | [0]") !== null) { 
-            $('#itemConfigGeral_newdocespec')
-                .val(jmespath.search(dataValuesConfig, "[?name=='newdocespec'].value | [0]"))
-                .closest('tr').find('.iconPopup').addClass('azulColor').removeClass('cinzaColor');
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='newdocformat'].value | [0]") !== null) { 
-            $('#itemConfigGeral_newdocformat')
-                .val(jmespath.search(dataValuesConfig, "[?name=='newdocformat'].value | [0]"))
-                .closest('tr').find('.iconPopup').addClass('azulColor').removeClass('cinzaColor');
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='citacaodoc'].value | [0]") !== null) { 
-            $('#itemConfigGeral_citacaodoc').val(jmespath.search(dataValuesConfig, "[?name=='citacaodoc'].value | [0]"));
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='combinacaoteclas'].value | [0]") !== null) { 
-            $('#itemConfigGeral_combinacaoteclas').val(jmespath.search(dataValuesConfig, "[?name=='combinacaoteclas'].value | [0]"));
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='salvamentoautomatico'].value | [0]") !== null) { 
-            $('#itemConfigGeral_salvamentoautomatico').val(jmespath.search(dataValuesConfig, "[?name=='salvamentoautomatico'].value | [0]"));
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='qualidadeimagens'].value | [0]") !== null) { 
-            $('#itemConfigGeral_qualidadeimagens').val(jmespath.search(dataValuesConfig, "[?name=='qualidadeimagens'].value | [0]"));
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='reaberturaprogramada_periodo'].value | [0]") !== null) { 
-            $('#itemConfigGeral_reaberturaprogramada_periodo').val(jmespath.search(dataValuesConfig, "[?name=='reaberturaprogramada_periodo'].value | [0]"));
-        }
-        if (jmespath.search(dataValuesConfig, "[?name=='newdocsigilo'].value | [0]") !== null) { 
-            var valueNewDocSigilo = jmespath.search(dataValuesConfig, "[?name=='newdocsigilo'].value | [0]");
-                valueNewDocSigilo = (valueNewDocSigilo != '' && valueNewDocSigilo.indexOf('|') !== -1) ? valueNewDocSigilo.split('|') : false;
-                if (valueNewDocSigilo) {
-                    $('#itemConfigGeral_newdocsigilo').append('<option value="'+valueNewDocSigilo[0]+'" selected>'+valueNewDocSigilo[2]+'</option>');
-                    $('#itemConfigGeral_newdocsigilo').val(valueNewDocSigilo[0]);
-                }
-        }
-        if(jmespath.search(dataValuesConfig, "[?name=='newdocnivel'].value | [0]") || jmespath.search(dataValuesConfig, "[?name=='newdocnivel'].value | [0]") === null) {
-            $('#newDoc_sigilo').hide();
-            $('#itemConfigGeral_newdocsigilo').html('<option value=""></option>').val(''); 
-        } else {
-            $('#newDoc_sigilo').show();
-        }
-        addActionsProfile();
-    });
-}
-function actionRemoveProfile(idTable) {
-    $('#sca-upProfile-'+idTable).show().click(function() { 
-        var up = $(this).closest('table').prev();
-        if (typeof up !== 'undefined') $(this).closest('table').insertBefore(up).hide().fadeIn('slow').effect('highlight');
-    });
-    $('#sca-downProfile-'+idTable).show().click(function() { 
-        var down = $(this).closest('table').next();
-        if (typeof down !== 'undefined') $(this).closest('table').insertAfter(down).hide().fadeIn('slow').effect('highlight');
-    });
-    $('#sca-removeProfile-'+idTable).show().click(function() { 
-        $('#options-table-'+idTable).effect('highlight').delay(1).effect('highlight');
-        if ( $('.removeProfile').length > 1 ) {
-            $('#options-table-'+idTable).fadeOut('slow', function() {
-                $(this).remove();
-                //  $('.save').removeClass('button-light');
-            });
-        } else {
-            $('#options-table-'+idTable).find('.input-config-pro').val('');
-            remove_options();
-        }
-    });
-    $('.options-table').find('.input-config-pro').on('change', function() {
-        // $('.save').removeClass('button-light');
-    });
-}
 function addProfile() {
-    var idTable = $('.options-table').length;
-    $("#options-table-0").clone().attr('id', 'options-table-'+idTable).appendTo("#options-profile");
-    $("#options-table-"+idTable).find('.input-config-pro').val('');
-    $("#options-table-"+idTable).find('.option-ref').each(function(index){
-        var idElement = $(this).attr('id').replace('-0', '-'+idTable);
-        $(this).attr('id', idElement);
+    var index = $('.options-table').length;
+    var table = $('.options-table').first().clone();
+    table.find('input.input-config-pro').val('');
+    table.add(table.find('.option-ref')).each(function () {
+        if (this.id) this.id = this.id.replace(/-0$/, '-' + index);
+        if (this.htmlFor) this.htmlFor = this.htmlFor.replace(/-0$/, '-' + index);
     });
-    actionRemoveProfile(idTable);
-    addActionsProfile();
-}
-function addActionsProfile() {
-    $('.sca-conexaoTipo').unbind().on("change", function () {
-        changeConexaoTipo(this);
-    });
-    $('.passRevealBtn').unbind().on("click", function () {
-        passReveal(this);
-    })
-    $('.passReveal').unbind().on("input", function () {
-        passUpdate(this);
-    });
+    table.appendTo('#options-profile');
+    changeConexaoTipo(table.find('.sca-conexaoTipo'));
+    return table;
 }
 function passUpdate(this_) {
     var _this = $(this_);
@@ -324,72 +198,10 @@ function passUpdate(this_) {
         show.val(pass.val());
     }
 }
-function changeConfigGeral() {
-    var arrayShowItensMenu = [];
-    $('#options-functions').find('input[name="onoffswitch"]').each(function(){
-        if ($(this).is(':checked')) {
-            var value = true;
-            $(this).closest('tr').find('.iconPopup').addClass('azulColor').removeClass('cinzaColor');
-        } else {
-            var value = false;
-            $(this).closest('tr').find('.iconPopup').removeClass('azulColor').addClass('cinzaColor');
-        }
-        arrayShowItensMenu.push({name: $(this).attr('data-name'), value: value});
-    });
-    $('#options-complements').find('input[name="onoffswitch"]').each(function(){
-        if ($(this).is(':checked')) {
-            var value = true;
-            $(this).closest('tr').find('.iconPopup').addClass('azulColor').removeClass('cinzaColor');
-        } else {
-            var value = false;
-            $(this).closest('tr').find('.iconPopup').removeClass('azulColor').addClass('cinzaColor');
-        }
-        arrayShowItensMenu.push({name: $(this).attr('data-name'), value: value});
-    });
-    $('#options-functions').find('input[type="text"]').each(function(){
-        if ($(this).val() != '') {
-            arrayShowItensMenu.push({name: $(this).attr('data-name'), value: $(this).val()});
-        }
-    });
-    $('#options-functions').find('input[type="number"]').each(function(){
-        if ($(this).val() != '') {
-            arrayShowItensMenu.push({name: $(this).attr('data-name'), value: parseInt($(this).val())});
-        }
-    });
-    $('#options-functions').find('select').each(function(){
-        if ($(this).val() != '') {
-            arrayShowItensMenu.push({name: $(this).attr('data-name'), value: $(this).val()});
-        }
-    });
-    if ($('#itemConfigGeral_newdocdefault').is(':checked')) { $('#newdocDefault_table').show(); } else { $('#newdocDefault_table').hide(); } 
-    if ($('#itemConfigGeral_uploaddocsexternos').is(':checked')) { 
-        $('#uploadDoc_sortBefore').show(); 
-    } else { 
-        $('#uploadDoc_sortBefore').hide(); 
-        $('#itemConfigGeral_sortbeforeupload').prop('checked',false); 
-    }
-    if ($('#itemConfigGeral_reaberturaprogramada').is(':checked')) { 
-        $('#reaberturaProgram_periodo').show(); 
-    } else { 
-        $('#reaberturaProgram_periodo').hide(); 
-    }
-    if ($('#itemConfigGeral_certidaosigilo').is(':checked')) { 
-        $('#getDocCertidao_docName').show(); 
-    } else { 
-        $('#getDocCertidao_docName').hide(); 
-    }
-    if ($('#itemConfigGeral_newdocnivel').is(':checked')) { 
-        $('#newDoc_sigilo').hide(); 
-        $('#itemConfigGeral_newdocsigilo').html('<option value=""></option>').val(''); 
-    } else { 
-        $('#newDoc_sigilo').show(); 
-    }
-    return arrayShowItensMenu;
-}
-function changeConexaoTipo(this_) {
+function changeConexaoTipo(this_, type) {
     var _this = $(this_);
     var _parent = _this.closest('table');
-    var mode = _this.val();
+    var mode = type || _this.val();
     if (mode == 'sheets') {
         _parent.find('tr.sheets').show();
         _parent.find('tr.api').hide().find('input').val('');
@@ -415,52 +227,110 @@ function passReveal(this_){
     to.val(from.val()).show();
     _this.attr('class', showing ? 'option-ref passRevealBtn fas fa-eye' : 'option-ref passRevealBtn fas fa-eye-slash');
 }
-function getManifestExtension() {
-    if (typeof browser === "undefined") {
-        return chrome.runtime.getManifest();
-    } else {
-        return browser.runtime.getManifest();
-    }
+
+/* ---------- Seções e busca ---------- */
+
+function plain(text) {
+    return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+function showSection(id) {
+    if (!$('.secao').is(function () { return this.id === id; })) id = $('.secao').first().attr('id');
+    $('#busca').val('');
+    $('body').removeClass('buscando');
+    $('.fora').removeClass('fora');
+    $('#semResultado').prop('hidden', true);
+    $('.secao').each(function () { $(this).toggleClass('ativa', this.id === id); });
+    $('nav a').each(function () {
+        if ($(this).attr('href') === '#' + id) $(this).attr('aria-current', 'true'); else $(this).removeAttr('aria-current');
+    });
+    $('main').scrollTop(0);
+}
+function search() {
+    var words = plain($('#busca').val()).split(/\s+/).filter(Boolean);
+    if (!words.length) return showSection($('.secao.ativa').attr('id'));
+    $('body').addClass('buscando');
+    $('nav a').removeAttr('aria-current');
+    $('.opcao').each(function () {
+        var text = plain($(this).find('.texto').text() + ' ' + $(this).closest('.grupo').find('h3').text());
+        $(this).toggleClass('fora', !words.every(function (word) { return text.indexOf(word) !== -1; }));
+    });
+    // Só contam as opções que podem aparecer: as escondidas não são resultado.
+    var available = function (scope) { return $(scope).find('.opcao').not('.fora, .oculta, .lab, [hidden]').length > 0; };
+    $('.grupo, .secao').each(function () { $(this).toggleClass('fora', !available(this)); });
+    $('#semResultado').prop('hidden', $('.secao').not('.fora').length > 0);
+    $('main').scrollTop(0);
+}
+
+/* ---------- Janela dentro do SEI ---------- */
+
+function tellSei(action) { window.parent.postMessage({ seiAmargosa: action }, '*'); }
+function askToClose() {
+    if (hasChanges()) showBar('fechar', 'Salvar as alterações antes de sair?');
+    else tellSei('fechar');
 }
 function setNamePage() {
-    var manifest = getManifestExtension();
-    var NAMESPACE_SPRO = manifest.short_name;
-    var ICONSPACE_SPRO = manifest.icons['32'];
-    var URLPages_SPRO = manifest.homepage_url;
-    // var title = 'Configura\u00E7\u00F5es Gerais | '+NAMESPACE_SPRO;
-    $('.title .name-space').text(NAMESPACE_SPRO);
-    $('.icon-space').attr('src','../'+ICONSPACE_SPRO);
-    $('a.manual').each(function(){
-        $(this).attr('href', URLPages_SPRO+$(this).attr('href'));
-    });
-    if (NAMESPACE_SPRO == 'SEI Pro Lab') {
-        $('body').addClass('SEIPro_lab');
-    } else if (NAMESPACE_SPRO == 'ANTAQ Pro') {
-        $('body').addClass('ANTAQ_Pro');
-    } else if (NAMESPACE_SPRO == 'ANTT Pro') {
-        $('body').addClass('ANTAQ_Pro');
-    }
-    console.log(manifest);
+    var manifest = chrome.runtime.getManifest();
+    document.title = 'Configurações | ' + manifest.short_name;
+    $('.name-space').text(manifest.short_name);
+    $('#versao').text('versão ' + manifest.version);
+    $('a.manual').each(function () { $(this).attr('href', manifest.homepage_url + $(this).attr('href')); });
+    if (chrome.extension && chrome.extension.getViews && chrome.extension.getViews({ type: 'popup' }).indexOf(window) !== -1) $('body').addClass('popup');
 }
-$('#options-functions').find('input[type="text"]').on("keyup", function () {
-    if ($(this).val() != '') {
-        $(this).closest('tr').find('.iconPopup').addClass('azulColor').removeClass('cinzaColor');
-    } else {
-        $(this).closest('tr').find('.iconPopup').removeClass('azulColor').addClass('cinzaColor');
-    }
-});
-$('input[name="onoffswitch"]').on("change", function () {
-    changeConfigGeral();
-});
-$('.save').click(function() { save_options(true) });
-$('#new').click(function() { addProfile() });
 
-$(function(){
-    restore_options();
-    $('#options-tabs').tabs();
-    $('#accordion').accordion({
-        heightStyle: 'content',
-        collapsible: true
-      });
+$(function () {
     setNamePage();
+    restoreOptions();
+    showSection(location.hash.slice(1));
+
+    $('nav a').on('click', function (event) {
+        event.preventDefault();
+        showSection($(this).attr('href').slice(1));
+    });
+    $('#busca').on('input', search);
+    $('main').on('input change', '[data-name], .input-config-pro', onEdit);
+
+    $('#salvar').on('click', function () {
+        saveOptions(showSaved);
+    });
+    $('#descartar').on('click', function () {
+        if ($('#barraSalvar').attr('data-estado') === 'fechar') tellSei('fechar');
+        else location.reload();
+    });
+    $('#atualizar').on('click', function () { tellSei('atualizar'); });
+    $('#dispensar').on('click', function () { showBar(hasChanges() ? 'pendente' : 'nada', 'Você tem alterações para salvar.'); });
+
+    $('#export').on('click', function () { saveOptions(function () { showBar('nada'); downloadFile(); }); });
+    $('#import').on('click', function () { $('#selectFiles').val('').trigger('click'); });
+    $('#selectFiles').on('change', loadFile);
+
+    $('#new').on('click', function () { addProfile().find('input').first().trigger('focus'); });
+    $('#options-profile')
+        .on('change', '.sca-conexaoTipo', function () { changeConexaoTipo(this); onEdit(); })
+        .on('click', '.passRevealBtn', function () { passReveal(this); })
+        .on('input', '.passReveal', function () { passUpdate(this); onEdit(); })
+        .on('click', '.removeProfile', function () {
+            var table = $(this).closest('table');
+            if (this.id.indexOf('sca-upProfile') === 0) table.prev('table').before(table);
+            else if (this.id.indexOf('sca-downProfile') === 0) table.next('table').after(table);
+            else if ($('.options-table').length > 1) table.remove();
+            else table.find('input.input-config-pro').val('');
+            onEdit();
+        });
+
+    if (sessionStorage.getItem('copiaCarregada')) {
+        sessionStorage.removeItem('copiaCarregada');
+        showSaved();
+    }
+    if (embedded) {
+        $('#fechar').prop('hidden', false).on('click', askToClose);
+        window.addEventListener('message', function (event) {
+            if (event.source === window.parent && event.data && event.data.seiAmargosa === 'pedir-fechar') askToClose();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            if ($('#busca').val()) showSection($('.secao.ativa').attr('id')); else askToClose();
+        });
+        tellSei('pronto');
+    }
 });
