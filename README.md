@@ -12,7 +12,7 @@
 [![Governo](https://img.shields.io/badge/Prefeitura-Amargosa%20·%20BA-0f1f3d?style=for-the-badge&logo=gov.br&logoColor=f59e0b)](https://amargosa.ba.gov.br)
 [![Fork](https://img.shields.io/badge/fork%20de-SEI%20Pro%20Lab-6366f1?style=for-the-badge)](https://sei-pro.github.io/sei-pro)
 
-*Fork personalizado do [SEI Pro Lab](https://sei-pro.github.io/sei-pro), desenvolvido exclusivamente para a Prefeitura Municipal de Amargosa, Bahia — com design system próprio, melhorias de desempenho e funcionalidades customizadas para o fluxo de trabalho municipal.*
+*Fork personalizado do [SEI Pro Lab](https://sei-pro.github.io/sei-pro), desenvolvido exclusivamente para a Prefeitura Municipal de Amargosa, Bahia — com visual alinhado ao SEI, melhorias de desempenho e funcionalidades customizadas para o fluxo de trabalho municipal.*
 
 </div>
 
@@ -24,7 +24,7 @@
 - [Capturas de Tela](#-capturas-de-tela)
 - [Funcionalidades](#-funcionalidades)
 - [Melhorias Técnicas](#-melhorias-técnicas)
-- [Design System](#-design-system-amargosa)
+- [Visual](#-visual-alinhado-ao-sei)
 - [Instalação](#-instalação)
 - [Estrutura de Arquivos](#-estrutura-de-arquivos)
 - [Compatibilidade](#-compatibilidade)
@@ -37,7 +37,7 @@
 
 O **SEI PRO | Amargosa** é uma extensão para o Google Chrome que aprimora a experiência de uso do **SEI — Sistema Eletrônico de Informações** no âmbito da Prefeitura Municipal de Amargosa, Bahia (`amargosa.seibahia.ba.gov.br`).
 
-Desenvolvida como um fork personalizado do [SEI Pro Lab](https://sei-pro.github.io/sei-pro), a extensão incorpora um **Design System exclusivo** (paleta Marinho & Âmbar), corrige falhas de renderização, adiciona funcionalidades avançadas de upload em lote e reforça a identidade visual institucional do município.
+Desenvolvida como um fork personalizado do [SEI Pro Lab](https://sei-pro.github.io/sei-pro), a extensão segue o **visual padrão do SEI**, corrige falhas de renderização, adiciona funcionalidades avançadas de upload em lote.
 
 > **Escopo:** Esta extensão opera exclusivamente no domínio `amargosa.seibahia.ba.gov.br`. Não afeta outros ambientes SEI.
 
@@ -55,7 +55,7 @@ Desenvolvida como um fork personalizado do [SEI Pro Lab](https://sei-pro.github.
 | Lista de Processos | Página de Configurações |
 |:---:|:---:|
 | ![Lista de Processos](.github/screenshots/lista-processos.png) | ![Configurações](.github/screenshots/configuracoes.png) |
-| *Header marinho, hover dourado, sem flickering* | *Interface redesenhada com Design System Amargosa* |
+| *Lista de processos* | *Página de configurações* |
 
 > 📌 *As capturas de tela serão adicionadas em breve. Contribuições são bem-vindas!*
 
@@ -71,10 +71,10 @@ Desenvolvida como um fork personalizado do [SEI Pro Lab](https://sei-pro.github.
 |---|---|---|:---:|
 | 1 | 🗂️ **Painel de Informações** | Sidebar com dados instantâneos do processo (número, tipo, nível de acesso, requerente, remetente, etc.) carregados sem atraso junto à árvore de documentos | ✅ |
 | 2 | 📤 **Upload em Lote** | Selecione múltiplos processos e envie um arquivo para todos de uma vez, com suporte a processos Restritos e Sigilosos | ✅ |
-| 3 | ⚡ **Lista de Processos Otimizada** | Renderização estável da coluna de especificação, sem flickering. Headers com gradiente marinho e efeito hover dourado | ✅ |
-| 4 | 🎨 **Design System Amargosa** | Sistema de design completo com paleta Marinho + Âmbar Dourado, fonte Inter, micro-animações e UX premium | ✅ |
+| 3 | ⚡ **Lista de Processos Otimizada** | Renderização estável da coluna de especificação, sem flickering | ✅ |
+| 4 | 🎨 **Visual alinhado ao SEI** | Mesmas cores, fontes, botões e tabelas do SEI, inclusive no tema escuro | ✅ |
 | 5 | 🌳 **Árvore de Documentos** | Árvore aprimorada com badge inline do processo e painéis laterais contextuais | ✅ |
-| 6 | ⚙️ **Configurações Redesenhadas** | Página de configurações com header marinho, botão salvar âmbar, fonte Inter e abas fluidas | ✅ |
+| 6 | ⚙️ **Configurações Redesenhadas** | Página de configurações com a aparência das telas do SEI | ✅ |
 | 7 | ✍️ **Assinatura do Autor** | Assinatura institucional exibida na sidebar: *SEI PRO ■ Amargosa – BA \| Tarcio Rodrigues · SUFIN / SEAFI* | ✅ |
 | 8 | 📋 **Duplicação em Lote** | Duplicação múltipla de processos com controle de quantidade total (processo mãe + cópias), progresso em tempo real e links diretos | ✅ |
 
@@ -135,34 +135,18 @@ Esta versão inclui correções e refatorações importantes em relação ao for
 
 ---
 
-## 🎨 Design System Amargosa
+## 🎨 Visual alinhado ao SEI
 
-O **Design System Amargosa** é implementado via CSS Custom Properties (`--amg-*`) e garante identidade visual consistente em toda a extensão.
+A extensão usa as cores do próprio SEI (variáveis `--infra-esquema-*`). Quando a tela não as define, valem as do esquema azul celeste, usado em Amargosa. Os tokens ficam no início de `dist/css/sei-pro.css`, com valores próprios para o tema escuro.
 
-### Paleta de Cores
-
-| Token | Hex | Uso |
+| Token | Valor | Uso |
 |---|---|---|
-| `--amg-navy` | `#0f1f3d` | Cor primária — headers, botões principais |
-| `--amg-navy-light` | `#1a3260` | Variação clara do marinho — hovers, gradientes |
-| `--amg-gold` | `#f59e0b` | Cor de acento — destaques, bordas ativas |
-| `--amg-gold-light` | `#fde68a` | Âmbar claro — fundos sutis, badges |
-| `--amg-surface` | `#f8fafc` | Superfície — fundo de painéis e cards |
-| `--amg-text` | `#1e293b` | Texto principal |
+| `--seipro-azul` | `#155f9b` | Títulos de janelas, cabeçalhos, botão principal, ícones |
+| `--seipro-azul-claro` | `#0494c7` | Botões ao passar o mouse, itens marcados |
+| `--seipro-fundo-suave` | `#f4f4f4` | Fundo de painéis |
+| `--seipro-texto` | `#212529` | Texto |
 
-### Tipografia & Animação
-
-```css
-/* Fonte */
-font-family: 'Inter', system-ui, -apple-system, sans-serif;
-
-/* Transição padrão */
-transition: all cubic-bezier(.4, 0, .2, 1) 0.18s;
-
-/* Sombra base */
-box-shadow: 0 4px 24px rgba(15, 31, 61, 0.12),
-            0 1px 4px rgba(15, 31, 61, 0.08);
-```
+As tabelas, fontes e telas nativas do SEI não são redesenhadas pela extensão.
 
 ---
 
@@ -215,7 +199,7 @@ sei-amargosa/
     ├── html/
     │   ├── 📄 options.html            # Página de configurações
     │   ├── 📄 options.js              # Lógica da página de configurações
-    │   └── 📄 page.css                # Estilos base do Design System Amargosa
+    │   └── 📄 page.css                # Estilos da página de configurações
     │
     ├── css/
     │   └── 📄 sei-pro.css             # Stylesheet principal (tokens, componentes, overrides)

@@ -1,3 +1,38 @@
+/* ============================================================
+   CORES DO SEI
+   Usa as variaveis do proprio SEI (infra-esquema) quando a tela as
+   define, para acompanhar o esquema de cores escolhido pelo orgao.
+   Os valores fixos sao os do esquema azul celeste, de Amargosa.
+   ============================================================ */
+:root {
+    --seipro-azul: var(--infra-esquema-cor-escura, #155f9b);
+    --seipro-azul-claro: var(--infra-esquema-cor-clara, #0494c7);
+    --seipro-cabecalho: var(--infra-esquema-cor-escura, #155f9b);
+    --seipro-cabecalho-texto: #ecf0f1;
+    --seipro-fundo: #fff;
+    --seipro-fundo-suave: #f4f4f4;
+    --seipro-texto: #212529;
+    --seipro-texto-suave: #666;
+    --seipro-texto-botao: #495057;
+    --seipro-borda: #dee2e6;
+    --seipro-borda-campo: #ced4da;
+    --seipro-borda-botao: #666;
+}
+.dark-mode {
+    --seipro-azul: #4285f4;
+    --seipro-azul-claro: #4285f4;
+    /* o tema escuro inverte as cores dos cabecalhos de tabela */
+    --seipro-cabecalho: #f1f1f1;
+    --seipro-cabecalho-texto: #444;
+    --seipro-fundo: #202123;
+    --seipro-fundo-suave: #2a2a2d;
+    --seipro-texto: #fbfbfe;
+    --seipro-texto-suave: #c0c0c0;
+    --seipro-texto-botao: #fbfbfe;
+    --seipro-borda: #494c50;
+    --seipro-borda-campo: #606060;
+    --seipro-borda-botao: #606060;
+}
 .fab {
     font-weight: bold !important;
     font-family: "Font Awesome 5 Brands" !important;
@@ -40,7 +75,7 @@
     text-align: center;
 }
 .newLink .fa-layers-counter {
-    background: #017fff;
+    background: var(--seipro-azul);
     top: -5px;
     transform: scale(0.6);
     box-shadow: 0px 0px 0px 3px rgb(255 255 255);
@@ -108,7 +143,7 @@ i.verdeColor {
 	color: #9CB639 !important;
 }
 i.azulColor {
-	color: #4285F4 !important;
+	color: var(--seipro-azul) !important;
 }
 i.rosaColor {
 	color: #ea48cc !important;
@@ -279,7 +314,7 @@ a.newLink.iconStarAtiv {
 }
 a.newLink_confirm,
 a.newLink_confirm:hover {
-    background-color: #007fff !important;
+    background-color: var(--seipro-azul) !important;
     color: #fff !important;
 }
 a.newLink_confirm i,
@@ -288,7 +323,7 @@ a.newLink_confirm:hover i {
 }
 .content_btnsave i {
     font-size: 11pt !important;
-    color: #4285f4 !important;
+    color: var(--seipro-azul) !important;
 }
 .botaoSEI.newLink,
 .botaoSEI.newLink i {
@@ -741,10 +776,10 @@ a.btn.disabled, fieldset:disabled a.btn { pointer-events: none; }
     transition: all 0.3s ease-in 0s; 
 }
 .onoffswitch-checkbox:checked + .onoff-switch-label {
-    background-color: #007FFF;
+    background-color: var(--seipro-azul);
 }
 .onoffswitch-checkbox:checked + .onoff-switch-label, .onoffswitch-checkbox:checked + .onoff-switch-label:before {
-   border-color: #007FFF;
+   border-color: var(--seipro-azul);
 }
 .onoffswitch-checkbox:checked + .onoff-switch-label:before {
     right: 0px; 
@@ -823,7 +858,7 @@ td.celStatusAtividade a.iconAtividade:first-child {
     border: 1px solid #ED4A35 !important;
 }
 .atividadesProgresso_analise .ui-progressbar-value {
-    background: #4285F4 !important;
+    background: var(--seipro-azul) !important;
     border: 1px solid #365ea0 !important;
 }
 #atividadesAnaliseGerencialPro .atividadesProgresso_analise .ui-progressbar-value {
@@ -863,7 +898,7 @@ td.celStatusAtividade a.iconAtividade:first-child {
     margin: 5px;
 }
 #atividadesDistribuicaoPro .atividadesProgressoEntregue.ui-progressbar .ui-progressbar-value {
-    background: #4285F4 !important;
+    background: var(--seipro-azul) !important;
     border: 1px solid #365ea0 !important;
 }
 .tableFavoritos {
@@ -884,7 +919,7 @@ div.selectProgressoBar {
     background: #ccc;
 }
 .selectProgressoBar .ui-progressbar-value {
-    background: #4285F4 !important;
+    background: var(--seipro-azul) !important;
     border: 1px solid #365ea0 !important;
 }
 div.progressPrescricao {
@@ -937,7 +972,12 @@ div.atividadesProgressoBar {
     display: none;
 }
 .panelHomePro th.tituloControle {
-    background-color: #f1f1f1;
+    color: var(--seipro-cabecalho-texto);
+    background-color: var(--seipro-cabecalho);
+}
+.panelHomePro th.tituloControle a,
+.panelHomePro th.tituloControle i {
+    color: inherit;
 }
 #hashIntegrityPro label,
 .dialogBoxTable label {
@@ -1043,14 +1083,14 @@ div.atividadesProgressoBar {
 span.info[contentEditable="true"] {
     background-color: #eef4f9;
     border-radius: 5px;
-    border: 2px solid #4285f4;
+    border: 2px solid var(--seipro-azul);
     padding: 0 30px 0 0;
     box-shadow: 0px 0px 2px 0px rgb(66 133 244 / 75%);
     max-width: 99%;
     min-height: 25px;
 }
 .info_checklist.edit {
-    border: 2px solid #4285f4;
+    border: 2px solid var(--seipro-azul);
     box-shadow: 0px 0px 2px 0px rgb(66 133 244 / 75%);
 }
 .tagsinput {
@@ -1279,7 +1319,7 @@ td.tdfav_dates.info_dates_follow_empty:hover .info_dates_fav:after {
     cursor: pointer;
 }
 #listIconsFontAwesome span.iconList:hover {
-    background-color: #4285f4 !important;
+    background-color: var(--seipro-azul) !important;
 }
 #listIconsFontAwesome span.iconList:hover i,
 #listIconsFontAwesome span.iconList:hover .iconListTxt {
@@ -1595,7 +1635,7 @@ i.iconSwitch {
     color: #505050;
 }
 .ratingWhy span.answer.selected {
-    background-color: #017fff;
+    background-color: var(--seipro-azul);
     color: #fff;
 }
 .moreCommentBoxDiv textarea,
@@ -1831,7 +1871,7 @@ table.moreInfoBox td:first-child,
     content: "\f144";
     font-family: 'Font Awesome 5 Pro';
     padding-right: 10px;
-    color: #4285f4;
+    color: var(--seipro-azul);
 }
 .kanban-container .kanban-board[data-id="_pausadas"],
 .kanban-container .kanban-board[data-id="_pausadas"] .kanban-board-header {
@@ -2130,7 +2170,7 @@ table.moreInfoBox td:first-child,
 }
 .kanban-item-priority {
     float: right;
-    background: #4285f4;
+    background: var(--seipro-azul);
     color: #fff;
     width: 20px;
     height: 20px;
@@ -2179,7 +2219,7 @@ table.moreInfoBox td:first-child,
     top: 0 !important;
     left: 0;
     padding: calc(50% - 40px) 0px;
-    color: #017FFF;
+    color: var(--seipro-azul);
     background: rgb(255 255 255 / 75%);
 }
 .seiSlim.seiSlim_parent.dz-drag-hover:before,
@@ -2304,7 +2344,7 @@ table.moreInfoBox td:first-child,
 }
 .dz-infoupload .text {
     background: #fff;
-    color: #017fff;
+    color: var(--seipro-azul);
     display: block;
     padding: 10px 0;
     cursor: pointer;
@@ -2346,7 +2386,7 @@ span.action-doc {
     vertical-align: super;
 }
 span.action-doc:hover {
-    background: #017fff;
+    background: var(--seipro-azul);
     text-decoration: none !important;
 }
 span.action-doc:hover i {
@@ -2658,7 +2698,7 @@ td.editCellLoading:after {
     content: "\f2f1" !important;
     position: absolute;
     font-family: 'Font Awesome 5 Pro';
-    color: #017fff !important;
+    color: var(--seipro-azul) !important;
     animation: fa-spin 2s linear infinite;
     margin-left: 10px;
     font-weight: 600;
@@ -2820,7 +2860,7 @@ td.editCellSEI.editCellLoading:after,
 td.editCellNew.editCellLoading:after,
 td.editCellSelect.editCellLoading:after {
     content: "\f2f1" !important;
-    color: #017fff !important;
+    color: var(--seipro-azul) !important;
 }
 .editDisabled td:hover:after,
 td.inEdit:hover:after {
@@ -2862,21 +2902,21 @@ div#divInfraBarraSistemaE.barSuspenso:before {
 .tableOptionConfig tr[data-key="tipo_processo"] td:first-child:before {
     content: "\f07c";
     font-family: 'Font Awesome 5 Pro';
-    color: #017fff;
+    color: var(--seipro-azul);
     margin-right: 10px;
     font-weight: 600;
 }
 .tableOptionConfig tr[data-key="etiquetas"] td:first-child:before {
     content: "\f02b";
     font-family: 'Font Awesome 5 Pro';
-    color: #017fff;
+    color: var(--seipro-azul);
     margin-right: 10px;
     font-weight: 600;
 }
 .tableOptionConfig tr[data-key="checklist"] td:first-child:before {
     content: "\f14a";
     font-family: 'Font Awesome 5 Pro';
-    color: #017fff;
+    color: var(--seipro-azul);
     margin-right: 10px;
     font-size: 12pt;
     font-weight: 600;
@@ -2965,7 +3005,7 @@ div#divInfraBarraSistemaE.barSuspenso:before {
 }
 .stickDadosArvore .checkListStickNote,
 .stickDadosArvore .priorityStickNote {
-    color: #4285f4 !important;
+    color: var(--seipro-azul) !important;
 }
 .stickDadosArvore.priority .priorityStickNote {
     color: #e46e64 !important;
@@ -3051,7 +3091,7 @@ div#divInfraBarraSistemaE.barSuspenso:before {
 }
 .info_checklist {
     display: block;
-    color: #4285f4;
+    color: var(--seipro-azul);
     margin-top: 20px;
     font-size: 11pt;
     background: #eef4f9;
@@ -3059,7 +3099,7 @@ div#divInfraBarraSistemaE.barSuspenso:before {
     padding: 5px 8px;
 }
 .info_checklist .info_checklist_head {
-    color: #4285f4;
+    color: var(--seipro-azul);
     font-weight: bold;
     margin-bottom: 10px;
     display: flex;
@@ -3089,7 +3129,7 @@ div#divInfraBarraSistemaE.barSuspenso:before {
     background: #cfe0f8;
 }
 .info_checklist .checklist_progress.ui-progressbar .ui-progressbar-value {
-    background: #4285f4;
+    background: var(--seipro-azul);
     border: none;
 }
 .info_checklist .info_checklist_new {
@@ -3402,10 +3442,10 @@ div#chartAtivActions .chosen-container {
     margin-left: 20px;
 }
 .kanban-pinboard .newLink_active {
-    background-color: #4285f4 !important;
+    background-color: var(--seipro-azul) !important;
 }
 .kanban-pinboard .newLink_active:hover i {
-    color: #4285f4 !important;
+    color: var(--seipro-azul) !important;
 }
 .kanban-pinboard .newLink_active i {
     color: #fff !important;
@@ -3415,7 +3455,7 @@ div#chartAtivActions .chosen-container {
 }
 .kanban-item a.newLink .fa-pencil-alt,
 .kanban-item a.newLink .fa-play-circle {
-    color: #4285f4;
+    color: var(--seipro-azul);
 }
 .kanban-item a.newLink .fa-check-circle {
     color: #9cb639;
@@ -3819,8 +3859,8 @@ input[type="currency"]{
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background-color: #4285F4;
-    color: #4285F4;
+    background-color: var(--seipro-azul);
+    color: var(--seipro-azul);
     animation: dot-flashing 1s infinite linear alternate;
     animation-delay: 0.5s;
 }
@@ -3835,8 +3875,8 @@ input[type="currency"]{
     width: 7px;
     height: 7px;
     border-radius: 5px;
-    background-color: #4285F4;
-    color: #4285F4;
+    background-color: var(--seipro-azul);
+    color: var(--seipro-azul);
     animation: dot-flashing 1s infinite alternate;
     animation-delay: 0s;
 }
@@ -3845,15 +3885,15 @@ input[type="currency"]{
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background-color: #4285F4;
-    color: #4285F4;
+    background-color: var(--seipro-azul);
+    color: var(--seipro-azul);
     animation: dot-flashing 1s infinite alternate;
     animation-delay: 1s;
 }
 
 @keyframes dot-flashing {
     0% {
-        background-color: #4285F4;
+        background-color: var(--seipro-azul);
     }
     50%, 100% {
         background-color: rgba(152, 128, 255, 0.2);
@@ -3957,7 +3997,7 @@ div#dialogBoxDocLote p {
     content: "\f2f1";
     font-family: 'Font Awesome 5 Pro';
     margin: 0 10px;
-    color: #007fff;
+    color: var(--seipro-azul);
     animation: fa-spin 2s linear infinite;
     font-weight: bold;
     display: inline-block;
@@ -4390,1153 +4430,142 @@ div#dialogBoxDocLote p {
     padding: 5px 6px !important;
 }
 
-/* Custom minimalist styling for the process panels */
-.panelDadosArvorePro {
-    border-top: 1px solid #e2e8f0 !important;
-    padding: 12px 10px 12px 16px !important;
-    margin: 0 !important;
-    background: #ffffff;
-}
-
-.panelDadosArvorePro label.newLink {
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.05em !important;
-    color: #64748b !important;
-    display: flex !important;
-    align-items: center !important;
-    margin-bottom: 6px !important;
-}
-
-.panelDadosArvorePro label.newLink i.iconDadosProcesso {
-    font-size: 12px !important;
-    color: #475569 !important;
-    margin-right: 8px !important;
-}
-
-.panelDadosArvorePro .infoDadosArvore {
-    font-size: 13px !important;
-    color: #1e293b !important;
-    line-height: 1.5 !important;
-    padding-left: 20px !important;
-    min-height: auto !important;
-}
-
-.panelDadosArvorePro .infoDadosArvore a.newLink {
-    color: #0f172a !important;
-    text-decoration: none !important;
-    font-weight: 500 !important;
-}
-
-.panelDadosArvorePro .infoDadosArvore a.newLink:hover {
-    color: #2563eb !important;
-}
-
-.panelDadosArvorePro label.newLink i.fa-chevron-down,
-.panelDadosArvorePro label.newLink i.fa-chevron-right {
-    color: #94a3b8 !important;
-    font-size: 10px !important;
-}
-
 /* ============================================================
-   SEI PRO | AMARGOSA — Design System v1.0
-   by Tarcio Rodrigues · SUFIN/SEAFI · Prefeitura de Amargosa–BA
+   COMPONENTES DA EXTENSAO NO VISUAL DO SEI
+   As telas, tabelas e fontes nativas do SEI nao sao alteradas aqui.
    ============================================================ */
 
-/* --- Import Inter Font --- */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-/* --- CSS Variables (Design Tokens) --- */
-:root {
-  --amg-navy:          #0f1f3d;
-  --amg-navy-mid:      #1a3260;
-  --amg-navy-light:    #2a4a85;
-  --amg-gold:          #f59e0b;
-  --amg-gold-light:    #fde68a;
-  --amg-gold-pale:     #fffbeb;
-  --amg-surface:       #f8fafc;
-  --amg-white:         #ffffff;
-  --amg-text:          #0f172a;
-  --amg-text-mid:      #334155;
-  --amg-muted:         #64748b;
-  --amg-border:        #e2e8f0;
-  --amg-border-mid:    #cbd5e1;
-  --amg-success:       #16a34a;
-  --amg-danger:        #dc2626;
-  --amg-radius-sm:     4px;
-  --amg-radius:        8px;
-  --amg-radius-lg:     12px;
-  --amg-shadow-sm:     0 1px 3px rgba(15,31,61,0.10);
-  --amg-shadow:        0 4px 16px rgba(15,31,61,0.14);
-  --amg-shadow-lg:     0 8px 32px rgba(15,31,61,0.18);
-  --amg-transition:    all 0.18s cubic-bezier(.4,0,.2,1);
+/* --- Janelas: titulo igual ao das janelas do SEI --- */
+.ui-dialog.ui-widget.ui-widget-content {
+    padding: 0;
+    border: 1px solid var(--seipro-azul);
+    border-radius: 0;
+}
+.ui-dialog .ui-dialog-titlebar.ui-widget-header {
+    padding: 6px 12px;
+    color: #fff;
+    background: var(--seipro-azul);
+    border: 0;
+    border-radius: 0;
 }
 
-/* --- Global Font Override --- */
-body, #divArvore, #frmArvore,
-#tblProcessosRecebidos, #tblProcessosGerados, #tblProcessosDetalhado,
-.panelDadosArvore, .panelDadosArvorePro, .newLink, .dialogBoxDiv {
-  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif !important;
+/* --- Botoes das janelas: iguais aos .infraButton --- */
+.ui-dialog .ui-dialog-buttonpane .ui-button {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--seipro-texto-botao);
+    background: var(--seipro-fundo);
+    border: 1px solid var(--seipro-borda-botao);
+    border-radius: 0.25rem;
+}
+.ui-dialog .ui-dialog-buttonpane .ui-button.confirm,
+.ui-dialog .ui-dialog-buttonpane .ui-button.ui-state-active {
+    color: #fff;
+    background: var(--seipro-azul);
+    border-color: var(--seipro-azul);
+}
+.ui-dialog .ui-dialog-buttonpane .ui-button:hover {
+    color: #fff;
+    background: var(--seipro-azul-claro);
+    border-color: var(--seipro-azul);
 }
 
-/* ============================================================
-   PAINEL LATERAL DA ÁRVORE — Amargosa Identity
-   ============================================================ */
-
-/* Header do painel lateral principal */
-#divArvore {
-  background: var(--amg-surface) !important;
+/* --- Formularios das janelas --- */
+.ui-dialog .ui-dialog-content .seiProForm,
+.ui-dialog .ui-dialog-content .seiProForm label,
+.ui-dialog .ui-dialog-content .seiProForm input:not([type="checkbox"]):not([type="radio"]),
+.ui-dialog .ui-dialog-content .seiProForm select,
+.ui-dialog .ui-dialog-content .seiProForm textarea {
+    font-size: 0.8125rem;
 }
 
-/* Estilo base dos painéis de dados */
-.panelDadosArvore {
-  border-top: 1px solid var(--amg-border) !important;
-  padding: 12px 14px 12px 16px !important;
-  margin: 0 !important;
-  background: var(--amg-white);
-  transition: var(--amg-transition);
+/* --- Envio de arquivos em lote --- */
+.dz-infoupload {
+    font-family: inherit;
+    font-size: 1rem;
+}
+.dz-infoupload-home {
+    background: var(--seipro-fundo-suave);
+    border: 2px dashed var(--seipro-borda-campo);
+    border-radius: 0.2rem;
+}
+.dz-infoupload-home:hover {
+    border-color: var(--seipro-azul-claro);
 }
 
-.panelDadosArvore:first-of-type {
-  border-top: none !important;
-}
-
-/* Labels dos painéis */
-.panelDadosArvore label.newLink,
-.panelDadosArvorePro label.newLink {
-  font-size: 10.5px !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.06em !important;
-  color: var(--amg-muted) !important;
-  display: flex !important;
-  align-items: center !important;
-  margin-bottom: 6px !important;
-  gap: 7px !important;
-}
-
-/* Ícones dos labels */
-.panelDadosArvore label.newLink i.iconDadosProcesso,
-.panelDadosArvorePro label.newLink i.iconDadosProcesso {
-  color: var(--amg-navy-mid) !important;
-  font-size: 11px !important;
-  width: 14px;
-  text-align: center;
-}
-
-/* Conteúdo dos painéis */
-.panelDadosArvore .infoDadosArvore,
-.panelDadosArvorePro .infoDadosArvore {
-  font-size: 12.5px !important;
-  color: var(--amg-text-mid) !important;
-  line-height: 1.55 !important;
-  padding-left: 22px !important;
-}
-
-.panelDadosArvore .infoDadosArvore a.newLink,
-.panelDadosArvorePro .infoDadosArvore a.newLink {
-  color: var(--amg-text) !important;
-  font-weight: 500 !important;
-  transition: var(--amg-transition);
-}
-
-.panelDadosArvore .infoDadosArvore a.newLink:hover {
-  color: var(--amg-navy) !important;
-}
-
-/* Consultar andamento — destaque navy */
-#divConsultarAndamento {
-  background: linear-gradient(135deg, var(--amg-navy) 0%, var(--amg-navy-mid) 100%) !important;
-  border-top: none !important;
-  border-radius: var(--amg-radius) var(--amg-radius) 0 0;
-  padding: 14px 16px !important;
-  margin: 0 !important;
-}
-
-#divConsultarAndamento a.newLink {
-  color: var(--amg-white) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.04em;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-#divConsultarAndamento a.newLink i {
-  color: var(--amg-gold) !important;
-  font-size: 13px !important;
-}
-
-#divConsultarAndamento a.newLink:hover {
-  color: var(--amg-gold-light) !important;
-}
-
-/* Badge do número do processo */
-.amg-processo-badge {
-  background: var(--amg-navy) !important;
-  border-bottom: 2px solid var(--amg-gold) !important;
-  padding: 10px 16px !important;
-  margin: 0 !important;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.amg-processo-badge .amg-nr-label {
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--amg-gold) !important;
-  font-family: 'Inter', sans-serif;
-}
-
-.amg-processo-badge .amg-nr-value {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--amg-white) !important;
-  font-family: 'Inter', sans-serif;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  transition: var(--amg-transition);
-}
-
-.amg-processo-badge .amg-nr-value:hover {
-  color: var(--amg-gold-light) !important;
-}
-
-/* ============================================================
-   BARRA DE FERRAMENTAS E BOTÕES
-   ============================================================ */
-
-/* Micro-animação nos botões SEI */
-.newLink, a.botaoSEI {
-  transition: var(--amg-transition) !important;
-}
-
-a.botaoSEI:hover, a.newLink:hover {
-  transform: translateY(-1px);
-}
-
-/* Ícones da barra lateral — hover gold */
-#divConsultarAndamento a:hover i.iconDadosProcesso {
-  color: var(--amg-gold) !important;
-}
-
-/* newLink active / confirmação */
-a.newLink_confirm {
-  background: linear-gradient(135deg, var(--amg-navy) 0%, var(--amg-navy-mid) 100%) !important;
-  border: none !important;
-  box-shadow: var(--amg-shadow-sm) !important;
-}
-
-a.newLink_confirm:hover {
-  background: linear-gradient(135deg, var(--amg-navy-mid) 0%, var(--amg-navy-light) 100%) !important;
-  box-shadow: var(--amg-shadow) !important;
-}
-
-a.newLink_confirm span {
-  color: var(--amg-white) !important;
-}
-
-/* Badge contador gold */
-.newLink .fa-layers-counter {
-  background: var(--amg-gold) !important;
-  color: var(--amg-navy) !important;
-  font-weight: 700;
-}
-
-/* ============================================================
-   TABELA DE PROCESSOS — Home Page
-   ============================================================ */
-
-/* Header da tabela */
-#tblProcessosRecebidos thead th,
-#tblProcessosGerados thead th,
-#tblProcessosDetalhado thead th {
-  background: linear-gradient(180deg, var(--amg-navy) 0%, var(--amg-navy-mid) 100%) !important;
-  color: var(--amg-white) !important;
-  border-color: var(--amg-navy-mid) !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.04em !important;
-  padding: 9px 8px !important;
-}
-
-/* Linhas alternadas */
-#tblProcessosRecebidos tbody tr:nth-child(even) td,
-#tblProcessosGerados tbody tr:nth-child(even) td,
-#tblProcessosDetalhado tbody tr:nth-child(even) td {
-  background-color: #f8fafc !important;
-}
-
-/* Hover de linha com borda esquerda dourada */
-#tblProcessosRecebidos tbody tr:hover td,
-#tblProcessosGerados tbody tr:hover td,
-#tblProcessosDetalhado tbody tr:hover td {
-  background-color: var(--amg-gold-pale) !important;
-}
-
-#tblProcessosRecebidos tbody tr:hover td:first-child,
-#tblProcessosGerados tbody tr:hover td:first-child,
-#tblProcessosDetalhado tbody tr:hover td:first-child {
-  border-left: 3px solid var(--amg-gold) !important;
-}
-
-/* Especificação dos processos — pill tag */
+/* --- Especificacao na tabela de processos --- */
 .especifProc {
-  font-size: 10.5px !important;
-  color: var(--amg-muted) !important;
-  font-weight: 500 !important;
-  font-family: 'Inter', sans-serif !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 320px;
-  padding: 0 0 2px 1px !important;
-  display: block !important;
-  letter-spacing: 0.01em;
+    font-size: 0.75rem;
+    color: var(--seipro-texto-suave);
 }
 
-/* Caption da tabela */
-#tblProcessosRecebidos caption,
-#tblProcessosGerados caption,
-#tblProcessosDetalhado caption {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  color: var(--amg-muted) !important;
-  letter-spacing: 0.03em;
-}
-
-/* ============================================================
-   MODAIS E DIÁLOGOS
-   ============================================================ */
-
-/* Cabeçalho do diálogo com navy */
-.ui-dialog .ui-dialog-titlebar {
-  background: linear-gradient(135deg, var(--amg-navy) 0%, var(--amg-navy-mid) 100%) !important;
-  border: none !important;
-  border-radius: var(--amg-radius) var(--amg-radius) 0 0 !important;
-  padding: 12px 16px !important;
-}
-
-.ui-dialog .ui-dialog-title {
-  color: var(--amg-white) !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.03em;
-}
-
-.ui-dialog .ui-dialog-titlebar-close {
-  color: var(--amg-gold-light) !important;
-  opacity: 0.85;
-}
-
-.ui-dialog .ui-dialog-titlebar-close:hover {
-  opacity: 1;
-  color: var(--amg-gold) !important;
-}
-
-/* Corpo do diálogo */
-.ui-dialog .ui-dialog-content {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12.5px !important;
-  color: var(--amg-text-mid) !important;
-  padding: 18px 20px !important;
-}
-
-/* Botões do diálogo */
-.ui-dialog .ui-dialog-buttonpane {
-  border-top: 1px solid var(--amg-border) !important;
-  background: var(--amg-surface) !important;
-  padding: 10px 16px !important;
-}
-
-.ui-dialog .ui-button.confirm,
-.ui-dialog .ui-button[class*="confirm"] {
-  background: linear-gradient(135deg, var(--amg-gold) 0%, #d97706 100%) !important;
-  color: var(--amg-navy) !important;
-  font-weight: 700 !important;
-  border: none !important;
-  border-radius: var(--amg-radius-sm) !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12px !important;
-  box-shadow: var(--amg-shadow-sm) !important;
-  transition: var(--amg-transition) !important;
-}
-
-.ui-dialog .ui-button.confirm:hover {
-  box-shadow: var(--amg-shadow) !important;
-  transform: translateY(-1px);
-}
-
-.ui-dialog .ui-button:not(.confirm) {
-  background: var(--amg-white) !important;
-  color: var(--amg-text-mid) !important;
-  border: 1px solid var(--amg-border-mid) !important;
-  border-radius: var(--amg-radius-sm) !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12px !important;
-}
-
-/* ============================================================
-   ÁREA DE UPLOAD EM LOTE (Dropzone)
-   ============================================================ */
-
-.dz-infoupload.dz-infoupload-home {
-  border: 2px dashed var(--amg-navy-mid) !important;
-  border-radius: var(--amg-radius-lg) !important;
-  background: var(--amg-surface) !important;
-  transition: var(--amg-transition) !important;
-}
-
-.dz-infoupload.dz-infoupload-home:hover,
-.dz-drag-hover .dz-infoupload.dz-infoupload-home {
-  border-color: var(--amg-gold) !important;
-  background: var(--amg-gold-pale) !important;
-}
-
-.dz-infoupload .text {
-  color: var(--amg-muted) !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12.5px !important;
-}
-
-.dz-infoupload:hover .text {
-  color: var(--amg-navy) !important;
-}
-
-/* Preview de arquivo no dropzone */
-.dz-preview .dz-filename span {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12px !important;
-  color: var(--amg-text-mid) !important;
-}
-
-.dz-preview .dz-progress .dz-upload {
-  background: linear-gradient(90deg, var(--amg-navy-mid), var(--amg-gold)) !important;
-  border-radius: 4px !important;
-}
-
-/* ============================================================
-   PAINEL DE INFORMAÇÕES DO PROCESSO (Custom)
-   ============================================================ */
-
-.panelDadosArvorePro {
-  border-top: 1px solid var(--amg-border) !important;
-  padding: 12px 14px 12px 16px !important;
-  margin: 0 !important;
-  background: var(--amg-white);
-}
-
-.panelDadosArvorePro label.newLink {
-  font-size: 10.5px !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.06em !important;
-  color: var(--amg-muted) !important;
-  display: flex !important;
-  align-items: center !important;
-  margin-bottom: 6px !important;
-  gap: 7px !important;
-}
-
-.panelDadosArvorePro label.newLink i.iconDadosProcesso {
-  color: var(--amg-navy-mid) !important;
-  font-size: 11px !important;
-}
-
-.panelDadosArvorePro .infoDadosArvore {
-  font-size: 12.5px !important;
-  color: var(--amg-text-mid) !important;
-  line-height: 1.55 !important;
-  padding-left: 22px !important;
-  min-height: auto !important;
-}
-
-.panelDadosArvorePro .infoDadosArvore a.newLink {
-  color: var(--amg-text) !important;
-  font-weight: 500 !important;
-}
-
-.panelDadosArvorePro .infoDadosArvore a.newLink:hover {
-  color: var(--amg-navy) !important;
-}
-
-/* Chevrons */
-.panelDadosArvorePro label.newLink i.fa-chevron-down,
-.panelDadosArvorePro label.newLink i.fa-chevron-right,
-.panelDadosArvore label.newLink i.fa-chevron-down,
-.panelDadosArvore label.newLink i.fa-chevron-right {
-  color: var(--amg-border-mid) !important;
-  font-size: 10px !important;
-  margin-left: auto;
-  margin-right: 4px;
-}
-
-/* ============================================================
-   ASSINATURA — SEI PRO | Amargosa
-   ============================================================ */
-
+/* --- Assinatura no fim da arvore --- */
 .amg-assinatura {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 16px 12px;
-  gap: 6px;
-  border-top: 1px solid var(--amg-border);
-  background: var(--amg-white);
-  margin-top: auto;
-}
-
-.amg-assinatura-text {
-  font-family: 'Inter', sans-serif;
-  font-size: 9px;
-  font-weight: 500;
-  color: var(--amg-muted);
-  text-align: center;
-  letter-spacing: 0.04em;
-  line-height: 1.6;
-}
-
-.amg-assinatura-text strong {
-  color: var(--amg-navy);
-  font-weight: 700;
-}
-
-.amg-assinatura-dot {
-  color: var(--amg-gold);
-  font-size: 8px;
-}
-
-/* ============================================================
-   ALERTAS INTERNOS DA EXTENSÃO
-   ============================================================ */
-
-.alertaSucessPro {
-  border-left: 3px solid var(--amg-success) !important;
-  background: #f0fdf4 !important;
-  border-radius: 0 var(--amg-radius-sm) var(--amg-radius-sm) 0 !important;
-}
-
-.alertaErrorPro {
-  border-left: 3px solid var(--amg-danger) !important;
-  background: #fef2f2 !important;
-  border-radius: 0 var(--amg-radius-sm) var(--amg-radius-sm) 0 !important;
-}
-
-.alertaAttencionPro {
-  border-left: 3px solid var(--amg-gold) !important;
-  background: var(--amg-gold-pale) !important;
-  border-radius: 0 var(--amg-radius-sm) var(--amg-radius-sm) 0 !important;
-}
-
-/* ============================================================
-   FILTROS E AGRUPAMENTOS — Home Page
-   ============================================================ */
-
-#newFiltro {
-  font-family: 'Inter', sans-serif !important;
-}
-
-#newFiltro select.groupTable,
-#newFiltro select.selectPro {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12px !important;
-  border: 1px solid var(--amg-border-mid) !important;
-  border-radius: var(--amg-radius-sm) !important;
-  color: var(--amg-text-mid) !important;
-  transition: var(--amg-transition) !important;
-}
-
-#newFiltro select.groupTable:focus,
-#newFiltro select.selectPro:focus {
-  border-color: var(--amg-navy) !important;
-  outline: 2px solid rgba(15,31,61,0.12) !important;
-}
-
-/* Upload panel list items */
-#uploadListPro .dz-preview {
-  border: 1px solid var(--amg-border) !important;
-  border-radius: var(--amg-radius) !important;
-  background: var(--amg-white) !important;
-  box-shadow: var(--amg-shadow-sm) !important;
-  transition: var(--amg-transition) !important;
-}
-
-#uploadListPro .dz-preview:hover {
-  box-shadow: var(--amg-shadow) !important;
-}
-
-/* ============================================================
-   SEI PRO | AMARGOSA — UI/UX Enhancement Pack v1.1
-   ============================================================ */
-
-/* --- Scrollbars elegantes (WebKit) --- */
-#frmArvore::-webkit-scrollbar,
-#divArvore::-webkit-scrollbar,
-.ui-dialog-content::-webkit-scrollbar {
-  width: 5px;
-}
-#frmArvore::-webkit-scrollbar-track,
-#divArvore::-webkit-scrollbar-track {
-  background: var(--amg-surface);
-}
-#frmArvore::-webkit-scrollbar-thumb,
-#divArvore::-webkit-scrollbar-thumb {
-  background: var(--amg-border-mid);
-  border-radius: 10px;
-}
-#frmArvore::-webkit-scrollbar-thumb:hover,
-#divArvore::-webkit-scrollbar-thumb:hover {
-  background: var(--amg-muted);
-}
-
-/* --- Animação de entrada dos painéis --- */
-@keyframes amg-fadeSlideIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.panelDadosArvore,
-.panelDadosArvorePro,
-.amg-processo-badge,
-.amg-assinatura {
-  animation: amg-fadeSlideIn 0.22s cubic-bezier(.4,0,.2,1) both;
-}
-
-/* --- infoAlerta — badge "não atribuído" estilizado --- */
-span.infoAlerta {
-  display: inline-block;
-  font-size: 9px !important;
-  font-weight: 600 !important;
-  color: var(--amg-gold) !important;
-  background: var(--amg-gold-pale) !important;
-  border: 1px solid var(--amg-gold-light) !important;
-  padding: 1px 6px !important;
-  border-radius: 20px !important;
-  letter-spacing: 0.04em;
-  vertical-align: middle;
-  margin-left: 4px;
-  font-family: 'Inter', sans-serif;
-}
-
-/* --- tagState — estado de etiqueta (chip) --- */
-span.tagState {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 10px !important;
-  font-weight: 600 !important;
-  background: var(--amg-surface) !important;
-  color: var(--amg-text-mid) !important;
-  border: 1px solid var(--amg-border-mid) !important;
-  padding: 2px 8px !important;
-  border-radius: 20px !important;
-  letter-spacing: 0.03em;
-}
-
-/* --- Linha de processo urgente — destaque âmbar --- */
-tr.urgentePro > td:first-child {
-  border-left: 3px solid var(--amg-gold) !important;
-}
-
-tr.urgentePro a[href*="procedimento_trabalhar"] {
-  font-weight: 700 !important;
-  color: var(--amg-navy) !important;
-}
-
-/* --- Tag group headers na tabela --- */
-tr.tagintable.tableHeader th {
-  background: linear-gradient(180deg, #f1f5f9 0%, #e8eef5 100%) !important;
-  color: var(--amg-navy) !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.06em !important;
-  text-transform: uppercase !important;
-  border-left: 3px solid var(--amg-navy-mid) !important;
-  padding: 8px 12px !important;
-}
-
-/* --- Barra de seleção em lote (processosProActions) --- */
-#processosProActions {
-  font-family: 'Inter', sans-serif !important;
-  background: linear-gradient(135deg, var(--amg-navy) 0%, var(--amg-navy-mid) 100%) !important;
-  border-radius: var(--amg-radius) !important;
-  padding: 10px 16px !important;
-  margin: 8px 0 !important;
-  box-shadow: var(--amg-shadow) !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  flex-wrap: wrap !important;
-  animation: amg-fadeSlideIn 0.2s ease both;
-}
-
-#processosProActions .btn,
-#processosProActions a.newLink {
-  background: rgba(255,255,255,0.12) !important;
-  border: 1px solid rgba(255,255,255,0.20) !important;
-  color: var(--amg-white) !important;
-  border-radius: var(--amg-radius-sm) !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  padding: 5px 12px !important;
-  transition: var(--amg-transition) !important;
-  letter-spacing: 0.02em;
-}
-
-#processosProActions .btn:hover,
-#processosProActions a.newLink:hover {
-  background: rgba(255,255,255,0.24) !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important;
-}
-
-#processosProActions .btn i,
-#processosProActions a.newLink i {
-  color: var(--amg-gold) !important;
-}
-
-/* --- FilterTable Home (busca rápida por tipo, responsável, etc.) --- */
-#filterTableHome,
-select#filterTableHome {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12px !important;
-  border: 1px solid var(--amg-border-mid) !important;
-  border-radius: var(--amg-radius-sm) !important;
-  padding: 5px 8px !important;
-  color: var(--amg-text-mid) !important;
-  transition: var(--amg-transition) !important;
-}
-
-#filterTableHome:focus {
-  border-color: var(--amg-navy) !important;
-  box-shadow: 0 0 0 3px rgba(15,31,61,0.10) !important;
-  outline: none !important;
-}
-
-/* --- Links ativos de filtro da tabela --- */
-a.newLink.filterTableProcessos.newLink_active,
-a.newLink.filterIfraTable.newLink_active {
-  background: var(--amg-navy) !important;
-  color: var(--amg-white) !important;
-  border-radius: var(--amg-radius-sm) !important;
-}
-
-a.newLink.filterTableProcessos.newLink_active i,
-a.newLink.filterIfraTable.newLink_active i {
-  color: var(--amg-gold) !important;
-}
-
-/* --- newLink_confirm — botões de ação confirmada --- */
-a.newLink_confirm,
-a.newLink_confirm:hover {
-  background: linear-gradient(135deg, var(--amg-navy) 0%, var(--amg-navy-mid) 100%) !important;
-  color: var(--amg-white) !important;
-  border-radius: var(--amg-radius-sm) !important;
-  box-shadow: var(--amg-shadow-sm) !important;
-}
-
-a.newLink_confirm i,
-a.newLink_confirm:hover i {
-  color: var(--amg-gold) !important;
-}
-
-/* --- botaoSEI — botões grandes do SEI --- */
-.botaoSEI.newLink {
-  transition: var(--amg-transition) !important;
-}
-.botaoSEI.newLink:hover {
-  filter: brightness(1.15) !important;
-  transform: translateY(-1px) !important;
-}
-
-/* --- seiProForm — formulários internos dos modais --- */
-.seiProForm {
-  font-family: 'Inter', sans-serif !important;
-}
-
-.seiProForm label {
-  font-size: 11.5px !important;
-  font-weight: 600 !important;
-  color: var(--amg-muted) !important;
-  letter-spacing: 0.03em;
-}
-
-.seiProForm select,
-.seiProForm input[type="text"],
-.seiProForm input[type="date"],
-.seiProForm input[type="time"],
-.seiProForm input[type="email"],
-.seiProForm input[type="password"],
-.seiProForm input[type="number"],
-.seiProForm textarea {
-  font-family: 'Inter', sans-serif !important;
-  border: 1px solid var(--amg-border-mid) !important;
-  border-radius: var(--amg-radius-sm) !important;
-  color: var(--amg-text-mid) !important;
-  transition: var(--amg-transition) !important;
-  font-size: 12px !important;
-}
-
-.seiProForm select:focus,
-.seiProForm input:focus,
-.seiProForm textarea:focus {
-  border-color: var(--amg-navy) !important;
-  box-shadow: 0 0 0 3px rgba(15,31,61,0.10) !important;
-  outline: none !important;
-}
-
-.seiProForm .error {
-  background: #fef2f2 !important;
-  color: var(--amg-danger) !important;
-  border-color: var(--amg-danger) !important;
-}
-
-/* --- Painel de favoritos --- */
-.tableFavoritos caption,
-.tableFavoritos th.tituloControle {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  color: var(--amg-muted) !important;
-  letter-spacing: 0.04em !important;
-}
-
-.tableFavoritos .newLink .fa-layers-counter {
-  background: var(--amg-gold) !important;
-  color: var(--amg-navy) !important;
-}
-
-/* --- Checkbox redesenhado nas tabelas --- */
-input.infraCheckbox[type="checkbox"] {
-  accent-color: var(--amg-navy) !important;
-  width: 14px;
-  height: 14px;
-  cursor: pointer;
-}
-
-/* --- Bloqueio de consultas extras — destaque navy --- */
-#divConsultaExtras {
-  border-top: 1px solid var(--amg-border) !important;
-  padding: 10px 16px !important;
-  margin-top: 4px !important;
-}
-
-#divConsultaExtras a.newLink {
-  font-size: 11px !important;
-  color: var(--amg-muted) !important;
-  font-weight: 500 !important;
-}
-
-#divConsultaExtras a.newLink i {
-  color: var(--amg-gold) !important;
-}
-
-/* --- Tooltips de acesso a processos --- */
-div[class*="infraTooltip"],
-#infraTooltipDiv {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11.5px !important;
-  border-radius: var(--amg-radius-sm) !important;
-  box-shadow: var(--amg-shadow) !important;
-  border: 1px solid var(--amg-border) !important;
-}
-
-/* --- Marcadores / Tags — badges coloridos --- */
-.novoMarcador {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
-  border-radius: 20px !important;
-  padding: 2px 8px !important;
-  letter-spacing: 0.03em;
-}
-
-/* --- Chip de prazo (controle de prazo) --- */
-.infoPrazoPro,
-span[class*="prazo"] {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 10px !important;
-  font-weight: 600 !important;
-  border-radius: 20px !important;
-  padding: 2px 7px !important;
-  letter-spacing: 0.02em;
-}
-
-/* --- Caption da tabela com contagem de registros --- */
-caption.infraCaption {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  color: var(--amg-muted) !important;
-  letter-spacing: 0.03em;
-}
-
-caption.infraCaption span {
-  font-weight: 600 !important;
-  color: var(--amg-text-mid) !important;
-}
-
-/* --- Loading / spinner --- */
-.loadingSheet {
-  font-family: 'Inter', sans-serif !important;
-  color: var(--amg-muted) !important;
-}
-
-/* --- Barra de ações do documento (topmenu) --- */
-.newSEI #iconsActions .newLink {
-  transition: var(--amg-transition) !important;
-}
-
-.newSEI #iconsActions .newLink:hover {
-  transform: translateY(-2px) !important;
-  filter: brightness(1.1) !important;
-}
-
-.newSEI #iconsActions .newLink .fa-layers-counter {
-  background: var(--amg-gold) !important;
-  color: var(--amg-navy) !important;
-  font-size: 1.5em;
-}
-
-/* --- Anotação sticky note --- */
-.stickDadosArvore {
-  font-family: 'Inter', sans-serif !important;
-  border-radius: var(--amg-radius) !important;
-  border: 1px solid var(--amg-border) !important;
-  box-shadow: var(--amg-shadow-sm) !important;
-  font-size: 12px !important;
-  color: var(--amg-text-mid) !important;
-  padding: 10px 14px !important;
-}
-
-/* --- Newlink selected (seleção azul → navy) --- */
-.newLink_selected {
-  background-color: var(--amg-navy) !important;
-}
-
-.newLink_selected,
-.newLink_selected i {
-  color: var(--amg-white) !important;
-}
-
-/* --- NewLink active (cinza → navy suave) --- */
-.newLink_active {
-  background-color: var(--amg-surface) !important;
-  color: var(--amg-navy) !important;
-}
-
-.newLink_active i {
-  color: var(--amg-navy) !important;
-}
-
-/* --- Relacionados / processos parciais --- */
-.divRelacionadosParcial a.newLink {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12px !important;
-  color: var(--amg-text-mid) !important;
-  transition: var(--amg-transition) !important;
-}
-
-.divRelacionadosParcial a.newLink:hover {
-  color: var(--amg-navy) !important;
-}
-
-.divRelacionadosParcial .iconStatusProcesso {
-  color: var(--amg-muted) !important;
-  margin-right: 5px !important;
-}
-
-/* --- Fundo geral do SEI na página de processo --- */
-.newSEI body,
-.newSEI #divInfraAreaTela {
-  background: var(--amg-surface) !important;
-}
-
-/* --- Responsive ajuste na home --- */
-@media (max-width: 1024px) {
-  #tblProcessosRecebidos thead th,
-  #tblProcessosGerados thead th {
-    font-size: 10px !important;
-    padding: 7px 5px !important;
-  }
-
-  .especifProc {
-    max-width: 200px !important;
-  }
-}
-
-/* ============================================================
-   DUPLICAÇÃO EM LOTE DE PROCESSOS — Amargosa Design System
-   ============================================================ */
-.amg-duplicar-box {
-  background: #ffffff !important;
-  border: 1px solid var(--amg-border, #e2e8f0) !important;
-  border-left: 4px solid var(--amg-gold, #f59e0b) !important;
-  border-radius: var(--amg-radius, 8px) !important;
-  box-shadow: var(--amg-shadow-sm, 0 1px 3px rgba(15,31,61,0.10)) !important;
-  padding: 16px 20px !important;
-  margin: 15px 0 20px 0 !important;
-  font-family: 'Inter', sans-serif !important;
-  animation: amg-fadeSlideIn 0.22s cubic-bezier(.4,0,.2,1) both;
-}
-
-.amg-duplicar-header {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  flex-wrap: wrap !important;
-  gap: 14px !important;
-}
-
-.amg-duplicar-title {
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-}
-
-.amg-duplicar-title i {
-  font-size: 20px !important;
-  color: var(--amg-navy, #0f1f3d) !important;
-  background: var(--amg-gold-pale, #fffbeb) !important;
-  padding: 10px !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--amg-gold-light, #fde68a) !important;
-}
-
-.amg-duplicar-title strong {
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  color: var(--amg-navy, #0f1f3d) !important;
-  display: block !important;
-  letter-spacing: 0.01em !important;
-}
-
-.amg-duplicar-title span {
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  color: var(--amg-gold, #f59e0b) !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.08em !important;
-}
-
-.amg-duplicar-controls {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  flex-wrap: wrap !important;
-  background: var(--amg-surface, #f8fafc) !important;
-  padding: 8px 14px !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--amg-border, #e2e8f0) !important;
-}
-
-.amg-duplicar-controls label {
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  color: var(--amg-text-mid, #334155) !important;
-  margin: 0 !important;
-}
-
-.amg-input-wrapper {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-}
-
-.amg-input-wrapper input[type="number"] {
-  width: 75px !important;
-  text-align: center !important;
-  font-weight: 700 !important;
-  font-size: 15px !important;
-  color: var(--amg-navy, #0f1f3d) !important;
-  padding: 5px 8px !important;
-  border: 1.5px solid var(--amg-border-mid, #cbd5e1) !important;
-  border-radius: 6px !important;
-  background: #ffffff !important;
-  outline: none !important;
-  transition: var(--amg-transition, all 0.18s ease) !important;
-}
-
-.amg-input-wrapper input[type="number"]:focus {
-  border-color: var(--amg-navy, #0f1f3d) !important;
-  box-shadow: 0 0 0 3px rgba(15,31,61,0.12) !important;
-}
-
-.amg-unit-label {
-  font-size: 12px !important;
-  color: var(--amg-muted, #64748b) !important;
-  font-weight: 500 !important;
-}
-
-.amg-duplicar-badge {
-  margin-top: 12px !important;
-  padding: 10px 14px !important;
-  background: var(--amg-gold-pale, #fffbeb) !important;
-  border-radius: 6px !important;
-  border: 1px solid var(--amg-gold-light, #fde68a) !important;
-  font-size: 12px !important;
-  color: var(--amg-text-mid, #334155) !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-}
-
-.amg-duplicar-badge i {
-  color: var(--amg-gold, #f59e0b) !important;
-  font-size: 14px !important;
-}
-
-.amg-productivity-box {
+    padding: 1em 0.2em;
+    border-top: 1px solid var(--seipro-borda);
+    font-size: 0.6875rem;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--seipro-texto-suave);
+}
+
+/* --- Busca de documentos e duplicacao em lote --- */
+.amg-productivity-box {
     box-sizing: border-box; margin: 8px 4px; padding: 10px;
-    border: 1px solid #cbd5e1; border-radius: 8px;
-    background: #f8fafc; color: #183247; font: 13px/1.45 Arial, sans-serif;
+    border: 1px solid var(--seipro-borda); border-radius: 0.2rem;
+    background: var(--seipro-fundo-suave); color: var(--seipro-texto);
+    font-size: 0.875rem; line-height: 1.5; text-align: left;
 }
+.amg-productivity-box[hidden] { display: none !important; }
 .amg-productivity-box input, .amg-productivity-box select {
-    box-sizing: border-box; max-width: 100%; margin: 4px 0; padding: 6px;
-    border: 1px solid #94a3b8; border-radius: 4px; background: #fff; color: #183247;
+    box-sizing: border-box; max-width: 100%; margin: 4px 0; padding: 0.25rem 0.5rem;
+    border: 1px solid var(--seipro-borda-campo); border-radius: 0.2rem;
+    background: var(--seipro-fundo); color: var(--seipro-texto); font: inherit;
 }
 #amgQtdProcessos { width: 80px; }
 #amgTreeTools input, #amgTreeTools select { width: 100%; }
 .amg-productivity-box button, .amg-batch-dialog button {
-    cursor: pointer; margin: 3px; padding: 6px 8px; border: 1px solid #94a3b8;
-    border-radius: 4px; background: #fff; color: #183247; font: inherit;
+    cursor: pointer; margin: 3px; padding: 0.3rem 0.6rem;
+    border: 1px solid var(--seipro-borda-botao); border-radius: 0.25rem;
+    background: var(--seipro-fundo); color: var(--seipro-texto-botao);
+    font-family: inherit; font-size: 0.8125rem; line-height: 1.5;
+}
+.amg-productivity-box button:hover, .amg-batch-dialog button:not(:disabled):hover {
+    border-color: var(--seipro-azul); background: var(--seipro-azul-claro); color: #fff;
 }
 .amg-productivity-box button:focus-visible, .amg-batch-dialog button:focus-visible {
-    outline: 2px solid #2563eb; outline-offset: 2px;
+    outline: 2px solid var(--seipro-azul); outline-offset: 2px;
 }
 .amg-tree-results { max-height: 320px; overflow: auto; margin: 0; padding-left: 24px; }
 .amg-tree-results li { margin: 6px 0; overflow-wrap: anywhere; }
 .amg-tree-results .amg-tree-open { display: block; text-align: left; width: 95%; }
 .amg-batch-overlay {
     position: fixed; inset: 0; z-index: 2147483646; display: flex;
-    align-items: center; justify-content: center; background: #0f1f3dbb;
+    align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.3);
 }
 .amg-batch-dialog {
     box-sizing: border-box; width: 620px; max-width: 94vw; max-height: 90vh; overflow: auto;
-    padding: 24px; border-radius: 12px; background: #fff; color: #183247;
-    box-shadow: 0 12px 50px #0005; font: 14px/1.5 Arial, sans-serif;
+    padding: 0 20px 16px; border: 1px solid var(--seipro-azul);
+    background: var(--seipro-fundo); color: var(--seipro-texto);
+    font-size: 0.875rem; line-height: 1.5; text-align: left;
 }
-.amg-batch-dialog h2 { margin-top: 0; font-size: 19px; color: #183247; }
-.amg-batch-dialog progress { width: 100%; }
+.amg-batch-dialog h2 {
+    margin: 0 -20px 16px; padding: 6px 20px;
+    background: var(--seipro-azul); color: #fff; font-size: 1.125rem; font-weight: 400;
+}
+.amg-batch-dialog progress { width: 100%; accent-color: var(--seipro-azul-claro); }
 .amg-batch-dialog ol { max-height: 260px; overflow: auto; padding-left: 24px; }
 .amg-batch-dialog li { margin: 8px 0; overflow-wrap: anywhere; }
-.amg-batch-dialog a { color: #174b9b; text-decoration: underline; margin-left: 8px; }
+.amg-batch-dialog a { color: var(--seipro-azul); text-decoration: underline; margin-left: 8px; }
 .amg-batch-dialog textarea { width: 95%; height: 110px; }
 .amg-batch-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 5px; }
 .amg-batch-dialog button:disabled { opacity: .55; cursor: default; }
-.dark-mode .amg-productivity-box { background: #253344; color: #edf2f7; border-color: #64748b; }
-.amg-productivity-box[hidden] { display: none !important; }
 #amgTreeSearchToggle {
     all: unset !important;
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
     vertical-align: middle !important; width: 20px !important; height: 20px !important;
     margin: 0 2px !important; cursor: pointer !important; font: 14px/20px Arial, sans-serif !important;
 }
-#amgTreeSearchToggle:focus-visible { outline: 2px solid #2563eb !important; border-radius: 3px !important; }
+#amgTreeSearchToggle:focus-visible { outline: 2px solid var(--seipro-azul) !important; border-radius: 3px !important; }
 #amgTreeSearchToggle::before, #amgTreeSearchToggle::after { content: none !important; }
