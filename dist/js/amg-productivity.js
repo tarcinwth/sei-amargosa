@@ -412,7 +412,38 @@
     }
     // "Estou pagando": assigns the process to the current user with the SEI's own form,
     // so the name shows in the process list for the whole unit.
-    async function readAssignment(url, userPrefix) {
+    // Who is logged in, among the people of the unit. Installations differ in where the login shows:
+    // "SEI_<orgao>_<login>" in the cookie prefix, "Name (login/ORGAO)" or "Name - login/ORGAO" in the top bar.
+    // Never guesses: with no exact match, or with a tie, the user is asked.
+    function findMe(people, { prefixes = [], users = [] }) {
+        const fits = (person, login) => prefixes.some(prefix => prefix.toLowerCase().endsWith('_' + login))
+            || users.some(user => {
+                const text = user.toLowerCase();
+                for (let at = text.indexOf(login); at >= 0; at = text.indexOf(login, at + 1)) {
+                    if (/^$|[\s(]/.test(text.charAt(at - 1)) && /^(?:[\/)@]|\s*$)/.test(text.slice(at + login.length))) return true;
+                }
+                return false;
+            });
+        const byLogin = people.filter(person => person.login && fits(person, person.login.toLowerCase()))
+            .sort((a, b) => b.login.length - a.login.length);
+        if (byLogin.length) return byLogin[0];
+        const names = users.map(user => normalize(user.replace(/\s*(?:\(.*|-\s.*)$/, '')));
+        const byName = people.filter(person => names.includes(normalize(person.name)));
+        return byName.length === 1 ? byName[0] : null;
+    }
+    // The answer to "who are you?" is kept for that logged-in user only. When the page does not
+    // show who that is, it lasts until the tab closes, because the computer may be shared.
+    const chosenKey = 'amgClaimUser';
+    function chosenLogin({ users = [] }, login) {
+        try {
+            const store = users.length ? localStorage : sessionStorage;
+            const user = users.join('|');
+            if (login) store.setItem(chosenKey, JSON.stringify({ user, login }));
+            const saved = JSON.parse(store.getItem(chosenKey) || 'null');
+            return saved && saved.user === user ? saved.login : null;
+        } catch (_) { return login || null; }
+    }
+    async function readAssignment(url, identity) {
         const page = await request(url);
         const select = page.doc.querySelector('select#selAtribuicao, select[name="selAtribuicao"]');
         const form = select && select.closest('form');
@@ -422,12 +453,10 @@
             const [login, ...name] = option.textContent.trim().split(' - ');
             return { id: option.value, login: login.trim(), name: name.join(' - ').trim() || login.trim() };
         });
-        // The prefix is SEI_<orgao>_<login>. The longest match wins when a login has "_".
-        const prefix = String(userPrefix || '').toLowerCase();
-        const me = people.filter(person => prefix.endsWith('_' + person.login.toLowerCase()))
-            .sort((a, b) => b.login.length - a.login.length)[0] || null;
+        const chosen = chosenLogin(identity);
+        const me = findMe(people, identity) || people.find(person => person.login === chosen) || null;
         const owner = people.find(person => person.id === select.value) || null;
-        return { form, select, action, encoding: page.encoding, me, owner };
+        return { form, select, action, encoding: page.encoding, people, me, owner };
     }
     // The SEI reads forms as ISO-8859-1. Sending UTF-8 would corrupt accents in existing notes.
     const latinBytes = new Map([...new TextDecoder('windows-1252').decode(Uint8Array.from({ length: 256 }, (_, i) => i))].map((char, byte) => [char, byte]));
@@ -480,7 +509,7 @@
         if (!confirmed || saved.others !== note.others) throw new Error('O SEI n\u00e3o confirmou a anota\u00e7\u00e3o. Confira o texto dela.');
         return saved;
     }
-    function initClaim(doc, { url, noteUrl, userPrefix, readOnOpen = true, onNote = () => {} }) {
+    function initClaim(doc, { url, noteUrl, identity = () => ({}), readOnOpen = true, onNote = () => {} }) {
         // Lives in the existing "Atribuicao" panel of the tree.
         const panel = doc.querySelector('.panelDadosArvore[data-type="responsaveis"] .infoDadosArvore');
         const link = url && safeURL(url, doc.location.href);
@@ -491,17 +520,18 @@
         const claim = element(doc, 'button', 'Estou pagando', { type: 'button', title: 'Coloca o seu nome e o hor\u00e1rio neste processo' });
         const finish = element(doc, 'button', 'Terminei', { type: 'button', title: 'Tira o aviso de pagamento. O processo continua no seu nome' });
         const cancel = element(doc, 'button', 'Cancelar', { type: 'button' });
-        row.append(text, claim, finish, cancel); panel.append(row);
+        const who = element(doc, 'select', null, { 'aria-label': 'Quem \u00e9 voc\u00ea?' });
+        row.append(text, who, claim, finish, cancel); panel.append(row);
         const buttons = [claim, finish, cancel];
         let askedAbout = null; // person the user was warned about
         let busy = false;
         function show(message, { button = 'Estou pagando', asking = false, paying = false } = {}) {
             text.textContent = message; text.hidden = !message;
             claim.textContent = button; claim.hidden = !button;
-            finish.hidden = !paying; cancel.hidden = !asking;
+            finish.hidden = !paying; cancel.hidden = !asking; who.hidden = true;
         }
         async function read() {
-            const [assignment, note] = await Promise.all([readAssignment(link.href, userPrefix), noteLink ? readNote(noteLink.href) : null]);
+            const [assignment, note] = await Promise.all([readAssignment(link.href, identity()), noteLink ? readNote(noteLink.href) : null]);
             const { me, owner } = assignment;
             const payer = note && note.payer;
             return { assignment, me, owner, payer, mine: Boolean(me && owner && owner.id === me.id), paying: Boolean(me && payer && payer.login === me.login.toLowerCase()) };
@@ -524,10 +554,20 @@
         }
         const refresh = () => run(async () => showState(await read()));
         claim.addEventListener('click', () => run(async () => {
+            if (!who.hidden) {
+                if (!who.value) return;
+                chosenLogin(identity(), who.value);
+            }
             // Read again: someone may have taken it since the page was opened.
             const current = await read();
             const { me, owner, payer, mine, paying } = current;
-            if (!me) throw new Error('N\u00e3o encontrei seu usu\u00e1rio na lista de atribui\u00e7\u00e3o desta unidade.');
+            if (!me) {
+                show('Quem \u00e9 voc\u00ea?', { button: 'Confirmar', asking: true });
+                who.replaceChildren(element(doc, 'option', 'Escolha seu usu\u00e1rio', { value: '' }),
+                    ...current.assignment.people.map(person => element(doc, 'option', person.login + ' - ' + person.name, { value: person.login })));
+                who.hidden = false;
+                return;
+            }
             if (mine && (paying || !noteLink)) return showState(current);
             const warning = payer && !paying ? { id: 'pagando:' + payer.login + payer.since, text: payer.name + ' est\u00e1 pagando desde ' + payer.since }
                 : owner && !mine ? { id: owner.id, text: 'Est\u00e1 com ' + owner.name } : null;
@@ -537,7 +577,7 @@
             }
             if (!mine) {
                 await submitForm(current.assignment, current.assignment.select.name || 'selAtribuicao', me.id);
-                const saved = await readAssignment(link.href, userPrefix);
+                const saved = await readAssignment(link.href, identity());
                 if (!saved.owner || saved.owner.id !== me.id) throw new Error('O SEI n\u00e3o confirmou a troca. Confira a atribui\u00e7\u00e3o.');
             }
             if (noteLink) { await writePayer(noteLink.href, me); onNote(); }

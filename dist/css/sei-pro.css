@@ -4522,6 +4522,7 @@ div#dialogBoxDocLote p {
 /* --- Arvore: "Estou pagando", dentro do painel Atribuicao --- */
 #amgClaim { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 4px 5px 0; }
 #amgClaim button { all: unset; cursor: pointer; color: var(--seipro-azul); font-weight: 600; }
+#amgClaim select { flex: 1 1 100%; min-width: 0; max-width: 100%; font: inherit; }
 #amgClaim [hidden] { display: none; }
 #amgClaim button:hover { text-decoration: underline; }
 #amgClaim button:focus-visible { outline: 2px solid var(--seipro-azul); outline-offset: 2px; }
