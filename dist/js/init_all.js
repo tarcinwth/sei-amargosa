@@ -3,14 +3,6 @@ var isNewSEI = $('#divInfraSidebarMenu ul#infraMenu').length ? true : false;
 var isSEI_5 = isNewSEI && sessionStorage.getItem('versaoSei') && compareVersionNumbers_initall(sessionStorage.getItem('versaoSei'),'5') >= 0 ? true : false;
 var frmEditor = isSEI_5 ? $('.infra-editor__editor-completo') : $('#frmEditor');
 
-function loadScriptSafe(path, callback) {
-    var filename = path.split('/').pop().split('?')[0];
-    if ($('script[src*="' + filename + '"]').length > 0) {
-        if (callback) callback();
-        return;
-    }
-    $.getScript(path, callback);
-}
 
 if (!frmEditor.length 
     // && (!isNewSEI || (isNewSEI && typeof loadFunctionsPro === 'undefined'))
@@ -91,7 +83,7 @@ function loadStylePro(url, elementTo) {
     }
 }
 function loadFilesUI() {
-    if (typeof jQuery.ui === 'undefined') $.getScript(getUrlExtension('js/lib/jquery-ui.min.js'));
+    if (typeof jQuery.ui === 'undefined') loadScriptSafe(getUrlExtension('js/lib/jquery-ui.min.js'));
     loadStylePro(getUrlExtension('css/jquery-ui.css'), 'head');
 }
 function pathExtensionSEIPro() {
@@ -148,11 +140,7 @@ function loadScriptProAll() {
         loadScriptSafe(getUrlExtension("js/lib/jmespath.min.js"));
         loadScriptSafe(getUrlExtension("js/lib/purify.min.js"));
 
-        loadScriptSafe(getUrlExtension("js/lib/disable-amd.js"), function() {
-            loadScriptSafe(getUrlExtension("js/lib/moment.min.js"), function() {
-                loadScriptSafe(getUrlExtension("js/lib/restore-amd.js"));
-            });
-        });
+
 
         loadScriptSafe(getUrlExtension("js/lib/jquery.tablesorter.combined.min.js"));
         loadScriptSafe(getUrlExtension("js/lib/chosen.jquery.min.js"));

@@ -2,35 +2,19 @@ const compareVersionNumbers_init = (v1, v2) => /^\d+(\.\d+)*$/.test(v1) && /^\d+
 var isNewSEI = $('#divInfraSidebarMenu ul#infraMenu').length ? true : false;
 var isSEI_5 = isNewSEI && sessionStorage.getItem('versaoSei') && compareVersionNumbers_init(sessionStorage.getItem('versaoSei'),'5') >= 0 ? true : false;
 var frmEditor = isSEI_5 ? $('.infra-editor__editor-completo') : $('#frmEditor');
-var frmEditor5Exists = $('html script[charset="utf-8"]').last().html().includes('INFRA_EDITOR_CONFIG');
+var frmEditor5Exists = ($('html script[charset="utf-8"]').last().html() || '').includes('INFRA_EDITOR_CONFIG');
 
-function loadScriptSafe(path, callback) {
-    var filename = path.split('/').pop().split('?')[0];
-    if ($('script[src*="' + filename + '"]').length > 0) {
-        if (callback) callback();
-        return;
-    }
-    $.getScript(path, callback);
-}
 
 if ($('script[src*="jquery"]').not('[src*="chrome-extension"]').length === 0) {
     loadScriptSafe(getUrlExtension("js/lib/jquery-3.4.1.min.js"));
 }
 loadScriptSafe(getUrlExtension("js/lib/jmespath.min.js"));
 loadScriptSafe(getUrlExtension("js/lib/purify.min.js"));
-loadScriptSafe(getUrlExtension("js/lib/disable-amd.js"), function() {
-    loadScriptSafe(getUrlExtension("js/lib/moment.min.js"), function() {
-        loadScriptSafe(getUrlExtension("js/lib/moment-duration-format.min.js"), function() {
-            loadScriptSafe(getUrlExtension("js/lib/moment-weekday-calc.js"), function() {
-                loadScriptSafe(getUrlExtension("js/lib/restore-amd.js"));
-            });
-        });
-    });
-});
+
 loadScriptSafe(getUrlExtension("js/lib/crypto-js.min.js"));
 loadScriptSafe(getUrlExtension("js/lib/diff2html.min.js"));
 loadScriptSafe(getUrlExtension("js/sei-pro-docs-lote.js"));
-if (typeof loadFunctionsPro === 'undefined' || window.name != '') loadScriptSafe(getUrlExtension("js/sei-functions-pro.js"));
+loadScriptSafe(getUrlExtension("js/sei-functions-pro.js"));
 
 function divIconsLoginPro() {
     var html_initLogin = '<div class="infraAcaoBarraSistema sheetsLoginPro" style="display: inline-block;">'
@@ -170,7 +154,7 @@ function loadDataBaseApiAtividadesPro(dataValues) {
             typeof dataPerfil.CLIENT_ID !== 'undefined' &&
             typeof dataPerfil.API_KEY !== 'undefined' ) {
             setSessionGoogle(dataPerfil.baseTipo, {CLIENT_ID_PRO: dataPerfil.CLIENT_ID, API_KEY_PRO: dataPerfil.API_KEY, spreadsheetIdProjetos_Pro: dataPerfil.spreadsheetId});
-            $.getScript(getUrlExtension("js/sei-gantt.js"));
+            loadScriptSafe(getUrlExtension("js/sei-gantt.js"));
     } else {
         console.log('loadDataBaseSheetsProjetosPro','ERROR!!!');
         localStorage.removeItem('loadEtapasSheet');
@@ -188,7 +172,7 @@ function loadDataBaseSheetsFormulariosPro(dataValues) {
             typeof dataPerfil.CLIENT_ID !== 'undefined' &&
             typeof dataPerfil.API_KEY !== 'undefined' ) {
             setSessionGoogle(dataPerfil.baseTipo, {CLIENT_ID_PRO: dataPerfil.CLIENT_ID, API_KEY_PRO: dataPerfil.API_KEY, spreadsheetIdFormularios_Pro: dataPerfil.spreadsheetId});
-            $.getScript(getUrlExtension("js/sei-forms.js"));
+            loadScriptSafe(getUrlExtension("js/sei-forms.js"));
     } else {
         console.log('loadDataBaseSheetsFormulariosPro','ERROR!!!');
         localStorage.removeItem('loadFormulariosSheet');
@@ -206,7 +190,7 @@ function loadDataBaseSheetsProcessosPro(dataValues) {
             typeof dataPerfil.CLIENT_ID !== 'undefined' &&
             typeof dataPerfil.API_KEY !== 'undefined' ) {
             setSessionGoogle(dataPerfil.baseTipo, {CLIENT_ID_PRO: dataPerfil.CLIENT_ID, API_KEY_PRO: dataPerfil.API_KEY, spreadsheetIdSyncProcessos_Pro: dataPerfil.spreadsheetId});
-            $.getScript(getUrlExtension("js/sei-sync-processos.js"));
+            loadScriptSafe(getUrlExtension("js/sei-sync-processos.js"));
     } else {
         console.log('loadDataBaseSheetsProcessosPro','ERROR!!!');
         localStorage.removeItem('loadSyncProcessosSheet');
@@ -290,7 +274,7 @@ function loadStylePro(url, elementTo) {
     }
 }
 function loadFilesUI() {
-    if (typeof jQuery.ui === 'undefined') $.getScript(getUrlExtension('js/lib/jquery-ui.min.js'));
+    if (typeof jQuery.ui === 'undefined') loadScriptSafe(getUrlExtension('js/lib/jquery-ui.min.js'));
     loadStylePro(getUrlExtension('css/jquery-ui.css'), 'head');
 }
 function loadStyleDesign(body = $('body'), secondClass = false) {

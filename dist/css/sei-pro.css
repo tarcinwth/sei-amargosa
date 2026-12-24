@@ -5492,4 +5492,51 @@ caption.infraCaption span {
   font-size: 14px !important;
 }
 
-
+.amg-productivity-box {
+    box-sizing: border-box; margin: 8px 4px; padding: 10px;
+    border: 1px solid #cbd5e1; border-radius: 8px;
+    background: #f8fafc; color: #183247; font: 13px/1.45 Arial, sans-serif;
+}
+.amg-productivity-box input, .amg-productivity-box select {
+    box-sizing: border-box; max-width: 100%; margin: 4px 0; padding: 6px;
+    border: 1px solid #94a3b8; border-radius: 4px; background: #fff; color: #183247;
+}
+#amgQtdProcessos { width: 80px; }
+#amgTreeTools input, #amgTreeTools select { width: 100%; }
+.amg-productivity-box button, .amg-batch-dialog button {
+    cursor: pointer; margin: 3px; padding: 6px 8px; border: 1px solid #94a3b8;
+    border-radius: 4px; background: #fff; color: #183247; font: inherit;
+}
+.amg-productivity-box button:focus-visible, .amg-batch-dialog button:focus-visible {
+    outline: 2px solid #2563eb; outline-offset: 2px;
+}
+.amg-tree-results { max-height: 320px; overflow: auto; margin: 0; padding-left: 24px; }
+.amg-tree-results li { margin: 6px 0; overflow-wrap: anywhere; }
+.amg-tree-results .amg-tree-open { display: block; text-align: left; width: 95%; }
+.amg-batch-overlay {
+    position: fixed; inset: 0; z-index: 2147483646; display: flex;
+    align-items: center; justify-content: center; background: #0f1f3dbb;
+}
+.amg-batch-dialog {
+    box-sizing: border-box; width: 620px; max-width: 94vw; max-height: 90vh; overflow: auto;
+    padding: 24px; border-radius: 12px; background: #fff; color: #183247;
+    box-shadow: 0 12px 50px #0005; font: 14px/1.5 Arial, sans-serif;
+}
+.amg-batch-dialog h2 { margin-top: 0; font-size: 19px; color: #183247; }
+.amg-batch-dialog progress { width: 100%; }
+.amg-batch-dialog ol { max-height: 260px; overflow: auto; padding-left: 24px; }
+.amg-batch-dialog li { margin: 8px 0; overflow-wrap: anywhere; }
+.amg-batch-dialog a { color: #174b9b; text-decoration: underline; margin-left: 8px; }
+.amg-batch-dialog textarea { width: 95%; height: 110px; }
+.amg-batch-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 5px; }
+.amg-batch-dialog button:disabled { opacity: .55; cursor: default; }
+.dark-mode .amg-productivity-box { background: #253344; color: #edf2f7; border-color: #64748b; }
+.amg-productivity-box[hidden] { display: none !important; }
+#amgTreeSearchToggle {
+    all: unset !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    vertical-align: middle !important; width: 20px !important; height: 20px !important;
+    margin: 0 2px !important; cursor: pointer !important; font: 14px/20px Arial, sans-serif !important;
+}
+#amgTreeSearchToggle:focus-visible { outline: 2px solid #2563eb !important; border-radius: 3px !important; }
+#amgTreeSearchToggle::before, #amgTreeSearchToggle::after { content: none !important; }

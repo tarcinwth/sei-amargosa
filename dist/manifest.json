@@ -3,14 +3,14 @@
   "name": "SEI PRO | Amargosa",
   "short_name": "SEI Pro AMG",
   "description": "Fork SEI PRO personalizado para a Prefeitura de Amargosa – BA | SUFIN / SEAFI | by Tarcio Rodrigues",
-  "version": "1.6.2",
+  "version": "1.6.4",
   "author": "Tarcio Rodrigues — SUFIN/SEAFI — Prefeitura de Amargosa",
   "homepage_url": "https://sei-pro.github.io/sei-pro",
   "icons": {
-    "16": "icons/icon-16.png",
-    "32": "icons/icon-32.png",
-    "48": "icons/icon-48.png",
-    "128": "icons/icon-128.png"
+    "16": "icons/seipro_amargosa_icon_1783988284426.png",
+    "32": "icons/seipro_amargosa_icon_1783988284426.png",
+    "48": "icons/seipro_amargosa_icon_1783988284426.png",
+    "128": "icons/seipro_amargosa_icon_1783988284426.png"
   },
   "options_page": "html/options.html",
   "options_ui": {
@@ -32,7 +32,9 @@
         "js/lib/moment-duration-format.min.js",
         "js/lib/jquery.tagsinput-revisited.js",
         "js/lib/chosen.jquery.min.js",
+        "js/amg-productivity.js",
         "js/sei-functions-pro.js",
+        "js/script-loader.js",
         "js/init_all.js"
       ],
       "css": [
@@ -138,8 +140,10 @@
         "js/lib/moment.min.js",
         "js/lib/moment-weekday-calc.js",
         "js/lib/moment-duration-format.min.js",
+        "js/amg-productivity.js",
         "js/sei-functions-pro.js",
         "js/lib/jquery.tablesorter.combined.min.js",
+        "js/script-loader.js",
         "js/init.js"
       ],
       "css": [
@@ -188,7 +192,9 @@
         "js/lib/jquery-3.4.1.min.js",
         "js/lib/jmespath.min.js",
         "js/lib/purify.min.js",
+        "js/amg-productivity.js",
         "js/sei-functions-pro.js",
+        "js/script-loader.js",
         "js/init.js"
       ],
       "all_frames": true,
@@ -204,6 +210,7 @@
     {
       "js": [
         "js/lib/jquery-3.4.1.min.js",
+        "js/script-loader.js",
         "js/init_arvore.js"
       ],
       "css": [
@@ -224,6 +231,7 @@
     {
       "js": [
         "js/lib/jquery-3.4.1.min.js",
+        "js/script-loader.js",
         "js/init_visualizacao.js"
       ],
       "all_frames": true,
@@ -263,6 +271,7 @@
         "js/lib/moment-weekday-calc.js",
         "js/lib/moment-duration-format.min.js",
         "js/lib/jquery-qrcode-0.18.0.min.js",
+        "js/script-loader.js",
         "js/init.js"
       ],
       "css": [
@@ -343,7 +352,7 @@
         "js/sei-legis.js",
         "js/sei-pro-visualizacao-chosen.js",
         "js/sei-pro-docs-lote.js",
-        "icons/icon-32.png",
+        "icons/seipro_amargosa_icon_1783988284426.png",
         "css/sei-pro.css",
         "css/dropzone.min.css",
         "css/jquery-ui.css",
@@ -441,7 +450,9 @@
         "icons/menu/import.png",
         "icons/menu/table.png",
         "icons/menu/legis.png",
-        "icons/menu/openai.png"
+        "icons/menu/openai.png",
+        "js/amg-productivity.js",
+        "js/amg-runtime-ready.js"
       ],
       "matches": [
         "*://*.br/*",

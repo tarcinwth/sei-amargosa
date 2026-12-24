@@ -50,7 +50,7 @@ function encodeUrlUploadArvore(response, params) {
 }
 function initToolbarDocs(TimeOut = 9000) {
     if (TimeOut <= 0) { return; }
-    if (typeof jmespath !== 'undefined' && typeof typeof $().toolbar !== 'undefined') { 
+    if (typeof jmespath !== 'undefined' && typeof $.fn.toolbar === 'function') { 
         setToolbarDocs();
     } else {
         setTimeout(function(){ 
@@ -1484,9 +1484,13 @@ function initDadosProcessoArvore(TimeOut = 1000) {
 }
 
 function scrapeProcessoLocal() {
+    if (window.amgInfoRequestPending) return;
+    var status = $('#amgProcessInfoStatus');
+    if (!status.length) status = $('<div id="amgProcessInfoStatus" role="status" class="amg-productivity-box"></div>').appendTo('body');
+    status.text('Carregando informações do processo…');
     var match = window.location.href.match(/[?&](id_procedimento|id_protocolo)=([^&]+)/);
     var id_procedimento = match ? match[2] : null;
-    if (!id_procedimento) return;
+    if (!id_procedimento) { status.text('Não foi possível identificar o processo.'); return; }
 
     var href = jmespath.search(arrayLinksArvore, "[?name=='Consultar/Alterar Processo'].url | [0]");
     if (!href) {
@@ -1496,11 +1500,18 @@ function scrapeProcessoLocal() {
         href = 'controlador.php?acao=procedimento_consultar&id_procedimento=' + id_procedimento;
     }
 
+    window.amgInfoRequestPending = true;
     $.ajax({
         url: href,
-        dataType: 'text'
+        dataType: 'text',
+        timeout: 30000
     }).done(function (html) {
-        var $html = $(html);
+        var $html = $(new DOMParser().parseFromString(html, 'text/html'));
+        if (!$html.find('#txtDescricao, #lblDescricao, #lblTipoProcedimento, #selTipoProcedimento').length) {
+            status.text('O SEI não retornou as informações esperadas. Confira a sessão e tente novamente.');
+            $('<button type="button">Tentar novamente</button>').appendTo(status).on('click', scrapeProcessoLocal);
+            return;
+        }
         var prop = {};
         
         var txtDescricao = $html.find('#txtDescricao').val() || $html.find('#lblDescricao').text() || '';
@@ -1547,7 +1558,11 @@ function scrapeProcessoLocal() {
         parent.dadosProcessoPro.propProcesso = prop;
 
         setDadosProcessoArvore({ propProcesso: prop });
-    });
+        status.remove();
+    }).fail(function () {
+        status.text('Não foi possível carregar as informações do processo. ');
+        $('<button type="button">Tentar novamente</button>').appendTo(status).on('click', scrapeProcessoLocal);
+    }).always(function () { window.amgInfoRequestPending = false; });
 }
 function sticknoteUpdate(this_, value, type, priority = false, mode = 'insert') {
     var _this = $(this_);
@@ -2487,7 +2502,6 @@ function stylePanelArvore() {
             disableQuery = checkHostLimit() ? disableQuery : '';
 
         $('#frmArvore').append(htmlAtividades+htmlResponsaveis+disableQuery);
-
         // Assinatura SEI PRO | Amargosa
         if ($('.amg-assinatura').length === 0) {
             var htmlAssinatura = '<div class="amg-assinatura">' +
@@ -2589,27 +2603,8 @@ function loadStyleDesign(loop = 3) {
         }
     }
 }
-function initNumericDocsPro(loop = true) {
-    var sumP = getSumDocsPasta(loop);
-    $('.numericDocsPro').remove();
-    var folderDiv = $('.infraArvore[id*="divPASTA"]');
-    if (folderDiv.length) {
-        folderDiv.each(function(){
-            var _this = $(this);
-            var folder = _this.attr('id');
-                folder = (typeof folder !== 'undefined') ? folder.replace('divPASTA', '') : false;
-                folder = (folder) ? parseInt(folder) : false;
-            var initCount = (folder * sumP) - sumP;
-            _this.find(anchorDoc).each(function(i){
-                var count = initCount+i+1;
-                $(this).before('<span class="numericDocsPro" data-count="'+count+'"></span>');
-            });
-        });
-    } else {
-        $(`#container ${anchorDoc}`).each(function(i){
-            $(this).before('<span class="numericDocsPro" data-count="'+(i+1)+'"></span>');
-        });
-    }
+function initNumericDocsPro() {
+    if (typeof AmgProductivity !== 'undefined') AmgProductivity.numberLoadedDocuments(document);
 }
 function getSumDocsPasta(loop) {
     if (parent.getOptionsPro('sumDocsPasta')) {
@@ -2721,6 +2716,7 @@ function initOnClickPasta() {
 }
 */
 function initSeiProArvore(loop = true) {
+    if (typeof AmgProductivity !== "undefined") AmgProductivity.initTree(document);
     loadStyleDesign();
     checkProcessoSigiloso();
     if (typeof parent.checkCapacidade !== 'undefined' && parent.checkCapacidade('view_prescricoes') && parent.checkConfigValue('gerenciarprescricoes')) initPanelPrescricaoProcesso();

@@ -35,16 +35,39 @@ function loadFile() {
     
     var fr = new FileReader();
     fr.onload = function(e) { 
-        var result = JSON.parse(e.target.result);        
+        var result;
+        try {
+            result = JSON.parse(e.target.result);
+            if (!validAmgConfig(result)) throw new Error('invalid');
+        } catch (error) {
+            alertaBoxPro('Error', 'exclamation-triangle', 'Arquivo inválido. Importe um JSON exportado pela extensão. As configurações atuais foram mantidas.');
+            return;
+        }
         chrome.storage.sync.set({
             dataValues: JSON.stringify(result)
         }, function() {
+            if (chrome.runtime.lastError) {
+                alertaBoxPro('Error', 'exclamation-triangle', 'Não foi possível gravar as configurações. Verifique o tamanho do arquivo importado.');
+                return;
+            }
             // Update status to let user know options were saved.
             alertaBoxPro('Sucess', 'check-circle', 'Configura\u00e7\u00f5es carregadas com sucesso!');
             //location.reload(true);
         });
     }
     fr.readAsText(files.item(0));
+}
+
+function validAmgConfig(value) {
+    return Array.isArray(value) && value.every(function (entry) {
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
+        if (Object.prototype.hasOwnProperty.call(entry, 'configGeral')) {
+            return Array.isArray(entry.configGeral) && entry.configGeral.every(function (setting) {
+                return setting && typeof setting.name === 'string' && Object.prototype.hasOwnProperty.call(setting, 'value');
+            });
+        }
+        return typeof entry.baseName === 'string';
+    });
 }
 
 function downloadFile() {

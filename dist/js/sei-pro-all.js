@@ -623,6 +623,32 @@ function initQuickViewSearch(TimeOut = 9000) {
         }, 500);
     }
 }
+function initProcessUnitRouting(TimeOut = 9000) {
+    if (!isNewSEI) return;
+    var form = document.querySelector('#frmProtocoloPesquisaRapida');
+    if (!form) {
+        if (TimeOut > 0) setTimeout(function() { initProcessUnitRouting(TimeOut - 500); }, 500);
+        return;
+    }
+    if (form.dataset.processUnitRoutingBound) return;
+    form.dataset.processUnitRoutingBound = 'true';
+    form.addEventListener('submit', function(event) {
+        var field = form.querySelector('[name="txtPesquisaRapida"]');
+        var protocol = field ? field.value.trim() : '';
+        if (!/^\d{4,7}\.\d{4,8}\/\d{4}-\d{2}$/.test(protocol)) return;
+        event.preventDefault();
+        if (form.dataset.processUnitRoutingBusy) return;
+        form.dataset.processUnitRoutingBusy = 'true';
+        var used = false;
+        var continueSearch = function() {
+            if (used) return;
+            used = true;
+            delete form.dataset.processUnitRoutingBusy;
+            HTMLFormElement.prototype.submit.call(form);
+        };
+        openProcessInLastReceivingUnit(protocol, continueSearch);
+    }, true);
+}
 function markQuickViewSearch(this_) {
     var _this = $(this_);
     $('#conteudo .resultado tr.infraTrAcessada').removeClass('infraTrAcessada');
@@ -917,6 +943,7 @@ function initSeiProAll() {
     initReplaceSelectAll();
     initAppendIconFavorites();
     initQuickViewSearch();
+    initProcessUnitRouting();
     initObserveUrlPage();
     initSlimPro();
     initCheckLoadJqueryUI();
