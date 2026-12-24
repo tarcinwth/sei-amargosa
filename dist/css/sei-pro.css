@@ -1859,7 +1859,7 @@ table.moreInfoBox td:first-child,
 }
 .kanban-container .kanban-board[data-id="_niniciadas"] .kanban-title-board::before {
     content: "\f017";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     padding-right: 10px;
     color: #989898;
 }
@@ -1869,7 +1869,7 @@ table.moreInfoBox td:first-child,
 }
 .kanban-container .kanban-board[data-id="_iniciadas"] .kanban-title-board::before {
     content: "\f144";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     padding-right: 10px;
     color: var(--seipro-azul);
 }
@@ -1879,7 +1879,7 @@ table.moreInfoBox td:first-child,
 }
 .kanban-container .kanban-board[data-id="_pausadas"] .kanban-title-board::before {
     content: "\f28b";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     padding-right: 10px;
     color: #989898;
 }
@@ -1889,7 +1889,7 @@ table.moreInfoBox td:first-child,
 }
 .kanban-container .kanban-board[data-id="_concluidas"] .kanban-title-board::before {
     content: "\f058";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     padding-right: 10px;
     color: #9cb639;
 }
@@ -1899,7 +1899,7 @@ table.moreInfoBox td:first-child,
 }
 .kanban-container .kanban-board[data-id="_avaliadas"] .kanban-title-board::before {
     content: "\f005";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     padding-right: 10px;
     color: #fed35b;
 }
@@ -1909,18 +1909,18 @@ table.moreInfoBox td:first-child,
 }
 .kanban-container .kanban-board[data-id="_arquivadas"] .kanban-title-board::before {
     content: "\f187";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     padding-right: 10px;
     color: #989898;
 }
 .seiSlim .kanban-container .kanban-board .kanban-title-board::before {
-    font-family: 'Font Awesome 5 Pro' !important;
+    font-family: 'SEI Icones' !important;
 }
 #processosKanban .kanban-container .kanban-board-header {
     background-color: #e2e4e6;
 }
 #processosKanban .kanban-container .kanban-board .kanban-title-board::before {
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     padding-right: 10px;
     color: #747474;
 }
@@ -2004,7 +2004,7 @@ table.moreInfoBox td:first-child,
 .kanban-container .kanban-item.tagKanName_date_pausado:before {
     content: "\f04c";
     position: absolute;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     font-size: 60pt;
     text-align: center;
     color: #9898983d;
@@ -2208,7 +2208,7 @@ table.moreInfoBox td:first-child,
 .dz-drag-hover:before {
     content: "\f093";
     font-size: 80px;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     text-align: center;
     font-weight: 600;
     position: fixed;
@@ -2224,7 +2224,7 @@ table.moreInfoBox td:first-child,
 }
 .seiSlim.seiSlim_parent.dz-drag-hover:before,
 .seiSlim.seiSlim_arvore.dz-drag-hover:before {
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
 }
 .seiSlim.seiSlim_parent.dz-drag-hover::before {
     padding: calc(25% - 40px) 0;
@@ -2697,7 +2697,7 @@ td.content_desc {
 td.editCellLoading:after {
     content: "\f2f1" !important;
     position: absolute;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: var(--seipro-azul) !important;
     animation: fa-spin 2s linear infinite;
     margin-left: 10px;
@@ -2706,7 +2706,7 @@ td.editCellLoading:after {
 td.editCellConfirm:after {
     content: "\f00c";
     position: absolute;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: #64e4a4;
     margin-left: 10px;
     font-weight: 600;
@@ -2714,14 +2714,14 @@ td.editCellConfirm:after {
 td.editCellLoadingError:after {
     content: "\f06a";
     position: absolute;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: #e46e64;
     margin-left: 10px;
     font-weight: 600;
 }
 .dataLoading:before {
     content: "\f2f1" !important;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     width: 50px;
     height: 50px;
     padding: 0;
@@ -2838,7 +2838,7 @@ td.editCellSEI:hover:after,
 td.editCellNew:hover:after,
 td.editCellSelect:hover:after {
     content: "\f303";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     margin-left: 10px;
     color: #d2d2d2;
     font-size: 1.3em;
@@ -2886,7 +2886,7 @@ div#divInfraBarraSistemaE.barSuspenso {
 div#divInfraBarraSistemaPadraoE.barSuspenso:before,
 div#divInfraBarraSistemaE.barSuspenso:before {
     content: "\f0c9";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: #fff;
     font-size: 2em;
     margin: 7px 10px 0 0;
@@ -2901,21 +2901,21 @@ div#divInfraBarraSistemaE.barSuspenso:before {
 }
 .tableOptionConfig tr[data-key="tipo_processo"] td:first-child:before {
     content: "\f07c";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: var(--seipro-azul);
     margin-right: 10px;
     font-weight: 600;
 }
 .tableOptionConfig tr[data-key="etiquetas"] td:first-child:before {
     content: "\f02b";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: var(--seipro-azul);
     margin-right: 10px;
     font-weight: 600;
 }
 .tableOptionConfig tr[data-key="checklist"] td:first-child:before {
     content: "\f14a";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: var(--seipro-azul);
     margin-right: 10px;
     font-size: 12pt;
@@ -3012,7 +3012,7 @@ div#divInfraBarraSistemaE.barSuspenso:before {
 }
 .stickDadosArvore.priority .stickNotePro:before {
     content: "\f06a";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     color: #e46f642d;
     position: absolute;
     top: 10px;
@@ -3216,7 +3216,7 @@ div.infraTooltipTexto i.far {
 }
 .stickNotePro .stickNoteCheck:before {
     content: "\f0c8";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     position: absolute;
     margin-left: -25px;
     font-size: 13pt;
@@ -3995,7 +3995,7 @@ div#dialogBoxDocLote p {
 }
 .chosen-container-single.chosenLoading .chosen-single span:before {
     content: "\f2f1";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     margin: 0 10px;
     color: var(--seipro-azul);
     animation: fa-spin 2s linear infinite;
@@ -4003,7 +4003,7 @@ div#dialogBoxDocLote p {
     display: inline-block;
 }
 .seiSlim .chosen-container-single.chosenLoading .chosen-single span:before {
-    font-family: 'Font Awesome 5 Pro' !important;
+    font-family: 'SEI Icones' !important;
 }
 .cardButton {
     text-align: center;
@@ -4060,7 +4060,7 @@ div#dialogBoxDocLote p {
 .dialogBoxAI #docAISelect_chosen:not(.prompt_personal) li:before,
 .dialogBoxAI #docAISelect_chosen.prompt_personal li:not([data-option-array-index="0"]):before {
     content: "\f15b";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     margin-right: 0.5em;
     font-weight: 500;
     color: #777;
@@ -4075,7 +4075,7 @@ div#dialogBoxDocLote p {
 .dialogBoxAI #docAISelect_chosen:not(.prompt_personal) li[data-option-array-index="0"]:before,
 .dialogBoxAI #docAISelect_chosen.prompt_personal li[data-option-array-index="1"]:before {
     content: "\f002";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     margin-right: 0.5em;
     font-weight: bold;
     color: #777;
@@ -4085,7 +4085,7 @@ div#dialogBoxDocLote p {
 .dialogBoxAI #docAISelect_chosen.prompt_personal.prompt_editor_sei li[data-option-array-index="2"]:before,
 .dialogBoxAI #docAISelect_chosen:not(.prompt_personal).prompt_editor_sei li[data-option-array-index="1"]:before {
     content: "\f07c";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     margin-right: 0.5em;
     font-weight: 500;
     color: #777;
@@ -4093,7 +4093,7 @@ div#dialogBoxDocLote p {
 .dialogBoxAI #docAISelect_chosen.prompt_personal.prompt_editor_sei li[data-option-array-index="3"]:before,
 .dialogBoxAI #docAISelect_chosen:not(.prompt_personal).prompt_editor_sei li[data-option-array-index="2"]:before {
     content: "\f246";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     margin-right: 0.5em;
     font-weight: 500;
     color: #777;
@@ -4101,7 +4101,7 @@ div#dialogBoxDocLote p {
 .dialogBoxAI #docAISelect_chosen.prompt_personal.prompt_editor_sei li[data-option-array-index="4"]:before,
 .dialogBoxAI #docAISelect_chosen:not(.prompt_personal).prompt_editor_sei li[data-option-array-index="3"]:before {
     content: "\f893";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     margin-right: 0.5em;
     font-weight: 500;
     color: #777;
@@ -4181,14 +4181,14 @@ div#dialogBoxDocLote p {
 .dialogBoxAI .response_user:after{
     position: absolute;
     top: 0;
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     font-weight: 400;
     color: #9bc4e0;
     font-size: 1.5em;
 }
 .seiSlim .dialogBoxAI .response_user:after,
 .seiSlim .dialogBoxAI .response_bot:after {
-    font-family: 'Font Awesome 5 Pro' !important;
+    font-family: 'SEI Icones' !important;
 }
 .dialogBoxAI .response_user:after {
     content: "\f007";
@@ -4290,7 +4290,7 @@ div#dialogBoxDocLote p {
 }
 .dialogBoxAI span.prompt_ref_doc:before {
     content: "\f15b";
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'SEI Icones';
     margin-right: 0.5em;
     color: #333;
 }

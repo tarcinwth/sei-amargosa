@@ -292,6 +292,8 @@ Esta extensão é um produto interno da **Superintendência de Finanças (SUFIN)
 
 [AGPL-3.0](LICENSE.txt), a mesma do [SEI Pro](https://github.com/SEI-Pro/sei-pro), de onde veio o código. Quem distribuir uma versão modificada precisa manter esta licença e oferecer o código-fonte.
 
+Os ícones são do [Font Awesome Free](https://fontawesome.com/license/free) e do [Phosphor Icons](https://phosphoricons.com), reunidos em `dist/webfonts/icones`. As licenças estão em `LICENCAS.txt`, na mesma pasta.
+
 ---
 
 <div align="center">

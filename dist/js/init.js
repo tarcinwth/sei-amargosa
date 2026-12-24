@@ -222,42 +222,31 @@ function loadFontIcons(elementTo, target = $('html')) {
             rel: "stylesheet",
             type: "text/css",
             datastyle: "seipro-fonticon",
-            href: getUrlExtension("css/fontawesome.pro.min.css") 
+            href: getUrlExtension("css/icones.min.css") 
         }).appendTo(target.find(elementTo));
         
         var htmlStyleFont = '<style type="text/css" data-style="seipro-fonticon" data-index="5">'+
                             '    @font-face {\n'+
-                            '       font-family: "Font Awesome 5 Pro";\n'+
+                            '       font-family: "SEI Icones";\n'+
                             '       font-style: normal;\n'+
                             '       font-weight: 900;\n'+
                             '       font-display: block;\n'+
-                            '       src: url('+pathExtension+'webfonts/pro/fa-solid-900.eot) !important;\n'+
-                            '       src: url('+pathExtension+'webfonts/pro/fa-solid-900.eot?#iefix) format("embedded-opentype"),url('+pathExtension+'webfonts/pro/fa-solid-900.woff2) format("woff2"),url('+pathExtension+'webfonts/pro/fa-solid-900.woff) format("woff"),url('+pathExtension+'webfonts/pro/fa-solid-900.ttf) format("truetype"),url('+pathExtension+'webfonts/pro/fa-solid-900.svg#fontawesome) format("svg") !important;\n'+
+                            '       src: url('+pathExtension+'webfonts/icones/sei-icones-900.woff2) format("woff2");\n'+
                             '   }\n'+
                             '   @font-face {\n'+
-                            '       font-family: \"Font Awesome 5 Pro";\n'+
+                            '       font-family: \"SEI Icones";\n'+
                             '       font-style: normal;\n'+
                             '       font-weight: 400;\n'+
                             '       font-display: block;\n'+
-                            '       src: url('+pathExtension+'webfonts/pro/fa-regular-400.eot) !important;\n'+
-                            '       src: url('+pathExtension+'webfonts/pro/fa-regular-400.eot?#iefix) format("embedded-opentype"),url('+pathExtension+'webfonts/pro/fa-regular-400.woff2) format("woff2"),url('+pathExtension+'webfonts/pro/fa-regular-400.woff) format("woff"),url('+pathExtension+'webfonts/pro/fa-regular-400.ttf) format("truetype"),url('+pathExtension+'webfonts/pro/fa-regular-400.svg#fontawesome) format("svg") !important;\n'+
+                            '       src: url('+pathExtension+'webfonts/icones/sei-icones-400.woff2) format("woff2");\n'+
                             '   }\n'+
                             (iconBoxSlim ?
                             '   @font-face { \n'+
-                            '       font-family: "Font Awesome 5 Pro";\n'+
+                            '       font-family: "SEI Icones";\n'+
                             '       font-style: normal;\n'+
                             '       font-weight: 300;\n'+
                             '       font-display: block;\n'+
-                            '       src: url('+pathExtension+'webfonts/pro/fa-light-300.eot) !important;\n'+
-                            '       src: url('+pathExtension+'webfonts/pro/fa-light-300.eot?#iefix) format("embedded-opentype"), url('+pathExtension+'webfonts/pro/fa-light-300.woff2) format("woff2"), url('+pathExtension+'webfonts/pro/fa-light-300.woff) format("woff"), url('+pathExtension+'webfonts/pro/fa-light-300.ttf) format("truetype"), url('+pathExtension+'webfonts/pro/fa-light-300.svg#fontawesome) format("svg") !important; }\n'+
-                            '   }\n'+
-                            '   @font-face {\n'+
-                            '       font-family: \"Font Awesome 5 Duotone\";\n'+
-                            '       font-style: normal;\n'+
-                            '       font-weight: 900;\n'+
-                            '       font-display: block;\n'+
-                            '       src: url('+pathExtension+'webfonts/pro/fa-duotone-900.eot) !important;\n'+
-                            '       src: url('+pathExtension+'webfonts/pro/fa-duotone-900.eot?#iefix) format(\"embedded-opentype\"), url('+pathExtension+'webfonts/pro/fa-duotone-900.woff2) format("woff2"), url('+pathExtension+'webfonts/pro/fa-duotone-900.woff) format("woff"), url('+pathExtension+'webfonts/pro/fa-duotone-900.ttf) format("truetype"), url('+pathExtension+'webfonts/pro/fa-duotone-900.svg#fontawesome) format("svg") !important; }\n'+
+                            '       src: url('+pathExtension+'webfonts/icones/sei-icones-300.woff2) format("woff2");\n'+
                             '   }\n'
                             : '')
                             '</style>';
