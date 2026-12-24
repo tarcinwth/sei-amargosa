@@ -2081,6 +2081,7 @@ function setDadosProcessoArvore(dadosProcessoPro = false) {
     if (typeof prop !== 'undefined') {
         var processoAberto = (jmespath.search(arrayLinksArvore, "[?name=='Consultar/Alterar Processo'] | [0]") !== null) ? true : false;
         var txtDescricao = typeof prop !== 'undefined' && typeof prop.txtDescricao !== 'undefined' && prop.txtDescricao ? prop.txtDescricao : false;
+        if (typeof AmgProductivity !== "undefined") AmgProductivity.setProcessTitle(document, txtDescricao);
         var htmlDescricao =  '<div class="panelDadosArvorePro panelDadosArvore" data-type="descricao">'+
                                     '   <label class="newLink" style="margin-bottom: 10px; display: block;">'+
                                     '      <i class="fas fa-comment-dots azulColor iconDadosProcesso"></i>'+
@@ -2724,7 +2725,7 @@ function initOnClickPasta() {
 }
 */
 function initSeiProArvore(loop = true) {
-    if (typeof AmgProductivity !== "undefined") AmgProductivity.initTree(document);
+    if (typeof AmgProductivity !== "undefined") { AmgProductivity.initTree(document); AmgProductivity.initCopyIcons(document); }
     loadStyleDesign();
     checkProcessoSigiloso();
     if (typeof parent.checkCapacidade !== 'undefined' && parent.checkCapacidade('view_prescricoes') && parent.checkConfigValue('gerenciarprescricoes')) initPanelPrescricaoProcesso();

@@ -3,77 +3,721 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SEI PRO | Amargosa &mdash; Configura&ccedil;&otilde;es</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Configurações</title>
     <script src="../js/lib/jquery-3.4.1.min.js"></script>
-    <script src="../js/lib/jquery-ui.min.js"></script>
     <script src="../js/lib/jmespath.min.js"></script>
-    <link rel="stylesheet" type="text/css" href="page.css">
     <link rel="stylesheet" type="text/css" href="../css/fontawesome.pro.min.css">
-    <link rel="stylesheet" type="text/css" href="../css/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="page.css">
 </head>
 <body class="SEIPro">
-    <div class="panel heading">
-        <div class="importExport">
-            <button id="export" class="button-flat"><i class="fa fa-download"></i> Baixar <span class="btn_text">Configura&ccedil;&otilde;es</span> </button>
-			<span class="importBtn">
-                <input type="file" id="selectFiles" value="Import" style="display: none" />
-				<button id="import" class="button-flat"><i class="fa fa-file-upload"></i> Carregar <span class="btn_text">Configura&ccedil;&otilde;es</span></button>
-			</span>
-			<button class="save button-flat button-light" style="float:right" style="width: 100px"><i class="fas fa-save"></i> Salvar</button>
-            <div id="alertaBoxPro" style="display: none;"></div>
-        </div>
-        <h1>
-            <img class="icon-space" src="../icons/lab/icon-32.png" style="width:28px;height:28px;vertical-align:middle;border-radius:6px;margin-right:10px;">
-            <span class="title"><span class="name-space" style="color:#f59e0b;font-weight:800;">SEI PRO</span> &nbsp;<span style="color:rgba(255,255,255,0.35);font-weight:300">|</span>&nbsp; Configura&ccedil;&otilde;es</span>
-            <span style="font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0f1f3d;background:#f59e0b;padding:2px 9px;border-radius:20px;margin-left:12px;vertical-align:middle;line-height:2;">Amargosa</span>
-        </h1>
-    </div>
-    <div class="panel options-panel options-profile" id="options-tabs">
+    <header class="topo">
+        <img class="icon-space" src="../icons/sei-amargosa-128.png" alt="">
+        <h1><span class="name-space"></span><small>Configurações</small></h1>
+        <label class="busca">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="search" id="busca" placeholder="Procurar uma opção" aria-label="Procurar uma opção">
+        </label>
+        <button type="button" id="fechar" title="Fechar" aria-label="Fechar" hidden><i class="fas fa-times"></i></button>
+    </header>
+    <nav aria-label="Seções">
         <ul>
-            <li><a href="#options-functions"><i class="fas fa-cog"></i> Geral</a></li>
-            <li><a href="#options-database"><i class="fas fa-database"></i> Base de Dados</a></li>
-            <li><a href="#options-complements"><i class="fas fa-puzzle-piece"></i> Complementos</a></li>
+            <li><a href="#processos"><i class="fas fa-list-ul" aria-hidden="true"></i><span>Lista de processos</span></a></li>
+            <li><a href="#arvore"><i class="fas fa-folder-open" aria-hidden="true"></i><span>Árvore do processo</span></a></li>
+            <li><a href="#documentos"><i class="fas fa-file-upload" aria-hidden="true"></i><span>Enviar e criar documentos</span></a></li>
+            <li><a href="#editor"><i class="fas fa-pen-nib" aria-hidden="true"></i><span>Editor de texto</span></a></li>
+            <li><a href="#navegacao"><i class="fas fa-bars" aria-hidden="true"></i><span>Menu e navegação</span></a></li>
+            <li><a href="#avancado"><i class="fas fa-flask" aria-hidden="true"></i><span>Avançado</span></a></li>
+            <li><a href="#conexoes"><i class="fas fa-plug" aria-hidden="true"></i><span>Conexões</span></a></li>
+            <li><a href="#copia"><i class="fas fa-life-ring" aria-hidden="true"></i><span>Cópia e ajuda</span></a></li>
         </ul>
-        <div id="options-database">
+    </nav>
+    <main>
+        <p id="semResultado" hidden>Nenhuma opção encontrada. Tente outra palavra.</p>
+        <div id="options-functions">
+            <section class="secao" id="processos">
+                <h2>Lista de processos</h2>
+                <p class="intro">A tela inicial do SEI, com os processos da sua unidade.</p>
+                <div class="grupo">
+                    <h3>Organizar a lista</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-star" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_gerenciarfavoritos">Processos favoritos</label>
+                            <a class="manual" href="/pages/FAVORITOS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Processos favoritos"><i class="far fa-question-circle"></i></a>
+                            <p>Marque processos com uma estrela e acompanhe todos em um painel próprio.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="gerenciarfavoritos" id="itemConfigGeral_gerenciarfavoritos" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-clock" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_gerenciarprazos">Controlar prazos</label>
+                            <a class="manual" href="/pages/PRAZOS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Controlar prazos"><i class="far fa-question-circle"></i></a>
+                            <p>Mostra uma coluna de prazos na lista e permite definir a data de cada processo.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="gerenciarprazos" id="itemConfigGeral_gerenciarprazos" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-layer-group" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_agruparlista">Agrupar a lista</label>
+                            <a class="manual" href="/pages/AGRUPAR.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Agrupar a lista"><i class="far fa-question-circle"></i></a>
+                            <p>Separa os processos por marcador, tipo, responsável ou ponto de controle.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="agruparlista" id="itemConfigGeral_agruparlista" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-sort-alpha-down" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_ordernartabela">Ordenar pelo título da coluna</label>
+                            <a class="manual" href="/pages/ORDENARTABELA.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Ordenar pelo título da coluna"><i class="far fa-question-circle"></i></a>
+                            <p>Clique no cabeçalho de uma coluna para ordenar a tabela.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="ordernartabela" id="itemConfigGeral_ordernartabela" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-eye-slash" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_marcar_naolido">Marcar como não visualizado</label>
+                            <a class="manual" href="/pages/NAOLIDO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Marcar como não visualizado"><i class="far fa-question-circle"></i></a>
+                            <p>Permite deixar um processo que você já abriu como não visualizado.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="marcar_naolido" id="itemConfigGeral_marcar_naolido" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-angle-double-right" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_removepaginacao">Mostrar tudo em uma página só</label>
+                            <a class="manual" href="/pages/REMOVEPAGINACAO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Mostrar tudo em uma página só"><i class="far fa-question-circle"></i></a>
+                            <p>Remove a divisão em páginas. Listas grandes podem demorar mais para abrir.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="removepaginacao" id="itemConfigGeral_removepaginacao"></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Informações mostradas</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-text-width" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_especificaprocesso">Mostrar a especificação</label>
+                            <a class="manual" href="/pages/ESPECIFICACAOPROCESSO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Mostrar a especificação"><i class="far fa-question-circle"></i></a>
+                            <p>Exibe a especificação de cada processo direto na lista.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="especificaprocesso" id="itemConfigGeral_especificaprocesso"></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-user-circle" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_nomesusuarios">Mostrar o nome dos responsáveis</label>
+                            <a class="manual" href="/pages/NOMESUSUARIOS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Mostrar o nome dos responsáveis"><i class="far fa-question-circle"></i></a>
+                            <p>Exibe o nome da pessoa na lista, no lugar do usuário de login.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="nomesusuarios" id="itemConfigGeral_nomesusuarios"></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-tags" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_coresmarcadores">Cores próprias nos marcadores</label>
+                            <a class="manual" href="/pages/CORESMARCADORES.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Cores próprias nos marcadores"><i class="far fa-question-circle"></i></a>
+                            <p>Permite escolher a cor de cada marcador.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="coresmarcadores" id="itemConfigGeral_coresmarcadores" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-certificate" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_contadoricone">Contador na aba do navegador</label>
+                            <a class="manual" href="/pages/CONTADORPROCESSOICONE.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Contador na aba do navegador"><i class="far fa-question-circle"></i></a>
+                            <p>Mostra no ícone do SEI quantos processos ainda não foram recebidos.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="contadoricone" id="itemConfigGeral_contadoricone" checked></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Reabertura de processos</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-stopwatch" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_reaberturaprogramada">Reabertura programada</label>
+                            <a class="manual" href="/pages/REABRIRPROCESSOS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Reabertura programada"><i class="far fa-question-circle"></i></a>
+                            <p>Agende a data em que um processo deve ser reaberto na unidade.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="reaberturaprogramada" id="itemConfigGeral_reaberturaprogramada"></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="reaberturaprogramada">
+                        <i class="icone far fa-stopwatch" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_reaberturaprogramada_periodo">Verificar a cada</label>
+                            <a class="manual" href="/pages/REABRIRPROCESSOS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Verificar a cada"><i class="far fa-question-circle"></i></a>
+                            <p>De quanto em quanto tempo a extensão procura processos para reabrir.</p>
+                        </div>
+                        <div class="controle"><input type="number" step="1" min="1" max="36000" value="24" data-name="reaberturaprogramada_periodo" id="itemConfigGeral_reaberturaprogramada_periodo"> <span>horas</span></div>
+                    </div>
+                </div>
+            </section>
+            <section class="secao" id="arvore">
+                <h2>Árvore do processo</h2>
+                <p class="intro">A coluna com os documentos, à esquerda, quando um processo está aberto.</p>
+                <div class="grupo">
+                    <h3>Aparência da árvore</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-info" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_infoarvore">Painéis com os dados do processo</label>
+                            <a class="manual" href="/pages/INFOARVORE.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Painéis com os dados do processo"><i class="far fa-question-circle"></i></a>
+                            <p>Mostra abaixo dos documentos a atribuição, os marcadores, os interessados e outros dados.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="infoarvore" id="itemConfigGeral_infoarvore" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-caret-square-down" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_menurapido">Menu rápido nos documentos</label>
+                            <a class="manual" href="/pages/MENURAPIDO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Menu rápido nos documentos"><i class="far fa-question-circle"></i></a>
+                            <p>Abre as ações de um documento direto na árvore.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="menurapido" id="itemConfigGeral_menurapido" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-sort-numeric-down" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_numerar_documentos">Numerar os documentos</label>
+                            <a class="manual" href="/pages/NUMERARDOCSARVORE.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Numerar os documentos"><i class="far fa-question-circle"></i></a>
+                            <p>Coloca 1, 2, 3 na frente de cada documento.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="numerar_documentos" id="itemConfigGeral_numerar_documentos"></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-grip-lines" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_duaslinhas">Nome do documento em duas linhas</label>
+                            <a class="manual" href="/pages/DIVIDIRLINHASARVORE.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Nome do documento em duas linhas"><i class="far fa-question-circle"></i></a>
+                            <p>Divide as informações de cada documento em duas linhas.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="duaslinhas" id="itemConfigGeral_duaslinhas"></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-arrows-alt-h" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_resizearvore">Ajustar a largura sozinha</label>
+                            <a class="manual" href="/pages/RESIZEARVORE.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Ajustar a largura sozinha"><i class="far fa-question-circle"></i></a>
+                            <p>Alarga a árvore até caber o nome inteiro dos documentos.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="resizearvore" id="itemConfigGeral_resizearvore"></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Ver documentos</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-file-archive" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_visualizarzip">Abrir arquivos ZIP</label>
+                            <a class="manual" href="/pages/VISUALIZARZIP.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Abrir arquivos ZIP"><i class="far fa-question-circle"></i></a>
+                            <p>Mostra o que há dentro do ZIP e permite baixar só o arquivo desejado.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="visualizarzip" id="itemConfigGeral_visualizarzip" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-paragraph" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_linhanumerada">Numerar os parágrafos</label>
+                            <a class="manual" href="/pages/PARAGRAFOSNUMERADOS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Numerar os parágrafos"><i class="far fa-question-circle"></i></a>
+                            <p>Mostra o número de cada parágrafo ao visualizar um documento.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="linhanumerada" id="itemConfigGeral_linhanumerada"></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-send-backward" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_comparardocumentos">Comparar documentos</label>
+                            <a class="manual" href="/pages/COMPARARDOCUMENTOS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Comparar documentos"><i class="far fa-question-circle"></i></a>
+                            <p>Coloca dois documentos lado a lado e destaca as diferenças.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="comparardocumentos" id="itemConfigGeral_comparardocumentos" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone far fa-window-maximize" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_urlamigavel">Endereços amigáveis</label>
+                            <a class="manual" href="/pages/URLAMIGAVEL.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Endereços amigáveis"><i class="far fa-question-circle"></i></a>
+                            <p>Usa endereços mais curtos e legíveis para processos e documentos.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="urlamigavel" id="itemConfigGeral_urlamigavel"></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Evitar enganos</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-pen-alt" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_naoassinados">Avisar sobre documentos sem assinatura</label>
+                            <a class="manual" href="/pages/DOCSNAOASSINADOS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Avisar sobre documentos sem assinatura"><i class="far fa-question-circle"></i></a>
+                            <p>Alerta quando você envia um processo que tem documento não assinado.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="naoassinados" id="itemConfigGeral_naoassinados" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-trash-alt" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_movericone">Botão de excluir no fim da lista</label>
+                            <a class="manual" href="/pages/MOVERICONE.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Botão de excluir no fim da lista"><i class="far fa-question-circle"></i></a>
+                            <p>Afasta o botão de excluir dos demais, para evitar cliques por engano.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="movericone" id="itemConfigGeral_movericone" checked></div>
+                    </div>
+                </div>
+            </section>
+            <section class="secao" id="documentos">
+                <h2>Enviar e criar documentos</h2>
+                <p class="intro">Envio de arquivos e preenchimento automático de documentos e processos novos.</p>
+                <div class="grupo">
+                    <h3>Enviar arquivos</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-upload" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_uploaddocsexternos">Enviar vários arquivos de uma vez</label>
+                            <a class="manual" href="/pages/UPLOADDOCS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Enviar vários arquivos de uma vez"><i class="far fa-question-circle"></i></a>
+                            <p>Arraste os arquivos para a árvore e a extensão cria os documentos externos.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="uploaddocsexternos" id="itemConfigGeral_uploaddocsexternos" checked></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="uploaddocsexternos">
+                        <i class="icone far fa-hand-rock" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_sortbeforeupload">Escolher a ordem antes de enviar</label>
+                            <a class="manual" href="/pages/UPLOADDOCS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Escolher a ordem antes de enviar"><i class="far fa-question-circle"></i></a>
+                            <p>Os arquivos esperam na árvore até você organizar e confirmar o envio.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="sortbeforeupload" id="itemConfigGeral_sortbeforeupload"></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Trabalhar em lote</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-send-back" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_documentosemlote">Criar documentos em lote</label>
+                            <a class="manual" href="/pages/DOCUMENTOSEMLOTE.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Criar documentos em lote"><i class="far fa-question-circle"></i></a>
+                            <p>Gera vários documentos a partir de um modelo e de uma planilha CSV.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="documentosemlote" id="itemConfigGeral_documentosemlote" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-cogs" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_acoesemlote">Ações em lote</label>
+                            <a class="manual" href="/pages/ACOESEMLOTE.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Ações em lote"><i class="far fa-question-circle"></i></a>
+                            <p>Aplica a mesma ação a vários documentos do processo.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="acoesemlote" id="itemConfigGeral_acoesemlote" checked></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Preenchimento automático</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-mouse-pointer" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_newdocdefault">Preencher campos sozinho</label>
+                            <a class="manual" href="/pages/VALDEFAULT.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Preencher campos sozinho"><i class="far fa-question-circle"></i></a>
+                            <p>Usa os valores abaixo ao criar um processo ou documento.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="newdocdefault" id="itemConfigGeral_newdocdefault" checked></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="newdocdefault">
+                        <i class="icone fas fa-pen" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_newdocname">Nome do documento externo</label>
+                            <p>Nome que aparece na árvore.</p>
+                        </div>
+                        <div class="controle"><input type="text" maxlength="50" value="" data-name="newdocname" id="itemConfigGeral_newdocname"></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="newdocdefault">
+                        <i class="icone fas fa-comment-dots" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_newdocespec">Especificação</label>
+                            <p>Texto do campo Especificação.</p>
+                        </div>
+                        <div class="controle"><input type="text" maxlength="1000" value="" data-name="newdocespec" id="itemConfigGeral_newdocespec"></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="newdocdefault">
+                        <i class="icone fas fa-comment-alt" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_newdocobs">Observações</label>
+                            <p>Texto do campo Observações.</p>
+                        </div>
+                        <div class="controle"><input type="text" maxlength="1000" value="" data-name="newdocobs" id="itemConfigGeral_newdocobs"></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="newdocdefault">
+                        <i class="icone fas fa-scroll" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_newdocformat">Formato do documento externo</label>
+                            <p>Nato-digital é o arquivo que já nasceu no computador.</p>
+                        </div>
+                        <div class="controle"><select id="itemConfigGeral_newdocformat" data-name="newdocformat"><option value="nato">Nato-digital</option><option value="digitalizado_3">Digitalizado nesta Unidade: Cópia Autenticada Administrativamente</option><option value="digitalizado_2">Digitalizado nesta Unidade: Cópia Autenticada em Cartório</option><option value="digitalizado_4">Digitalizado nesta Unidade: Cópia Simples</option><option value="digitalizado_1">Digitalizado nesta Unidade: Documento Original</option></select></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="newdocdefault">
+                        <i class="icone fas fa-calendar-alt" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_newdoctoday">Usar a data de hoje</label>
+                            <p>Preenche a data do documento com o dia atual.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="newdoctoday" id="itemConfigGeral_newdoctoday" checked></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="newdocdefault">
+                        <i class="icone fas fa-user-shield" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_newdocnivel">Marcar como público</label>
+                            <p>Escolhe o nível de acesso Público.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="newdocnivel" id="itemConfigGeral_newdocnivel" checked></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="newdocdefault" id="newDoc_sigilo">
+                        <i class="icone fas fa-balance-scale" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_newdocsigilo">Hipótese legal</label>
+                            <p>Definida na tela de documento do SEI, em “Definir como padrão”.</p>
+                        </div>
+                        <div class="controle"><select id="itemConfigGeral_newdocsigilo" data-name="newdocsigilo"><option value=""></option></select></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="newdocdefault">
+                        <i class="icone fas fa-building" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_newproc_selfunidade">Sua unidade como interessada</label>
+                            <p>Ao criar um processo, inclui a sua unidade nos interessados.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="newproc_selfunidade" id="itemConfigGeral_newproc_selfunidade" checked></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Documentos com sigilo</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-user-lock" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_certidaosigilo">Gerar certidão de documento com sigilo</label>
+                            <a class="manual" href="/pages/CERTIDAOSIGILO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Gerar certidão de documento com sigilo"><i class="far fa-question-circle"></i></a>
+                            <p>Cria a certidão que substitui um documento oficial com informação sigilosa.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="certidaosigilo" id="itemConfigGeral_certidaosigilo" checked></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="certidaosigilo">
+                        <i class="icone fas fa-file-contract" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_certidaosigilo_nomedoc">Tipo de documento da certidão</label>
+                            <a class="manual" href="/pages/CERTIDAOSIGILO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Tipo de documento da certidão"><i class="far fa-question-circle"></i></a>
+                            <p>Precisa ser igual ao nome do tipo de documento no SEI.</p>
+                        </div>
+                        <div class="controle"><input type="text" maxlength="1000" value="Certidão" data-name="certidaosigilo_nomedoc" id="itemConfigGeral_certidaosigilo_nomedoc"></div>
+                    </div>
+                </div>
+            </section>
+            <section class="secao" id="editor">
+                <h2>Editor de texto</h2>
+                <p class="intro">A janela em que você escreve despachos, ofícios e outros documentos.</p>
+                <div class="grupo">
+                    <h3>Escrever</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-microphone-alt" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_ditado">Ditar em vez de digitar</label>
+                            <a class="manual" href="/pages/DITADO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Ditar em vez de digitar"><i class="far fa-question-circle"></i></a>
+                            <p>Você fala e o editor escreve.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="ditado" id="itemConfigGeral_ditado" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-user-edit" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_revisaotexto">Revisão de texto</label>
+                            <a class="manual" href="/pages/REVISARDOC.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Revisão de texto"><i class="far fa-question-circle"></i></a>
+                            <p>Marca o que foi alterado, para outra pessoa revisar.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="revisaotexto" id="itemConfigGeral_revisaotexto" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-hashtag" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_escrivainterativa">Menu ao digitar # ou @</label>
+                            <a class="manual" href="/pages/ESCRITAINTERATIVA.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Menu ao digitar # ou @"><i class="far fa-question-circle"></i></a>
+                            <p>Abre um menu rápido enquanto você escreve.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="escrivainterativa" id="itemConfigGeral_escrivainterativa"></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-link" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_editarlinks">Abrir e editar links</label>
+                            <a class="manual" href="/pages/ABRIRLINKS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Abrir e editar links"><i class="far fa-question-circle"></i></a>
+                            <p>Permite abrir, alterar e remover links dentro do editor.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="editarlinks" id="itemConfigGeral_editarlinks" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-quote-right" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_citacaodoc">Como citar um documento</label>
+                            <p>Formato usado quando você cita outro documento do SEI.</p>
+                        </div>
+                        <div class="controle"><select id="itemConfigGeral_citacaodoc" data-name="citacaodoc"><option value="citacaodoc_1">Documento (SEI nº 0000)</option><option value="citacaodoc_5">Documento (Doc. SEI nº 0000)</option><option value="citacaodoc_2">Documento (SEI 0000)</option><option value="citacaodoc_3">Documento (0000)</option><option value="citacaodoc_4">0000</option></select></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-gavel" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_estilolegistica">Manter o estilo do parágrafo</label>
+                            <a class="manual" href="/pages/LEGISTICA.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Manter o estilo do parágrafo"><i class="far fa-question-circle"></i></a>
+                            <p>Conserva o estilo original ao numerar artigos, incisos e alíneas.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="estilolegistica" id="itemConfigGeral_estilolegistica"></div>
+                    </div>
+                    <div class="opcao oculta">
+                        <i class="icone fas fa-save" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_salvamentoautomatico">Salvamento automático</label>
+                            <a class="manual" href="/pages/SALVAMENTOAUTOMATICO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Salvamento automático"><i class="far fa-question-circle"></i></a>
+                            <p>Intervalo entre os salvamentos.</p>
+                        </div>
+                        <div class="controle"><input type="number" step="1" min="1" max="360" value="5" data-name="salvamentoautomatico" id="itemConfigGeral_salvamentoautomatico"> <span>minutos</span></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Imagens</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-photo-video" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_editarimagens">Ferramentas de imagem</label>
+                            <a class="manual" href="/pages/EDITARIMAGENS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Ferramentas de imagem"><i class="far fa-question-circle"></i></a>
+                            <p>Envia, recorta e formata imagens dentro do documento.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="editarimagens" id="itemConfigGeral_editarimagens" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-images" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_qualidadeimagens">Qualidade das imagens</label>
+                            <a class="manual" href="/pages/QUALIDADEIMAGENS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Qualidade das imagens"><i class="far fa-question-circle"></i></a>
+                            <p>Quanto menor o número, mais leve fica o documento.</p>
+                        </div>
+                        <div class="controle"><input type="number" step="1" min="1" max="100" value="60" data-name="qualidadeimagens" id="itemConfigGeral_qualidadeimagens"> <span>%</span></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Teclado e inteligência artificial</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-keyboard" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_teclasatalho">Teclas de atalho</label>
+                            <a class="manual" href="/pages/TECLASATALHO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Teclas de atalho"><i class="far fa-question-circle"></i></a>
+                            <p>Formata o texto pelo teclado, sem usar o mouse.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="teclasatalho" id="itemConfigGeral_teclasatalho" checked></div>
+                    </div>
+                    <div class="opcao dependente" data-depende="teclasatalho">
+                        <i class="icone fas fa-grip-horizontal" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_combinacaoteclas">Combinação das teclas</label>
+                            <p>Segure estas teclas junto com a letra do atalho.</p>
+                        </div>
+                        <div class="controle"><select id="itemConfigGeral_combinacaoteclas" data-name="combinacaoteclas"><option value="combinacaoteclas_1">CTRL + ALT + SHIFT</option><option value="combinacaoteclas_2">CTRL + SHIFT</option><option value="combinacaoteclas_3">CTRL + ALT</option><option value="combinacaoteclas_4">ALT + SHIFT</option></select></div>
+                    </div>
+                    <div class="opcao notatq">
+                        <i class="icone fas fa-robot" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_ferramentasia">Inteligência artificial</label>
+                            <a class="manual" href="/pages/FERRAMENTASIA.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Inteligência artificial"><i class="far fa-question-circle"></i></a>
+                            <p>Precisa de uma chave do ChatGPT ou do Gemini, cadastrada em Conexões.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="ferramentasia" id="itemConfigGeral_ferramentasia" checked></div>
+                    </div>
+                </div>
+            </section>
+            <section class="secao" id="navegacao">
+                <h2>Menu e navegação</h2>
+                <p class="intro">O menu do SEI, a pesquisa, as caixas de seleção e o login.</p>
+                <div class="grupo">
+                    <h3>Menu</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-history" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_historicoproc">Histórico de processos visitados</label>
+                            <a class="manual" href="/pages/HISTORICOPROC.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Histórico de processos visitados"><i class="far fa-question-circle"></i></a>
+                            <p>Adiciona ao menu uma lista dos processos que você abriu.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="historicoproc" id="itemConfigGeral_historicoproc" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-sort-amount-up" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_ordenarmenu">Organizar os itens do menu</label>
+                            <a class="manual" href="/pages/ORDERNARMENU.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Organizar os itens do menu"><i class="far fa-question-circle"></i></a>
+                            <p>Arraste os itens do menu para a ordem que preferir.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="ordenarmenu" id="itemConfigGeral_ordenarmenu" checked></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-bars" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_menususpenso">Menu suspenso</label>
+                            <a class="manual" href="/pages/MENUSUSPENSO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Menu suspenso"><i class="far fa-question-circle"></i></a>
+                            <p>Esconde o menu lateral até você precisar dele. Só em versões antigas do SEI.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="menususpenso" id="itemConfigGeral_menususpenso"></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Pesquisa e seleção</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-infinity" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_rolageminfinita">Pesquisa sem trocar de página</label>
+                            <a class="manual" href="/pages/ROLAGEMINFINITA.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Pesquisa sem trocar de página"><i class="far fa-question-circle"></i></a>
+                            <p>Carrega mais resultados conforme você desce a tela.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="rolageminfinita" id="itemConfigGeral_rolageminfinita"></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone far fa-hand-point-up" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_substituiselecao">Caixas de seleção com busca</label>
+                            <a class="manual" href="/pages/SUBSTITUIRSELECAO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Caixas de seleção com busca"><i class="far fa-question-circle"></i></a>
+                            <p>Digite para encontrar um item em listas longas.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="substituiselecao" id="itemConfigGeral_substituiselecao"></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone far fa-list" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_trocaunidade">Trocar de unidade por uma lista</label>
+                            <a class="manual" href="/pages/SUBSTITUIRSELECAO.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Trocar de unidade por uma lista"><i class="far fa-question-circle"></i></a>
+                            <p>Coloca uma lista de unidades na barra de cima do SEI.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="trocaunidade" id="itemConfigGeral_trocaunidade"></div>
+                    </div>
+                </div>
+                <div class="grupo">
+                    <h3>Login</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-key" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_autopreenchersenha">Senha salva no navegador</label>
+                            <a class="manual" href="/pages/autopreenchersenha.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Senha salva no navegador"><i class="far fa-question-circle"></i></a>
+                            <p>Deixa o navegador preencher a senha no login e na assinatura. Evite em computador compartilhado.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="autopreenchersenha" id="itemConfigGeral_autopreenchersenha"></div>
+                    </div>
+                </div>
+            </section>
+            <section class="secao" id="avancado">
+                <h2>Avançado</h2>
+                <p class="intro">Só mude estas opções se souber para que servem ou se o suporte pedir.</p>
+                <div class="grupo">
+                    <h3>Desempenho e suporte</h3>
+                    <div class="opcao">
+                        <i class="icone fas fa-bolt" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_disablequery">Fazer menos consultas ao SEI</label>
+                            <a class="manual" href="/pages/DESATIVACONSULTAS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Fazer menos consultas ao SEI"><i class="far fa-question-circle"></i></a>
+                            <p>Pode ajudar quando o SEI está lento, mas desliga alguns recursos, como os documentos em lote.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="disablequery" id="itemConfigGeral_disablequery"></div>
+                    </div>
+                    <div class="opcao">
+                        <i class="icone fas fa-bug" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_debugpage">Registrar mensagens técnicas</label>
+                            <a class="manual" href="/pages/DEBUGPAGE.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Registrar mensagens técnicas"><i class="far fa-question-circle"></i></a>
+                            <p>Ajuda o suporte a descobrir a causa de um erro.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="debugpage" id="itemConfigGeral_debugpage"></div>
+                    </div>
+                    <div class="opcao oculta">
+                        <i class="icone fas fa-puzzle-piece" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_gerenciaratividades">Gerenciar atividades</label>
+                            <p>Recurso não incluído nesta versão.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="gerenciaratividades" id="itemConfigGeral_gerenciaratividades" checked></div>
+                    </div>
+                    <div class="opcao oculta">
+                        <i class="icone fas fa-puzzle-piece" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_gerenciarprojetos">Gerenciar projetos</label>
+                            <a class="manual" href="/pages/PROJETOS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Gerenciar projetos"><i class="far fa-question-circle"></i></a>
+                            <p>Recurso não incluído nesta versão.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="gerenciarprojetos" id="itemConfigGeral_gerenciarprojetos" checked></div>
+                    </div>
+                    <div class="opcao oculta">
+                        <i class="icone fas fa-puzzle-piece" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_gerenciarprescricoes">Prescrições processuais</label>
+                            <a class="manual" href="/pages/PRESCRICOES.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Prescrições processuais"><i class="far fa-question-circle"></i></a>
+                            <p>Recurso não incluído nesta versão.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="gerenciarprescricoes" id="itemConfigGeral_gerenciarprescricoes" checked></div>
+                    </div>
+                    <div class="opcao lab">
+                        <i class="icone fas fa-puzzle-piece" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_gerenciarformularios">Gerenciar formulários</label>
+                            <p>Recurso da versão de testes.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="gerenciarformularios" id="itemConfigGeral_gerenciarformularios" checked></div>
+                    </div>
+                    <div class="opcao lab">
+                        <i class="icone fas fa-puzzle-piece" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_sincronizarprocessos">Sincronizar base de processos</label>
+                            <p>Recurso da versão de testes.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="sincronizarprocessos" id="itemConfigGeral_sincronizarprocessos" checked></div>
+                    </div>
+                    <div class="opcao lab">
+                        <i class="icone fas fa-puzzle-piece" aria-hidden="true"></i>
+                        <div class="texto">
+                            <label for="itemConfigGeral_natjus">Pesquisa NatJus</label>
+                            <a class="manual" href="/pages/NAJUS.html" target="_blank" rel="noopener" title="Ver explicação completa" aria-label="Explicação completa: Pesquisa NatJus"><i class="far fa-question-circle"></i></a>
+                            <p>Recurso da versão de testes.</p>
+                        </div>
+                        <div class="controle"><input type="checkbox" class="chave" role="switch" data-name="natjus" id="itemConfigGeral_natjus"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <section class="secao" id="conexoes">
+            <h2>Conexões</h2>
+            <p class="intro">Só é preciso preencher se você usa a inteligência artificial. A chave é fornecida pelo ChatGPT ou pelo Gemini.</p>
             <div id="options-profile">
                 <table id="options-table-0" class="options-table">
                     <tr>
                         <td colspan="2">
-                            <i id="sca-removeProfile-0" class="option-ref removeProfile fas fa-trash-alt"></i>
-                            <i id="sca-downProfile-0" class="option-ref removeProfile fas fa-arrow-down" style="margin-right: 20px;"></i>
-                            <i id="sca-upProfile-0" class="option-ref removeProfile fas fa-arrow-up" style="margin-right: 10px;"></i>
-                            <h2>Base de Dados</h2>
+                            <i id="sca-removeProfile-0" title="Remover" class="option-ref removeProfile fas fa-trash-alt"></i>
+                            <i id="sca-downProfile-0" title="Mover para baixo" class="option-ref removeProfile fas fa-arrow-down" style="margin-right: 20px;"></i>
+                            <i id="sca-upProfile-0" title="Mover para cima" class="option-ref removeProfile fas fa-arrow-up" style="margin-right: 10px;"></i>
+                            <h3>Conexão</h3>
                         </td>
                     </tr>
                      <tr>
                         <th>
-                            <label class="option-ref" id="sca-label-baseName-0" for="sca-baseName-0">Nome da Base *</label>
+                            <label class="option-ref" id="sca-label-baseName-0" for="sca-baseName-0">Nome da conexão *</label>
                         </th>
                         <td>
-                            <input id="sca-baseName-0" class="sca-baseName option-ref input-config-pro" type="text" placeholder="Nome da Base" data-name-input="baseName" style="width: 50%;" value="" required/>
+                            <input id="sca-baseName-0" class="sca-baseName option-ref input-config-pro" type="text" placeholder="Nome da conexão" data-name-input="baseName" style="width: 50%;" value="" required/>
                         </td>
                     </tr>
                     <tr>
                         <th>
-                            <label class="option-ref" id="sca-label-baseTipo-0" for="sca-baseTipo-0">Tipo da Base de Dados *</label>
+                            <label class="option-ref" id="sca-label-baseTipo-0" for="sca-baseTipo-0">Para que serve *</label>
                         </th>
                         <td>
                             <select id="sca-baseTipo-0" class="sca-baseTipo option-ref input-config-pro" data-name-input="baseTipo" style="width: 100%;" required>
-                                <!-- <option value="projetos">Projetos</option> -->
-                                <option value="atividades">Atividades</option>
-                                <!-- <option value="formularios">Formul&aacute;rios</option> -->
-                                <!-- <option value="processos">Processos</option> -->
                                 <option value="openai">Chat GPT (Open AI)</option>
                                 <option value="gemini">Gemini (Google)</option>
+                                <option value="atividades">Servidor de atividades</option>
                             </select>
                         </td>
                     </tr>
                     <tr>
                         <th>
-                            <label class="option-ref" id="sca-label-conexaoTipo-0" for="sca-conexaoTipo-0">Tipo da Conex&atilde;o *</label>
+                            <label class="option-ref" id="sca-label-conexaoTipo-0" for="sca-conexaoTipo-0">Tipo da Conexão *</label>
                         </th>
                         <td>
                             <select id="sca-conexaoTipo-0" class="sca-conexaoTipo option-ref input-config-pro" data-name-input="conexaoTipo" style="width: 100%;" required>
@@ -125,982 +769,39 @@
                             <i id="sca-passRevealBtn-0" class="option-ref passRevealBtn fas fa-eye" style="margin-top: 8px;"></i>
                         </td>
                     </tr>
-                    <tr>
-                        <td colspan="2">
-                            <hr>
-                        </td>
-                    </tr>
                 </table>
             </div>
-            <table>
-                <tr id="footer">
-                    <td>
-                        <button id="new"><i class="fas fa-database"></i> Adicionar nova base</button>
-                    </td>
-                </tr>
-            </table>
-        </div>
-        <div id="options-complements">
-            <table class="tableZebra">
-                <tr>
-                    <td>
-                        <p>
-                            <i class="iconPopup fa fa-check-circle azulColor"></i><span class="info">Gerenciar Atividades</span>
-                            <a href="https://bit.ly/Guia-SEI-Pro-Atividades" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                        </p>
-                    </td>
-                    <td>
-                           <div class="onoffswitch">
-                               <input type="checkbox" data-name="gerenciaratividades" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_gerenciaratividades" tabindex="0" checked>
-                               <label class="onoff-switch-label" for="itemConfigGeral_gerenciaratividades"></label>
-                           </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <p>
-                            <i class="iconPopup fa fa-tasks azulColor"></i><span class="info">Gerenciar Projetos</span>
-                            <a class="manual" href="/pages/PROJETOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                        </p>
-                    </td>
-                    <td>
-                           <div class="onoffswitch">
-                               <input type="checkbox" data-name="gerenciarprojetos" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_gerenciarprojetos" tabindex="0" checked>
-                               <label class="onoff-switch-label" for="itemConfigGeral_gerenciarprojetos"></label>
-                           </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <p>
-                            <i class="iconPopup fa fa-hourglass-half azulColor"></i><span class="info">Gerenciar Prescri&ccedil;&otilde;es Processuais</span>
-                            <a class="manual" href="/pages/PRESCRICOES.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                        </p>
-                    </td>
-                    <td>
-                           <div class="onoffswitch">
-                               <input type="checkbox" data-name="gerenciarprescricoes" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_gerenciarprescricoes" tabindex="0" checked>
-                               <label class="onoff-switch-label" for="itemConfigGeral_gerenciarprescricoes"></label>
-                           </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <p>
-                            <i class="iconPopup fa fa-bug cinzaColor"></i><span class="info">Ativar debug</span>
-                            <a class="manual" href="/pages/DEBUGPAGE.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                        </p>
-                    </td>
-                    <td>
-                           <div class="onoffswitch">
-                               <input type="checkbox" data-name="debugpage" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_debugpage" tabindex="0">
-                               <label class="onoff-switch-label" for="itemConfigGeral_debugpage"></label>
-                           </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <p>
-                            <i class="iconPopup fa fa-bolt cinzaColor"></i><span class="info">Desativar consultas adicionais</span>
-                            <a class="manual" href="/pages/DESATIVACONSULTAS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                        </p>
-                    </td>
-                    <td>
-                           <div class="onoffswitch">
-                               <input type="checkbox" data-name="disablequery" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_disablequery" tabindex="0">
-                               <label class="onoff-switch-label" for="itemConfigGeral_disablequery"></label>
-                           </div>
-                    </td>
-                </tr>
-                <tr class="lab" style="display:none">
-                    <td>
-                        <p>
-                            <i class="iconPopup fas fa-clipboard-list azulColor"></i><span class="info">Gerenciar Formul&aacute;rios</span>
-                            <a href="/pages/FORMULARIOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                        </p>
-                    </td>
-                    <td>
-                           <div class="onoffswitch">
-                               <input type="checkbox" data-name="gerenciarformularios" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_gerenciarformularios" tabindex="0" checked>
-                               <label class="onoff-switch-label" for="itemConfigGeral_gerenciarformularios"></label>
-                           </div>
-                    </td>
-                </tr>
-                <tr class="lab" style="display:none">
-                    <td>
-                        <p>
-                            <i class="iconPopup fas fa-folder-open azulColor"></i><span class="info">Sincronizar Base de Processos</span>
-                            <a href="/pages/SYNCPROCESSOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                        </p>
-                    </td>
-                    <td>
-                           <div class="onoffswitch">
-                               <input type="checkbox" data-name="sincronizarprocessos" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_sincronizarprocessos" tabindex="0" checked>
-                               <label class="onoff-switch-label" for="itemConfigGeral_sincronizarprocessos"></label>
-                           </div>
-                    </td>
-                </tr>
-                <tr class="lab" style="display:none">
-                    <td>
-                        <p>
-                            <i class="iconPopup fa fa-stethoscope cinzaColor"></i><span class="info">Pesquisa NatJus</span>
-                            <a class="manual" href="/pages/NAJUS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                        </p>
-                    </td>
-                    <td>
-                           <div class="onoffswitch">
-                               <input type="checkbox" data-name="natjus" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_natjus" tabindex="0">
-                               <label class="onoff-switch-label" for="itemConfigGeral_natjus"></label>
-                           </div>
-                    </td>
-                </tr>
-            </table>
-        </div>
-        <div id="options-functions">
-            <div id="accordion">
-                <h3>Controle de Processos</h3>
-                <div>
-                    <table class="tableZebra">
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-star azulColor"></i><span class="info">Processos Favoritos</span>
-                                    <a class="manual" href="/pages/FAVORITOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="gerenciarfavoritos" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_gerenciarfavoritos" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_gerenciarfavoritos"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-clock azulColor"></i><span class="info">Controlar Prazos</span>
-                                    <a class="manual" href="/pages/PRAZOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="gerenciarprazos" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_gerenciarprazos" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_gerenciarprazos"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fas fa-stopwatch cinzaColor"></i><span class="info">Reabertura programada de processos</span>
-                                    <a class="manual" href="/pages/REABRIRPROCESSOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="reaberturaprogramada" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_reaberturaprogramada" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_reaberturaprogramada"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr id="reaberturaProgram_periodo">
-                            <td colspan="2" style="padding: 0;">
-                                <table>
-                                    <tr>
-                                        <td style="width: 80%;">
-                                            <span>
-                                                <i class="iconPopup far fa-stopwatch azulColor"></i><span class="info">Peridiocidade de verifica&ccedil;&atilde;o de procesos (em horas)</span>
-                                                <a class="manual" href="/pages/REABRIRPROCESSOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                            </span>
-                                        </td>
-                                        <td style="width: 20%; text-align: right;">
-                                            <input type="number" step="1" id="itemConfigGeral_reaberturaprogramada_periodo" max="36000" min="1" data-name="reaberturaprogramada_periodo" value="24">
-                                           </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-eye-slash azulColor"></i><span class="info">Permitir marcar processos como &quot;N&atilde;o Visualizado&quot;</span>
-                                    <a class="manual" href="/pages/NAOLIDO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="marcar_naolido" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_marcar_naolido" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_marcar_naolido"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-layer-group azulColor"></i><span class="info">Agrupar lista de processos por marcadores, tipo, respons&aacute;vel ou ponto de controle</span>
-                                    <a class="manual" href="/pages/AGRUPAR.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="agruparlista" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_agruparlista" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_agruparlista"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-caret-square-down azulColor"></i><span class="info">Menu r&aacute;pido na &aacute;rvore de documentos</span>
-                                    <a class="manual" href="/pages/MENURAPIDO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="menurapido" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_menurapido" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_menurapido"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-angle-double-right cinzaColor"></i><span class="info">Remover pagina&ccedil;&atilde;o de processos e tabelas</span>
-                                    <a class="manual" href="/pages/REMOVEPAGINACAO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="removepaginacao" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_removepaginacao" tabindex="0" >
-                                       <label class="onoff-switch-label" for="itemConfigGeral_removepaginacao"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-infinity cinzaColor"></i><span class="info">Rolagem infinita na pesquisa de processos</span>
-                                    <a class="manual" href="/pages/ROLAGEMINFINITA.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="rolageminfinita" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_rolageminfinita" tabindex="0" >
-                                       <label class="onoff-switch-label" for="itemConfigGeral_rolageminfinita"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-bars cinzaColor"></i><span class="info">Menu Suspenso</span>
-                                    <a class="manual" href="/pages/MENUSUSPENSO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="menususpenso" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_menususpenso" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_menususpenso"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-sort-amount-up azulColor"></i><span class="info">Ordenar Itens do Menu</span>
-                                    <a class="manual" href="/pages/ORDERNARMENU.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="ordenarmenu" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_ordenarmenu" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_ordenarmenu"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-sort-alpha-down azulColor"></i><span class="info">Ordenar tabelas ao clicar no seu cabe&ccedil;alho</span>
-                                    <a class="manual" href="/pages/ORDENARTABELA.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="ordernartabela" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_ordernartabela" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_ordernartabela"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-user-circle cinzaColor"></i><span class="info">Mostrar nomes de usu&aacute;rios na tabela de controle de processos</span>
-                                    <a class="manual" href="/pages/NOMESUSUARIOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="nomesusuarios" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_nomesusuarios" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_nomesusuarios"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-text-width cinzaColor"></i><span class="info">Mostrar especifica&ccedil;&atilde;o do processo na tabela de controle de processos</span>
-                                    <a class="manual" href="/pages/ESPECIFICACAOPROCESSO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="especificaprocesso" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_especificaprocesso" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_especificaprocesso"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-certificate azulColor"></i><span class="info">Contador de processos n&atilde;o recebidos no &iacute;cone do SEI</span>
-                                    <a class="manual" href="/pages/CONTADORPROCESSOICONE.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="contadoricone" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_contadoricone" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_contadoricone"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-history azulColor"></i><span class="info">Hist&oacute;rico de processos visitados</span>
-                                    <a class="manual" href="/pages/HISTORICOPROC.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="historicoproc" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_historicoproc" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_historicoproc"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup far fa-hand-point-up cinzaColor"></i><span class="info">Utilizar caixas de sele&ccedil;&atilde;o inteligentes</span>
-                                    <a class="manual" href="/pages/SUBSTITUIRSELECAO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="substituiselecao" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_substituiselecao" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_substituiselecao"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup far fa-list cinzaColor"></i><span class="info">Trocar unidades utilizando caixas de sele&ccedil;&atilde;o (SEI &ge; 4.0)</span>
-                                    <a class="manual" href="/pages/SUBSTITUIRSELECAO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="trocaunidade" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_trocaunidade" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_trocaunidade"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fas fa-tags azulColor"></i><span class="info">Permitir cores personalizadas em Marcadores</span>
-                                    <a class="manual" href="/pages/CORESMARCADORES.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="coresmarcadores" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_coresmarcadores" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_coresmarcadores"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fas fa-key cinzaColor"></i><span class="info">Autopreencher senha no login (SEI &ge; 4.0)</span>
-                                    <a class="manual" href="/pages/autopreenchersenha.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="autopreenchersenha" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_autopreenchersenha" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_autopreenchersenha"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                    </table>
+            <button id="new" type="button"><i class="fas fa-plus" aria-hidden="true"></i> Adicionar outra conexão</button>
+        </section>
+        <section class="secao" id="copia">
+            <h2>Cópia e ajuda</h2>
+            <p class="intro">Leve as suas configurações para outro computador ou passe para um colega.</p>
+            <div class="grupo">
+                <h3>Cópia das configurações</h3>
+                <div class="opcao">
+                    <i class="icone fas fa-download" aria-hidden="true"></i>
+                    <div class="texto"><strong>Baixar uma cópia</strong><p>Salva um arquivo com todas as opções. Se você cadastrou conexões, as chaves vão junto: não envie esse arquivo a outras pessoas.</p></div>
+                    <div class="controle"><button id="export" type="button">Baixar</button></div>
                 </div>
-                <h3>Editor de Texto</h3>
-                <div>
-                    <table class="tableZebra">
-                        <tr class="notatq">
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-robot azulColor"></i><span class="info">Ferramentas de Intelig&ecirc;ncia Artificial</span>
-                                    <a class="manual" href="/pages/FERRAMENTASIA.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="ferramentasia" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_ferramentasia" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_ferramentasia"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-user-edit azulColor"></i><span class="info">Revis&atilde;o de texto no editor de documentos</span>
-                                    <a class="manual" href="/pages/REVISARDOC.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="revisaotexto" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_revisaotexto" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_revisaotexto"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-hashtag cinzaColor"></i><span class="info">Escrita interativa no editor de documentos (digite # ou @ para ativar menu r&aacute;pido)</span>
-                                    <a class="manual" href="/pages/ESCRITAINTERATIVA.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="escrivainterativa" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_escrivainterativa" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_escrivainterativa"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-microphone-alt azulColor"></i><span class="info">Ditado no editor de documentos</span>
-                                    <a class="manual" href="/pages/DITADO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="ditado" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_ditado" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_ditado"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-link azulColor"></i><span class="info">Abrir, editar e remover hiperlinks no editor de documentos</span>
-                                    <a class="manual" href="/pages/ABRIRLINKS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="editarlinks" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_editarlinks" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_editarlinks"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 0;">
-                                <table>
-                                    <tr>
-                                        <td style="width: 60%;">
-                                            <span>
-                                                <i class="iconPopup fa fa-quote-right azulColor"></i><span class="info">Formato da cita&ccedil;&atilde;o de documento</span>
-                                            </span>
-                                        </td>
-                                        <td style="width: 40%; text-align: right;">
-                                            <select id="itemConfigGeral_citacaodoc" data-name="citacaodoc">
-                                                <option value="citacaodoc_1">Documento (SEI n&ordm; 0000)</option>
-                                                <option value="citacaodoc_5">Documento (Doc. SEI n&ordm; 0000)</option>
-                                                <option value="citacaodoc_2">Documento (SEI 0000)</option>
-                                                <option value="citacaodoc_3">Documento (0000)</option>
-                                                <option value="citacaodoc_4">0000</option>
-                                            </select>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                        <tr style="display:none">
-                            <td colspan="2" style="padding: 0;">
-                                <table>
-                                    <tr>
-                                        <td style="width: 80%;">
-                                            <span>
-                                                <i class="iconPopup fas fa-save azulColor"></i><span class="info">Intervalo em minutos para o salvamento autom&aacute;tico</span>
-                                                <a class="manual" href="/pages/SALVAMENTOAUTOMATICO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                            </span>
-                                        </td>
-                                        <td style="width: 20%; text-align: right;">
-                                            <input type="number" step="1" id="itemConfigGeral_salvamentoautomatico" max="360" min="1" data-name="salvamentoautomatico" value="5">
-                                           </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fas fa-keyboard azulColor"></i><span class="info">Adicionar teclas de atalhos no editor de documentos</span>
-                                    <a class="manual" href="/pages/TECLASATALHO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="teclasatalho" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_teclasatalho" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_teclasatalho"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 0;">
-                                <table>
-                                    <tr>
-                                        <td style="width: 40%;">
-                                            <span>
-                                                <i class="iconPopup fa fa-grip-horizontal azulColor"></i><span class="info">Combina&ccedil;&atilde;o de teclas de atalho para o editor de documentos</span>
-                                            </span>
-                                        </td>
-                                        <td style="width: 60%; text-align: right;">
-                                            <select id="itemConfigGeral_combinacaoteclas" data-name="combinacaoteclas">
-                                                <option value="combinacaoteclas_1">CTRL + ALT + SHIFT</option>
-                                                <option value="combinacaoteclas_2">CTRL + SHIFT</option>
-                                                <option value="combinacaoteclas_3">CTRL + ALT</option>
-                                                <option value="combinacaoteclas_4">ALT + SHIFT</option>
-                                            </select>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fas fa-photo-video azulColor"></i><span class="info">Envio, formata&ccedil;&atilde;o e edi&ccedil;&atilde;o avan&ccedil;ada de imagens no editor de documentos</span>
-                                    <a class="manual" href="/pages/EDITARIMAGENS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="editarimagens" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_editarimagens" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_editarimagens"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 0;">
-                                <table>
-                                    <tr>
-                                        <td style="width: 80%;">
-                                            <span>
-                                                <i class="iconPopup fas fa-images azulColor"></i><span class="info">Reduzir a qualidade das imagens inseridas nos documentos (%)</span>
-                                                <a class="manual" href="/pages/QUALIDADEIMAGENS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                            </span>
-                                        </td>
-                                        <td style="width: 20%; text-align: right;">
-                                            <input type="number" step="1" id="itemConfigGeral_qualidadeimagens" max="100" min="1" data-name="qualidadeimagens" value="60">
-                                           </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fas fa-gavel cinzaColor"></i><span class="info">Manter o estilo de par&aacute;grafo original ao aplicar a formata&ccedil;&atilde;o <br> de enumera&ccedil;&atilde;o normativa (leg&iacute;stica)</span>
-                                    <a class="manual" href="/pages/LEGISTICA.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="estilolegistica" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_estilolegistica" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_estilolegistica"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <h3>&Aacute;rvore e Visualiza&ccedil;&atilde;o de Documentos</h3>
-                <div>
-                    <table class="tableZebra">
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-cogs azulColor"></i><span class="info">A&ccedil;&otilde;es em Lote</span>
-                                    <a class="manual" href="/pages/ACOESEMLOTE.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="acoesemlote" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_acoesemlote" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_acoesemlote"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-send-back azulColor"></i><span class="info">Documentos em Lote</span>
-                                    <a class="manual" href="/pages/DOCUMENTOSEMLOTE.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="documentosemlote" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_documentosemlote" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_documentosemlote"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-send-backward azulColor"></i><span class="info">Comparador de Documentos</span>
-                                    <a class="manual" href="/pages/COMPARARDOCUMENTOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="comparardocumentos" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_comparardocumentos" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_comparardocumentos"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-upload azulColor"></i><span class="info">Enviar M&uacute;ltiplos Documentos Externos</span>
-                                    <a class="manual" href="/pages/UPLOADDOCS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="uploaddocsexternos" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_uploaddocsexternos" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_uploaddocsexternos"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr id="uploadDoc_sortBefore">
-                            <td>
-                                <p>
-                                    <i class="iconPopup far fa-hand-rock cinzaColor"></i><span class="info">Ordenar documentos na &aacute;rvore antes de enviar (N&atilde;o enviar automaticamente)</span>
-                                    <a class="manual" href="/pages/UPLOADDOCS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="sortbeforeupload" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_sortbeforeupload" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_sortbeforeupload"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-info azulColor"></i><span class="info">Informa&ccedil;&otilde;es adicionais na &aacute;rvore do processo</span>
-                                    <a class="manual" href="/pages/INFOARVORE.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="infoarvore" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_infoarvore" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_infoarvore"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-arrows-alt-h cinzaColor"></i><span class="info">Redimensionar automaticamente a &aacute;rvore do processo pela sua largura total</span>
-                                    <a class="manual" href="/pages/RESIZEARVORE.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="resizearvore" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_resizearvore" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_resizearvore"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-grip-lines cinzaColor"></i><span class="info">Dividir as informa&ccedil;&otilde;es do documento na &aacute;rvore do processo em duas linhas</span>
-                                    <a class="manual" href="/pages/DIVIDIRLINHASARVORE.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="duaslinhas" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_duaslinhas" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_duaslinhas"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-sort-numeric-down cinzaColor"></i><span class="info">Numerar documentos na &aacute;rvore do processo</span>
-                                    <a class="manual" href="/pages/NUMERARDOCSARVORE.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="numerar_documentos" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_numerar_documentos" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_numerar_documentos"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup far fa-window-maximize cinzaColor"></i><span class="info">Utilizar endere&ccedil;os amig&aacute;veis em processos e documentos</span>
-                                    <a class="manual" href="/pages/URLAMIGAVEL.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="urlamigavel" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_urlamigavel" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_urlamigavel"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fas fa-pen-alt azulColor"></i><span class="info">Alertar sobre documentos n&atilde;o assinados ao enviar um processo</span>
-                                    <a class="manual" href="/pages/DOCSNAOASSINADOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="naoassinados" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_naoassinados" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_naoassinados"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fas fa-paragraph cinzaColor"></i><span class="info">Visualizar par&aacute;grafos numerados no visualizador de documentos</span>
-                                    <a class="manual" href="/pages/PARAGRAFOSNUMERADOS.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="linhanumerada" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_linhanumerada" tabindex="0">
-                                       <label class="onoff-switch-label" for="itemConfigGeral_linhanumerada"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fas fa-user-lock azulColor"></i><span class="info">Gerar Certid&atilde;o de Documento Oficial com Sigilo</span>
-                                    <a class="manual" href="/pages/CERTIDAOSIGILO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="certidaosigilo" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_certidaosigilo" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_certidaosigilo"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr id="getDocCertidao_docName">
-                            <td colspan="2" style="padding: 0;">
-                                <table>
-                                    <tr>
-                                        <td style="width: 60%;">
-                                            <span>
-                                                <i class="iconPopup fas fa-file-contract azulColor"></i><span class="info">Nome do tipo de documento do SEI da Certid&atilde;o</span>
-                                                <a class="manual" href="/pages/CERTIDAOSIGILO.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                            </span>
-                                        </td>
-                                        <td style="width: 40%; text-align: right;">
-                                            <input type="text" id="itemConfigGeral_certidaosigilo_nomedoc" maxlength="1000" data-name="certidaosigilo_nomedoc" value="Certid&atilde;o">
-                                           </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-trash-alt azulColor"></i><span class="info">Mover &iacute;cone de excluir documentos para o final da lista</span>
-                                    <a class="manual" href="/pages/MOVERICONE.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="movericone" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_movericone" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_movericone"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-file-archive azulColor"></i><span class="info">Pr&eacute;-visualizar conte&uacute;do e baixar arquivos espec&iacute;ficos de documentos ZIP</span>
-                                    <a class="manual" href="/pages/VISUALIZARZIP.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="visualizarzip" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_visualizarzip" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_visualizarzip"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <i class="iconPopup fa fa-mouse-pointer azulColor"></i><span class="info">Selecionar valores padronizados ao inserir um novo processo ou documento</span>
-                                    <a class="manual" href="/pages/VALDEFAULT.html" target="_blank" style="float: right;"><i class="iconPopup fa fa-info-circle" style="color: #C0C0C0 !important;"></i></a>
-                                </p>
-                            </td>
-                            <td>
-                                   <div class="onoffswitch">
-                                       <input type="checkbox" data-name="newdocdefault" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_newdocdefault" tabindex="0" checked>
-                                       <label class="onoff-switch-label" for="itemConfigGeral_newdocdefault"></label>
-                                   </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <table id="newdocDefault_table">
-                                <tr>
-                                    <td style="width: 60%;">
-                                        <span style="margin-left: 40px; display: block;">
-                                            <i class="iconPopup fa fa-pen cinzaColor"></i><span class="info">Nome padr&atilde;o do documento externo na &aacute;rvore</span>
-                                        </span>
-                                    </td>
-                                    <td style="width: 40%;">
-                                           <input type="text" id="itemConfigGeral_newdocname" maxlength="50" data-name="newdocname">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="width: 60%;">
-                                        <span style="padding-left: 40px;">
-                                            <i class="iconPopup fa fa-comment-alt cinzaColor"></i><span class="info">Observa&ccedil;&otilde;es padronizadas</span>
-                                        </span>
-                                    </td>
-                                    <td style="width: 40%;">
-                                           <input type="text" id="itemConfigGeral_newdocobs" maxlength="1000" data-name="newdocobs">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="width: 60%;">
-                                        <span style="padding-left: 40px;">
-                                            <i class="iconPopup fa fa-comment-dots cinzaColor"></i><span class="info">Especifica&ccedil;&otilde;es padronizadas</span>
-                                        </span>
-                                    </td>
-                                    <td style="width: 40%;">
-                                           <input type="text" id="itemConfigGeral_newdocespec" maxlength="1000" data-name="newdocespec">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="width: 60%;">
-                                        <span style="padding-left: 40px;">
-                                            <i class="iconPopup fa fa-scroll cinzaColor"></i><span class="info">Formato do documento externo</span>
-                                        </span>
-                                    </td>
-                                    <td style="width: 40%;">
-                                           <select id="itemConfigGeral_newdocformat" data-name="newdocformat">
-                                               <option value="nato">Nato-digital</option>
-                                               <option value="digitalizado_3">Digitalizado nesta Unidade: C&oacute;pia Autenticada Administrativamente</option>
-                                               <option value="digitalizado_2">Digitalizado nesta Unidade: C&oacute;pia Autenticada em Cart&oacute;rio</option>
-                                               <option value="digitalizado_4">Digitalizado nesta Unidade: C&oacute;pia Simples</option>
-                                               <option value="digitalizado_1">Digitalizado nesta Unidade: Documento Original</option>
-                                           </select>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="width: 60%;">
-                                        <span style="padding-left: 40px;">
-                                            <i class="iconPopup fa fa-calendar-alt azulColor"></i><span class="info">Inserir a data de hoje no campo data do documento</span>
-                                        </span>
-                                    </td>
-                                    <td style="width: 40%;">
-                                           <div class="onoffswitch">
-                                               <input type="checkbox" data-name="newdoctoday" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_newdoctoday" tabindex="0" checked>
-                                               <label class="onoff-switch-label" for="itemConfigGeral_newdoctoday"></label>
-                                           </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="width: 60%;">
-                                        <span style="padding-left: 40px;">
-                                            <i class="iconPopup fa fa-user-shield azulColor"></i><span class="info">Marcar n&iacute;vel do processo ou documento como p&uacute;blico</span>
-                                        </span>
-                                    </td>
-                                    <td style="width: 40%;">
-                                           <div class="onoffswitch">
-                                               <input type="checkbox" data-name="newdocnivel" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_newdocnivel" tabindex="0" checked>
-                                               <label class="onoff-switch-label" for="itemConfigGeral_newdocnivel"></label>
-                                           </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="width: 60%;">
-                                        <span style="padding-left: 40px;">
-                                            <i class="iconPopup fa fa-building azulColor"></i><span class="info">Ao criar novos processos, adicionar sua unidade como interessada</span>
-                                        </span>
-                                    </td>
-                                    <td style="width: 40%;">
-                                           <div class="onoffswitch">
-                                               <input type="checkbox" data-name="newproc_selfunidade" name="onoffswitch" class="onoffswitch-checkbox" id="itemConfigGeral_newproc_selfunidade" tabindex="0" checked>
-                                               <label class="onoff-switch-label" for="itemConfigGeral_newproc_selfunidade"></label>
-                                           </div>
-                                    </td>
-                                </tr>
-                                <tr id="newDoc_sigilo">
-                                    <td style="width: 60%;">
-                                        <span style="padding-left: 40px;">
-                                            <i class="iconPopup fa fa-balance-scale cinzaColor"></i><span class="info">Hip&oacute;tese legal do documento</span>
-                                        </span>
-                                    </td>
-                                    <td style="width: 40%;">
-                                           <select id="itemConfigGeral_newdocsigilo" data-name="newdocsigilo">
-                                               <option value=""></option>
-                                           </select>
-                                    </td>
-                                </tr>
-                            </table>
-                        </tr>
-                    </table>
+                <div class="opcao">
+                    <i class="icone fas fa-upload" aria-hidden="true"></i>
+                    <div class="texto"><strong>Usar uma cópia</strong><p>Troca as configurações atuais pelas do arquivo.</p></div>
+                    <div class="controle"><input type="file" id="selectFiles" accept=".json,application/json" hidden><button id="import" type="button">Escolher arquivo</button></div>
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="importExport" style="margin: 10px auto; padding-bottom: 20px;">
-        <button class="save button-flat button-light" style="float:right" style="width: 100px"><i class="fas fa-save"></i> Salvar</button>
-    </div>
-    <!-- Assinatura SEI PRO | Amargosa -->
-    <div style="width:780px;margin:0 auto 32px;text-align:center;padding:16px;border-top:1px solid #e2e8f0;">
-        <p style="margin:0;font-family:'Inter',sans-serif;font-size:10px;color:#94a3b8;letter-spacing:0.06em;">
-            <strong style="color:#0f1f3d;font-weight:700;">SEI PRO</strong>
-            &nbsp;<span style="color:#f59e0b;">&#9632;</span>&nbsp;
-            Amargosa &ndash; BA &nbsp;&middot;&nbsp; Tarcio Rodrigues &nbsp;&middot;&nbsp; SUFIN / SEAFI
-            &nbsp;&middot;&nbsp; Prefeitura Municipal de Amargosa
-        </p>
+            <div class="grupo sobre">
+                <h3>Sobre</h3>
+                <p><strong class="name-space"></strong> <span id="versao"></span><br>Prefeitura Municipal de Amargosa, Bahia. Tarcio Rodrigues, SUFIN / SEAFI.</p>
+                <p>Baseada na extensão <a class="manual" href="" target="_blank" rel="noopener">SEI Pro</a>, criada por Pedro Henrique Soares.</p>
+            </div>
+        </section>
+    </main>
+    <div id="barraSalvar" role="status" hidden>
+        <span id="mensagem"></span>
+        <button type="button" id="descartar">Descartar</button>
+        <button type="button" class="principal" id="salvar">Salvar</button>
+        <button type="button" class="principal" id="atualizar">Atualizar o SEI agora</button>
+        <button type="button" id="dispensar">Depois</button>
     </div>
     <script src="options.js"></script>
 </body>

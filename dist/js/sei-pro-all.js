@@ -763,6 +763,7 @@ function initSlimPro() {
                         '               <label class="onoff-switch-label" for="changeSlimPro" style="border-color: #ffffff7a;"></label>'+
                         '           </div>'+
                         '           <i onclick="openStyleBoxSlimPro()" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\''+(localStorage.getItem('seiSlim') ? 'Escolher cor principal' : 'Ativar estilo avan\u00E7ado')+'\')" class="fas fa-palette brancoColor" style="float: right;font-size: 16pt;cursor: pointer;"></i> '+
+                        '           <button type="button" id="amgSettingsOpen" onclick="openSettingsPro()" aria-label="Configura\u00E7\u00F5es da extens\u00E3o" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\'Configura\u00E7\u00F5es da extens\u00E3o\')"><i class="fas fa-sliders-h brancoColor"></i></button>'+
                         '       </div>';
 
     var htmlDarkMode =   '           <i onclick="setDarkModePro(this)" id="iconDarkMode" onmouseout="return infraTooltipOcultar();" onmouseover="return infraTooltipMostrar(\''+(localStorage.getItem('darkModePro') ? 'Desativar modo noturno' : 'Ativar modo noturno')+'\')" class="fas fa-'+(localStorage.getItem('darkModePro') ? 'house-day' : 'house-night')+' brancoColor" style="font-size: 16pt;cursor: pointer;position: absolute;margin: 5px -35px;"></i> ';
@@ -771,6 +772,43 @@ function initSlimPro() {
     $(typeof isNewSEI !== 'undefined' && isNewSEI ? '#divInfraBarraSistemaPadraoD' : '#divInfraBarraSistemaD').append(htmlSlimPro);
     $(typeof isNewSEI !== 'undefined' && isNewSEI && localStorage.getItem('seiSlim') ? '#divInfraBarraSistemaPadraoD' : '#divInfraBarraSistemaD').prepend(htmlDarkMode);
     initStyleBoxSlimPro();
+}
+// Abre as configuracoes em uma janela sobre a pagina do SEI.
+// A pagina de opcoes e a janela conversam por mensagens: pronto, pedir-fechar, fechar e atualizar.
+function openSettingsPro() {
+    if (document.getElementById('amgSettings')) return;
+    var dialog = document.createElement('dialog');
+    var frame = document.createElement('iframe');
+    var ready = false;
+    dialog.id = 'amgSettings';
+    dialog.setAttribute('aria-label', 'Configura\u00E7\u00F5es da extens\u00E3o');
+    frame.title = 'Configura\u00E7\u00F5es da extens\u00E3o';
+    frame.src = URL_SPRO+'html/options.html?janela=1';
+    dialog.appendChild(frame);
+    function askToClose() {
+        // Com alteracoes pendentes, quem decide e a pagina de opcoes.
+        if (ready) frame.contentWindow.postMessage({ seiAmargosa: 'pedir-fechar' }, new URL(URL_SPRO).origin);
+        else dialog.close();
+    }
+    function onMessage(event) {
+        if (event.source !== frame.contentWindow || !event.data) return;
+        if (event.data.seiAmargosa === 'pronto') ready = true;
+        if (event.data.seiAmargosa === 'fechar') dialog.close();
+        if (event.data.seiAmargosa === 'atualizar') window.location.reload();
+    }
+    window.addEventListener('message', onMessage);
+    dialog.addEventListener('cancel', function(event) { event.preventDefault(); askToClose(); });
+    dialog.addEventListener('click', function(event) { if (event.target === dialog) askToClose(); });
+    dialog.addEventListener('close', function() { window.removeEventListener('message', onMessage); dialog.remove(); });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    setTimeout(function() {
+        if (ready || !dialog.open) return;
+        // Se o SEI nao deixar abrir dentro da pagina, resta o icone da extensao.
+        var help = document.createElement('p');
+        help.textContent = 'N\u00E3o foi poss\u00EDvel abrir as configura\u00E7\u00F5es aqui. Clique no \u00EDcone da extens\u00E3o, ao lado do endere\u00E7o do navegador.';
+        dialog.replaceChildren(help);
+    }, 8000);
 }
 function initStyleBoxSlimPro(TimeOut = 9000) {
     if (TimeOut <= 0) { return; }
@@ -898,7 +936,7 @@ function initNewProcDefault(TimeOut = 9000) {
 }
 function initConfigSEIPro() {
     if ($('form#frmInfraConfigurar').length) {
-        let ifrConfig = `<iframe id="ifrConfig" src="${URL_SPRO}html/options.html" style="border: 0;margin: 20px auto;display: block;height: 800px" width="800" frameborder="0" scrolling="yes"></iframe>`;
+        let ifrConfig = `<iframe id="ifrConfig" src="${URL_SPRO}html/options.html" style="border: 0;margin: 20px auto;display: block;height: 800px" width="100%" frameborder="0" scrolling="yes"></iframe>`;
         $('#ifrConfig').remove();
         $('#frmInfraConfigurar').after(ifrConfig);
         setTimeout(() => {

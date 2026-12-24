@@ -358,5 +358,56 @@
         doc.defaultView.addEventListener('pagehide', () => { observer.disconnect(); headerObserver.disconnect(); clearTimeout(timer); }, { once: true });
         render();
     }
-    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
+    const processNumber = /\d+\.\d+\/\d{4}-\d{2}/;
+    async function writeClipboard(doc, text) {
+        try { await doc.defaultView.navigator.clipboard.writeText(text); return true; }
+        catch (_) {
+            const field = element(doc, 'textarea', text, { 'aria-hidden': 'true' });
+            doc.body.append(field); field.select();
+            const copied = doc.execCommand('copy');
+            field.remove();
+            return copied;
+        }
+    }
+    // Two small icons beside the process number, next to the favourite star.
+    function copyIcon(doc, id, icon, label) {
+        const button = element(doc, 'button', null, { id, type: 'button', class: 'amg-copy-icon' });
+        const glyph = element(doc, 'i', null, { class: icon, 'aria-hidden': 'true' });
+        button.append(glyph);
+        let timer;
+        button.addEventListener('click', async () => {
+            const copied = await writeClipboard(doc, button.dataset.value);
+            glyph.className = copied ? 'fas fa-check' : 'fas fa-times';
+            button.setAttribute('aria-label', copied ? label + ': copiado' : label + ': n\u00e3o copiou');
+            clearTimeout(timer);
+            timer = setTimeout(() => { glyph.className = icon; button.setAttribute('aria-label', label); }, 1500);
+        });
+        button.setAttribute('aria-label', label);
+        return button;
+    }
+    function setCopyValue(doc, id, text) {
+        const button = doc.getElementById(id);
+        if (!button) return;
+        button.dataset.value = text;
+        button.title = button.getAttribute('aria-label') + ': ' + text;
+        button.hidden = !text;
+    }
+    function initCopyIcons(doc = document) {
+        const header = doc.getElementById('topmenu');
+        const number = header && header.textContent.match(processNumber);
+        if (!number || doc.getElementById('amgCopyNumber')) return;
+        const place = doc.getElementById('amgTreeSearchToggle') || header.lastElementChild;
+        place.after(
+            copyIcon(doc, 'amgCopyNumber', 'far fa-copyright', 'Copiar n\u00famero do processo'),
+            copyIcon(doc, 'amgCopyTitle', 'far fa-comment-dots', 'Copiar especifica\u00e7\u00e3o')
+        );
+        setCopyValue(doc, 'amgCopyNumber', number[0]);
+        setCopyValue(doc, 'amgCopyTitle', '');
+    }
+    // The title arrives later, with the process data. The urgency mark is not part of it.
+    function setProcessTitle(doc, description) {
+        initCopyIcons(doc);
+        setCopyValue(doc, 'amgCopyTitle', String(description || '').replace(/\(urgente\)/ig, '').replace(/\s+/g, ' ').trim());
+    }
+    window.AmgProductivity = { initDuplicate, startDuplicate, initTree, initCopyIcons, setProcessTitle, numberLoadedDocuments, resultCandidate, refreshedPayload, treeRecords, diagnostic, version: VERSION };
 })();
