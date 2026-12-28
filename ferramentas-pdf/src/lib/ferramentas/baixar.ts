@@ -81,7 +81,7 @@ export async function baixarZip(
   arquivos: { nome: string; bytes: Uint8Array }[],
   nomeZip: string,
 ): Promise<string> {
-  const { zipSync } = await import("fflate");
+  const { zipSync } = await import("@/lib/zip");
 
   const entradas: Record<string, [Uint8Array, { level: 0 }]> = {};
   const usados = new Set<string>();

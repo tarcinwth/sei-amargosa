@@ -1666,7 +1666,9 @@ function forceTableHomeDestroy(Timeout = 3000) {
     }
 }
 function forceOnLoadBody() {
-    var onload = new Function($('body').attr('onload'));
+    // Funcao que o navegador ja criou a partir do atributo onload do body.
+    var onloadBody = document.body.onload;
+    var onload = function(){ if (onloadBody) onloadBody.call(window); };
     var urlModalLink = $('script[src*="jquery.modalLink"]').attr('src');
     // Sem endereco, o $.get baixaria a propria pagina inicial de novo.
     if (isNewSEI && urlModalLink && typeof $.modalLink === 'undefined' && !$('.sparkling-modal-frame').length) {

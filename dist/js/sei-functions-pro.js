@@ -1066,8 +1066,9 @@ function escapeHtml(string) {
     });
   }
 function forceOnLoadBodyPage() {
-    var onload = new Function($('body').attr('onload'));
-    if (typeof $().resizable !== 'undefined' && !$('.sparkling-modal-frame').length) onload();
+    // Funcao que o navegador ja criou a partir do atributo onload do body.
+    var onload = document.body.onload;
+    if (onload && typeof $().resizable !== 'undefined' && !$('.sparkling-modal-frame').length) onload.call(window);
 }
 function downloadTableCSV(element, nameFile) {
   var titles = [];
