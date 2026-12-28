@@ -143,12 +143,9 @@ async function criarWorker(
     langPath: CAMINHOS_TESSERACT.lang,
     // O modelo empacotado é o `.gz`.
     gzip: true,
-    // OBRIGATÓRIO NA EXTENSÃO. Por padrão o tesseract.js baixa o worker e o
-    // recria a partir de um `blob:` — e a política de segurança de MV3
-    // (`script-src 'self'`) recusa worker de blob, com "Failed to construct
-    // 'Worker'". Com `false`, o worker é carregado direto da URL da extensão,
-    // que é mesma origem.
-    workerBlobURL: false,
+    // O worker abre direto da URL da extensão. O modo padrão do tesseract.js,
+    // que o recria a partir de um `blob:`, é retirado no build. Ver
+    // `sem-codigo-remoto.mjs`.
   };
   if (aoProgredir) {
     opcoes.logger = (m: { status?: string; progress?: number }) => {

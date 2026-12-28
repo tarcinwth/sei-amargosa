@@ -21,7 +21,7 @@
  */
 
 import { build } from "esbuild";
-import { blindarPastas } from "./sem-codigo-remoto.mjs";
+import { adaptarWorkerTesseract, conferirPastas, semCodigoRemoto } from "./sem-codigo-remoto.mjs";
 import { cp, mkdir, rm, stat, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -129,6 +129,7 @@ async function empacotar() {
     // cru vira mojibake quando o SEI injeta o script sem charset.
     charset: "ascii",
     logLevel: "warning",
+    plugins: [semCodigoRemoto],
     banner: {
       js: "/* GERADO por ferramentas-pdf/build.mjs. NAO EDITE ESTE ARQUIVO. Rode: npm run build */",
     },
@@ -177,11 +178,12 @@ async function main() {
   console.log("\nFerramentas de PDF -- build\n");
   console.log("assets:");
   await copiarAssets();
+  await adaptarWorkerTesseract(join(VENDOR, "tesseract", "worker.min.js"));
   console.log("\nbundles:");
   await empacotar();
-  // Portao do Manifest V3: nenhuma URL de CDN com codigo dentro do pacote.
-  const trocas = await blindarPastas([SAIDA_JS, join(VENDOR, "tesseract")]);
-  console.log(`  portao: ${trocas} URL(s) de CDN neutralizada(s), nenhuma sobrou`);
+  // Portao do Manifest V3: nada que carregue codigo de fora do pacote.
+  const conferidos = await conferirPastas([SAIDA_JS, VENDOR]);
+  console.log(`  portao: ${conferidos} arquivos conferidos, nenhum carrega codigo de fora`);
   for (const f of await readdir(SAIDA_JS)) {
     console.log(`  js/ferramentas-pdf/${f.padEnd(36)} ${humano(await tamanhoDe(join(SAIDA_JS, f))).padStart(8)}`);
   }

@@ -3,7 +3,7 @@
   "name": "SEI Amargosa",
   "short_name": "SEI Amargosa",
   "description": "Ações em lote, ferramentas de PDF, quadro de processos e recursos para o editor do SEI Bahia. Baseada no SEI Pro.",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "author": "Tarcio Rodrigues — SUFIN/SEAFI — Prefeitura de Amargosa",
   "homepage_url": "https://tarcinwth.github.io/sei-amargosa/",
   "icons": {
@@ -457,7 +457,6 @@
         "js/lib/papaparse.js",
         "js/lib/jschardet.min.js",
         "js/lib/diff2html.min.js",
-        "js/lib/tesseract.min.js",
         "js/lib/mammoth.browser.min.js",
         "js/lib/modalLink.js",
         "js/sei-functions-pro.js",
